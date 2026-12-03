@@ -247,7 +247,25 @@ func test_archer_jumps_through_pieces() -> void:
 	b.add_piece(PAWN, E, Vector2i(0, 3))
 	b.add_piece(PAWN, E, Vector2i(0, 1))
 	var ts := targets(b, a)
-	check("лучник прыгает сквозь фигуры и бьёт на расстоянии 2, 4, 6", not ts.has(Vector2i(0, 5)) and ts.has(Vector2i(0, 3)) and ts.has(Vector2i(0, 1)) and not ts.has(Vector2i(0, 6)), str(ts))
+	check("лучник ходит сквозь фигуры, но бьёт только по свободной линии", not ts.has(Vector2i(0, 5)) and not ts.has(Vector2i(0, 3)) and not ts.has(Vector2i(0, 1)) and not ts.has(Vector2i(0, 6)), str(ts))
+	var b2 := BoardState.new(8, 8)
+	var a2 := b2.add_piece(ARCHER, P, Vector2i(0, 7))
+	b2.add_piece(PAWN, P, Vector2i(0, 6))
+	ts = targets(b2, a2)
+	check("сквозь свою пешку — ход на пустые клетки 5, 3, 1", ts.has(Vector2i(0, 5)) and ts.has(Vector2i(0, 3)) and ts.has(Vector2i(0, 1)), str(ts))
+	var b3 := BoardState.new(8, 8)
+	var a3 := b3.add_piece(ARCHER, P, Vector2i(0, 7))
+	b3.add_piece(PAWN, E, Vector2i(0, 3))
+	b3.add_piece(PAWN, E, Vector2i(0, 1))
+	ts = targets(b3, a3)
+	check("по свободной линии бьёт на 4; дальше — сквозь жертву — нет", ts.has(Vector2i(0, 3)) and ts.has(Vector2i(0, 5)) and not ts.has(Vector2i(0, 1)), str(ts))
+	# Начальная расстановка 7×7: лучник врага в заднем ряду не бьёт короля сквозь фигуры.
+	var b4 := BoardState.new(7, 7)
+	var ea := b4.add_piece(ARCHER, E, Vector2i(3, 0))
+	b4.add_piece(PAWN, E, Vector2i(3, 1))
+	b4.add_piece(PAWN, P, Vector2i(3, 5))
+	b4.add_piece(KING, P, Vector2i(3, 6), null, CROWNED)
+	check("7×7: лучник с заднего ряда не съест короля сквозь пешки", not targets(b4, ea).has(Vector2i(3, 6)))
 
 
 func test_king_moves() -> void:

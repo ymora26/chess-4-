@@ -87,12 +87,24 @@ static func _piece_moves(board: BoardState, piece: PieceInstance) -> Array[Move]
 						moves.append(_make_move(board, piece, p, null))
 				else:
 					if other.side != piece.side and rule.mode != MoveRule.Mode.MOVE_ONLY \
-							and not seen.has(p) and can_capture(board, piece, other):
+							and not seen.has(p) and can_capture(board, piece, other) \
+							and (not rule.capture_needs_clear_path or _line_clear(board, piece.pos, p)):
 						seen[p] = true
 						moves.append(_make_move(board, piece, p, other))
 					if not rule.ignore_blockers:
 						break
 	return moves
+
+
+## Пусты ли все клетки строго между from и to (по прямой или диагонали).
+static func _line_clear(board: BoardState, from: Vector2i, to: Vector2i) -> bool:
+	var unit := Vector2i(signi(to.x - from.x), signi(to.y - from.y))
+	var p := from + unit
+	while p != to:
+		if board.piece_at(p) != null:
+			return false
+		p += unit
+	return true
 
 
 ## Обязательные взятия (провокатор): если есть взятия «обязательных целей» — остаются только они.

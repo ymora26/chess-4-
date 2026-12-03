@@ -11,12 +11,13 @@ dir = Vector2i(0, 2)
 symmetry = 2
 slide = true
 ignore_blockers = true
+capture_needs_clear_path = true
 
 [resource]
 script = ExtResource("2_r0cra")
 id = &"archer"
 display_name = "Лучник"
-description = "Прыжком на 2, 4, 6… клеток по горизонтали и вертикали, сквозь фигуры. Ходит и бьёт одинаково, поэтому всегда остаётся на клетках своего цвета."
+description = "Прыжком на 2, 4, 6… клеток по горизонтали и вертикали. Ходит сквозь фигуры, но бьёт только по свободной линии (между ним и жертвой не должно быть фигур). Всегда остаётся на клетках своего цвета."
 cost = 3
 moves = Array[ExtResource("1_vkb5e")]([SubResource("Resource_7i2iv")])
 texture_white = ExtResource("4_g6r78")

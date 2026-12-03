@@ -30,6 +30,9 @@ enum Symmetry {
 @export_range(0, 32) var max_steps: int = 0
 ## Проходит сквозь фигуры (лучник).
 @export var ignore_blockers: bool = false
+## Бьёт только по свободной линии: между фигурой и жертвой не должно быть фигур
+## (сквозь фигуры — только ход на пустую клетку). Лучник.
+@export var capture_needs_clear_path: bool = false
 @export var mode: Mode = Mode.MOVE_AND_CAPTURE
 ## Если фигура ещё не ходила, можно сделать 2 шага (пешка).
 @export var double_first_step: bool = false
