@@ -336,7 +336,10 @@ func start_run_battle() -> void:
 	for ap in army:
 		if ap.is_placed() and ap.slot.x < n:
 			s.add(BoardState.PLAYER, ap.data, Vector2i(ap.slot.x, n - 1 - ap.slot.y), ap.spell, ap.status, ap)
-	for e in current_enemy.entries:
+	var entries := current_enemy.entries
+	if current_enemy is BossData:
+		entries = (current_enemy as BossData).entries_for(s.player_material())
+	for e in entries:
 		if e.cell.x >= n or e.cell.y >= ARMY_ROWS:
 			push_warning("%s: клетка %s не помещается на доску %d×%d" % [current_enemy.display_name, e.cell, n, n])
 			continue

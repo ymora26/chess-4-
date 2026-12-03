@@ -23,6 +23,9 @@ extends Resource
 ## Дндшник: в начале каждого хода своей стороны бросает кубик и ходит как случайная фигура
 ## из этого списка. До первого броска ходит по своим moves.
 @export var random_forms: Array[PieceData] = []
+## Ардан: ходит по очереди как фигуры из списка, меняя их после каждого своего хода
+## (пешка → ферзь → пешка…). Начинает с первой.
+@export var cycle_forms: Array[PieceData] = []
 
 @export_group("Графика")
 @export var texture_white: Texture2D

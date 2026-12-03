@@ -14,8 +14,22 @@ var status: StatusData = null
 var has_moved: bool = false
 ## Флюгер: сколько раз повёрнут на 90° по часовой (0..3), 0 — смотрит вперёд.
 var facing: int = 0
-## Дндшник: фигура, которая выпала на кубике в этот ход (null — ещё не бросал).
+## Чьими ходами фигура ходит сейчас: у Дндшника — выпавшая на кубике (null — ещё не бросал),
+## у Ардана — текущая из cycle_forms.
 var form: PieceData = null
+
+
+## Начальная форма (Ардан начинает с первой фигуры списка). Вызывать при создании фигуры.
+func reset_form() -> void:
+	form = data.cycle_forms[0] if not data.cycle_forms.is_empty() else null
+
+
+## Ардан: после своего хода переходит к следующей фигуре списка.
+func advance_form() -> void:
+	if data.cycle_forms.is_empty():
+		return
+	var i := data.cycle_forms.find(form)
+	form = data.cycle_forms[(i + 1) % data.cycle_forms.size()]
 
 
 ## Чьими ходами ходит фигура: выпавшей на кубике или своими.

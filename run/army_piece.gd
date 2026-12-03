@@ -31,6 +31,7 @@ func to_instance(side: int = BoardState.PLAYER) -> PieceInstance:
 	p.side = side
 	p.spell = spell
 	p.status = status
+	p.reset_form()
 	return p
 
 

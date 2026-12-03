@@ -127,7 +127,9 @@ func _select(p: PieceInstance) -> void:
 	selected = p
 	selected_moves = MoveGen.get_moves(board, p)
 	# Групповой шаг: подсвечиваем, куда шагнут все миньоны (клик по любой из клеток — шаг всех).
-	if selected_moves.any(func(m: Move) -> bool: return m.is_group):
+	# (Подсвечиваем и тогда, когда сам этот миньон стоит, а шагают другие.)
+	var group_ok := p.data.group_step and MoveGen.get_all_moves(board, p.side).any(func(m: Move) -> bool: return m.is_group)
+	if group_ok:
 		for step in MoveGen.group_steps(board, p.side):
 			if step[0] != p:
 				var g := Move.new()

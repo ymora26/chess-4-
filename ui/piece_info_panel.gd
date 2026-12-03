@@ -47,6 +47,8 @@ func show_piece(p: PieceInstance) -> void:
 			moves += "\nСейчас ходит как %s: %s" % [p.form.display_name.to_lower(), p.form.description]
 		else:
 			moves += "\nКубик ещё не брошен."
+	if not p.data.cycle_forms.is_empty() and p.form != null:
+		moves += "\nСейчас ходит как %s." % p.form.display_name.to_lower()
 	if p.move_data().rotating_direction:
 		var screen_dir := (p.facing + (2 if p.side == BoardState.ENEMY else 0)) % 4
 		moves += "\nСейчас стрелка смотрит %s." % DIRECTION_NAMES[screen_dir]

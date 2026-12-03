@@ -77,6 +77,7 @@ func add_piece(data: PieceData, side: int, p: Vector2i, spell: SpellData = null,
 	piece.pos = p
 	piece.spell = spell
 	piece.status = status
+	piece.reset_form()
 	pieces.append(piece)
 	by_id[piece.id] = piece
 	cells[p.y * size.x + p.x] = piece

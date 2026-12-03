@@ -79,7 +79,7 @@ static func boss_battle(boss: BossData) -> BattleSetup:
 		s.add(BoardState.PLAYER, piece(CLASSIC_BACK_ROWS[n][x]), Vector2i(x, n - 1), null,
 				CROWNED if CLASSIC_BACK_ROWS[n][x] == &"king" else null)
 		s.add(BoardState.PLAYER, piece(pawns[x]), Vector2i(x, n - 2))
-	for e in boss.entries:
+	for e in boss.entries_for(s.player_material()):
 		var spell := RunState.random_fitting_spell(e.piece, e.status) if e.random_spell else e.spell
 		s.add(BoardState.ENEMY, e.piece, e.cell, spell, e.status)
 	return s

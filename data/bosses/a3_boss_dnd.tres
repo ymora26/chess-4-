@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="BossData" format=3]
+
+[ext_resource type="Script" path="res://core/piece_data.gd" id="1_8jeol"]
+[ext_resource type="Script" path="res://core/army_entry.gd" id="2_wt6yu"]
+[ext_resource type="Resource" path="res://data/pieces/dnd.tres" id="3_j101v"]
+[ext_resource type="Resource" path="res://data/statuses/crowned.tres" id="4_3ufp0"]
+[ext_resource type="Resource" path="res://data/pieces/knight.tres" id="5_i7prs"]
+[ext_resource type="Resource" path="res://data/pieces/pawn.tres" id="6_66ybs"]
+[ext_resource type="Script" path="res://core/boss_data.gd" id="7_74ghu"]
+
+[sub_resource type="Resource" id="Resource_uxleo"]
+script = ExtResource("2_wt6yu")
+piece = ExtResource("3_j101v")
+cell = Vector2i(3, 0)
+status = ExtResource("4_3ufp0")
+
+[sub_resource type="Resource" id="Resource_bfofn"]
+script = ExtResource("2_wt6yu")
+piece = ExtResource("5_i7prs")
+cell = Vector2i(1, 0)
+random_spell = true
+
+[sub_resource type="Resource" id="Resource_jcbur"]
+script = ExtResource("2_wt6yu")
+piece = ExtResource("5_i7prs")
+cell = Vector2i(2, 0)
+random_spell = true
+
+[sub_resource type="Resource" id="Resource_jl4bg"]
+script = ExtResource("2_wt6yu")
+piece = ExtResource("5_i7prs")
+cell = Vector2i(5, 0)
+random_spell = true
+
+[sub_resource type="Resource" id="Resource_t60ea"]
+script = ExtResource("2_wt6yu")
+piece = ExtResource("5_i7prs")
+cell = Vector2i(6, 0)
+random_spell = true
+
+[sub_resource type="Resource" id="Resource_k2ida"]
+script = ExtResource("2_wt6yu")
+piece = ExtResource("6_66ybs")
+cell = Vector2i(0, 1)
+
+[sub_resource type="Resource" id="Resource_uwe1i"]
+script = ExtResource("2_wt6yu")
+piece = ExtResource("6_66ybs")
+cell = Vector2i(1, 1)
+
+[sub_resource type="Resource" id="Resource_67fuw"]
+script = ExtResource("2_wt6yu")
+piece = ExtResource("6_66ybs")
+cell = Vector2i(2, 1)
+
+[sub_resource type="Resource" id="Resource_s6vty"]
+script = ExtResource("2_wt6yu")
+piece = ExtResource("6_66ybs")
+cell = Vector2i(3, 1)
+
+[sub_resource type="Resource" id="Resource_djcvo"]
+script = ExtResource("2_wt6yu")
+piece = ExtResource("6_66ybs")
+cell = Vector2i(4, 1)
+
+[sub_resource type="Resource" id="Resource_rn8pk"]
+script = ExtResource("2_wt6yu")
+piece = ExtResource("6_66ybs")
+cell = Vector2i(5, 1)
+
+[sub_resource type="Resource" id="Resource_oxj6f"]
+script = ExtResource("2_wt6yu")
+piece = ExtResource("6_66ybs")
+cell = Vector2i(6, 1)
+
+[sub_resource type="Resource" id="Resource_qjuse"]
+script = ExtResource("2_wt6yu")
+piece = ExtResource("6_66ybs")
+cell = Vector2i(7, 1)
+
+[resource]
+script = ExtResource("7_74ghu")
+description = "Финальный босс. Дндшник каждый ход бросает кубик и ходит как выпавшая фигура. С ним 4 коня со случайными заклинаниями и 8 пешек. Коронованный — сам Дндшник."
+drop_slots_min = 0
+drop_slots_max = 0
+display_name = "Дндшник"
+ante = 3
+blind = 2
+ai_level = 60
+entries = Array[ExtResource("2_wt6yu")]([SubResource("Resource_uxleo"), SubResource("Resource_bfofn"), SubResource("Resource_jcbur"), SubResource("Resource_jl4bg"), SubResource("Resource_t60ea"), SubResource("Resource_k2ida"), SubResource("Resource_uwe1i"), SubResource("Resource_67fuw"), SubResource("Resource_s6vty"), SubResource("Resource_djcvo"), SubResource("Resource_rn8pk"), SubResource("Resource_oxj6f"), SubResource("Resource_qjuse")])

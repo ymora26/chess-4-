@@ -15,6 +15,11 @@ static func get_all_moves(board: BoardState, side: int) -> Array[Move]:
 		pending = board.get_piece(board.pending_id)
 	if pending != null:
 		moves = _piece_moves(board, pending)
+		# Кристальный миньон: второй ход может быть ещё одним групповым шагом.
+		if pending.data.group_step:
+			var again := _group_move(board, side)
+			if again != null:
+				moves.append(again)
 	else:
 		for piece in board.pieces:
 			if piece.side == side:

@@ -29,6 +29,8 @@ static func apply_move(board: BoardState, move: Move) -> void:
 		# Уткнулся стрелкой в край доски — разворачивается на 180°.
 		if _faces_edge(board, piece):
 			piece.facing = (piece.facing + 2) % 4
+	# Ардан: после своего хода ходит следующей фигурой (пешка ↔ ферзь).
+	piece.advance_form()
 	if move.is_promotion:
 		piece.data = move.promote_to if move.promote_to != null else piece.data.promotion_default
 		# Превратилась во флюгер на последней горизонтали — стрелка смотрит в край, разворачиваем.
@@ -55,15 +57,25 @@ static func apply_move(board: BoardState, move: Move) -> void:
 
 ## Групповой шаг: все миньоны стороны идут на 1 клетку вперёд (без взятий).
 ## Дошедший до последней горизонтали превращается в фигуру по умолчанию (ферзь).
+## Если среди шагнувших есть кристальный миньон, а это был первый ход — он даёт второй ход
+## (ещё один групповой шаг или взятие этим миньоном).
 static func _apply_group(board: BoardState, move: Move) -> void:
 	var side := board.side_to_move
+	var is_second_move := board.pending_id != -1
+	var extra: PieceInstance = null
 	for step in MoveGen.group_steps(board, side):
 		var p: PieceInstance = step[0]
 		board.move_piece(p, step[1])
 		p.has_moved = true
 		if p.data.can_promote() and p.pos.y == board.last_rank(side):
 			p.data = p.data.promotion_default
+		if extra == null and p.data.group_step and _extra_moves(p) > 0:
+			extra = p
 	_emit_move(board, move)
+	if not is_second_move and not board.is_over() and extra != null:
+		board.pending_id = extra.id
+		board.turn += 1
+		return
 	board.pending_id = -1
 	_end_turn(board)
 

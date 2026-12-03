@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PieceData" format=3]
+
+[ext_resource type="Script" path="res://core/move_rule.gd" id="1_rule"]
+[ext_resource type="Script" path="res://core/piece_data.gd" id="2_pd"]
+[ext_resource type="Resource" path="res://data/pieces/pawn.tres" id="3_pawn"]
+[ext_resource type="Resource" path="res://data/pieces/queen.tres" id="4_queen"]
+[ext_resource type="Texture2D" path="res://art/pieces/ardan_white.svg" id="5_white"]
+[ext_resource type="Texture2D" path="res://art/pieces/ardan_black.svg" id="6_black"]
+
+[resource]
+script = ExtResource("2_pd")
+id = &"ardan"
+display_name = "Ардан"
+description = "Ходит то как пешка, то как ферзь: после каждого своего хода меняется (начинает пешкой). Что сейчас — значок в углу клетки. Пешкой на последней горизонтали не превращается."
+cost = 6
+moves = Array[ExtResource("1_rule")]([])
+cycle_forms = Array[ExtResource("2_pd")]([ExtResource("3_pawn"), ExtResource("4_queen")])
+texture_white = ExtResource("5_white")
+texture_black = ExtResource("6_black")

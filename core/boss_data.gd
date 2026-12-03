@@ -13,7 +13,29 @@ extends ArmyData
 ## Каждая фигура дропа — со случайным подходящим ей заклинанием (кони Дндшника).
 @export var drop_with_spell: bool = false
 
+@export_group("Войско под игрока (Ардан)")
+## Войско подбирается под материал игрока: коронованный всегда, остальные записи берутся
+## по порядку списка (первые — самые важные), пока сумма не превысит материал игрока.
+@export var match_player_material: bool = false
+
 @export_group("Идеальный ход (Ардан)")
 ## Каждый N-й ход босса считается с умом perfect_level. 0 — правила нет.
 @export_range(0, 10) var perfect_every: int = 0
 @export_range(1, 100) var perfect_level: int = 100
+
+
+## Записи войска для партии против игрока с материалом player_material (без коронованного).
+func entries_for(player_material: int) -> Array[ArmyEntry]:
+	if not match_player_material:
+		return entries
+	var result: Array[ArmyEntry] = []
+	var total := 0
+	for e in entries:
+		if e.status != null and e.status.id == &"crowned":
+			result.append(e)
+			continue
+		var cost := e.piece.cost + (e.spell.cost if e.spell != null else 0) + (e.status.cost if e.status != null else 0)
+		if total + cost <= player_material:
+			total += cost
+			result.append(e)
+	return result

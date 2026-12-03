@@ -37,6 +37,16 @@ func add(side: int, data: PieceData, pos: Vector2i, spell: SpellData = null, sta
 	placements.append({side = side, data = data, pos = pos, spell = spell, status = status, ref = ref})
 
 
+## Материал игрока в расстановке (без коронованного) — как BoardState.material.
+func player_material() -> int:
+	var total := 0
+	for p in placements:
+		if p.side != BoardState.PLAYER or (p.status != null and p.status.id == &"crowned"):
+			continue
+		total += p.data.cost + (p.spell.cost if p.spell != null else 0) + (p.status.cost if p.status != null else 0)
+	return total
+
+
 func ai_level(side: int) -> int:
 	return player_ai_level if side == BoardState.PLAYER else enemy_ai_level
 
