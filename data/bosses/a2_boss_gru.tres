@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="BossData" format=3]
+
+[ext_resource type="Script" path="res://core/piece_data.gd" id="1_1xays"]
+[ext_resource type="Resource" path="res://data/pieces/minion.tres" id="2_dvlhh"]
+[ext_resource type="Script" path="res://core/army_entry.gd" id="3_gl86y"]
+[ext_resource type="Resource" path="res://data/pieces/gru.tres" id="4_dk7vy"]
+[ext_resource type="Resource" path="res://data/statuses/crowned.tres" id="5_tr47y"]
+[ext_resource type="Script" path="res://core/boss_data.gd" id="6_ixad0"]
+
+[sub_resource type="Resource" id="Resource_k0vcm"]
+script = ExtResource("3_gl86y")
+piece = ExtResource("2_dvlhh")
+
+[sub_resource type="Resource" id="Resource_fkebh"]
+script = ExtResource("3_gl86y")
+piece = ExtResource("2_dvlhh")
+cell = Vector2i(1, 0)
+
+[sub_resource type="Resource" id="Resource_bipjh"]
+script = ExtResource("3_gl86y")
+piece = ExtResource("2_dvlhh")
+cell = Vector2i(2, 0)
+
+[sub_resource type="Resource" id="Resource_deqc6"]
+script = ExtResource("3_gl86y")
+piece = ExtResource("4_dk7vy")
+cell = Vector2i(3, 0)
+status = ExtResource("5_tr47y")
+
+[sub_resource type="Resource" id="Resource_bkvw6"]
+script = ExtResource("3_gl86y")
+piece = ExtResource("2_dvlhh")
+cell = Vector2i(4, 0)
+
+[sub_resource type="Resource" id="Resource_xcaku"]
+script = ExtResource("3_gl86y")
+piece = ExtResource("2_dvlhh")
+cell = Vector2i(5, 0)
+
+[sub_resource type="Resource" id="Resource_dyads"]
+script = ExtResource("3_gl86y")
+piece = ExtResource("2_dvlhh")
+cell = Vector2i(6, 0)
+
+[sub_resource type="Resource" id="Resource_gn6i1"]
+script = ExtResource("3_gl86y")
+piece = ExtResource("2_dvlhh")
+cell = Vector2i(0, 1)
+
+[sub_resource type="Resource" id="Resource_deyaa"]
+script = ExtResource("3_gl86y")
+piece = ExtResource("2_dvlhh")
+cell = Vector2i(1, 1)
+
+[sub_resource type="Resource" id="Resource_sp82k"]
+script = ExtResource("3_gl86y")
+piece = ExtResource("2_dvlhh")
+cell = Vector2i(2, 1)
+
+[sub_resource type="Resource" id="Resource_tbpso"]
+script = ExtResource("3_gl86y")
+piece = ExtResource("2_dvlhh")
+cell = Vector2i(3, 1)
+
+[sub_resource type="Resource" id="Resource_3mg40"]
+script = ExtResource("3_gl86y")
+piece = ExtResource("2_dvlhh")
+cell = Vector2i(4, 1)
+
+[sub_resource type="Resource" id="Resource_itlac"]
+script = ExtResource("3_gl86y")
+piece = ExtResource("2_dvlhh")
+cell = Vector2i(5, 1)
+
+[sub_resource type="Resource" id="Resource_wxttb"]
+script = ExtResource("3_gl86y")
+piece = ExtResource("2_dvlhh")
+cell = Vector2i(6, 1)
+
+[resource]
+script = ExtResource("6_ixad0")
+description = "Грю (ходит как ферзь) и 13 миньонов. Миньоны шагают вперёд все вместе одним ходом, бьют по одному. Коронованный — Грю."
+drop_pieces = Array[ExtResource("1_1xays")]([ExtResource("2_dvlhh")])
+drop_slots_max = 3
+display_name = "Грю"
+ante = 2
+blind = 2
+ai_level = 80
+entries = Array[ExtResource("3_gl86y")]([SubResource("Resource_k0vcm"), SubResource("Resource_fkebh"), SubResource("Resource_bipjh"), SubResource("Resource_deqc6"), SubResource("Resource_bkvw6"), SubResource("Resource_xcaku"), SubResource("Resource_dyads"), SubResource("Resource_gn6i1"), SubResource("Resource_deyaa"), SubResource("Resource_sp82k"), SubResource("Resource_tbpso"), SubResource("Resource_3mg40"), SubResource("Resource_itlac"), SubResource("Resource_wxttb")])

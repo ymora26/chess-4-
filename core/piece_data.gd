@@ -17,6 +17,12 @@ extends Resource
 ## Если задано — фигура превращается на последней горизонтали.
 ## Это фигура по умолчанию (ИИ всегда выбирает её); игрок может выбрать любую.
 @export var promotion_default: PieceData
+## Групповой шаг (миньон): шаг вперёд — только вместе со всеми такими фигурами своей стороны,
+## одним ходом. Сам шаг в moves не пишется — его добавляет MoveGen.
+@export var group_step: bool = false
+## Дндшник: в начале каждого хода своей стороны бросает кубик и ходит как случайная фигура
+## из этого списка. До первого броска ходит по своим moves.
+@export var random_forms: Array[PieceData] = []
 
 @export_group("Графика")
 @export var texture_white: Texture2D
@@ -25,6 +31,10 @@ extends Resource
 
 func can_promote() -> bool:
 	return promotion_default != null
+
+
+func has_random_form() -> bool:
+	return not random_forms.is_empty()
 
 
 func get_texture(side: int) -> Texture2D:

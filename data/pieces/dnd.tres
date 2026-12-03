@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="PieceData" format=3]
+
+[ext_resource type="Script" path="res://core/move_rule.gd" id="1_rule"]
+[ext_resource type="Script" path="res://core/piece_data.gd" id="2_pd"]
+[ext_resource type="Texture2D" path="res://art/pieces/dnd.png" id="3_tex"]
+[ext_resource type="Resource" path="res://data/pieces/pawn.tres" id="4_pawn"]
+[ext_resource type="Resource" path="res://data/pieces/blot_pawn.tres" id="5_blot"]
+[ext_resource type="Resource" path="res://data/pieces/knight.tres" id="6_knight"]
+[ext_resource type="Resource" path="res://data/pieces/bishop.tres" id="7_bishop"]
+[ext_resource type="Resource" path="res://data/pieces/archer.tres" id="8_archer"]
+[ext_resource type="Resource" path="res://data/pieces/king.tres" id="9_king"]
+[ext_resource type="Resource" path="res://data/pieces/vane.tres" id="10_vane"]
+[ext_resource type="Resource" path="res://data/pieces/rook.tres" id="11_rook"]
+[ext_resource type="Resource" path="res://data/pieces/queen.tres" id="12_queen"]
+
+[sub_resource type="Resource" id="Resource_straight"]
+script = ExtResource("1_rule")
+symmetry = 2
+
+[sub_resource type="Resource" id="Resource_diag"]
+script = ExtResource("1_rule")
+dir = Vector2i(1, 1)
+symmetry = 2
+
+[resource]
+script = ExtResource("2_pd")
+id = &"dnd"
+display_name = "Дндшник"
+description = "В начале каждого своего хода бросает кубик и в этот ход ходит как выпавшая фигура (любая из 9 обычных, шанс у всех равный). Что выпало — значок в углу клетки. До первого броска ходит как король."
+cost = 4
+moves = Array[ExtResource("1_rule")]([SubResource("Resource_straight"), SubResource("Resource_diag")])
+random_forms = Array[ExtResource("2_pd")]([ExtResource("4_pawn"), ExtResource("5_blot"), ExtResource("6_knight"), ExtResource("7_bishop"), ExtResource("8_archer"), ExtResource("9_king"), ExtResource("10_vane"), ExtResource("11_rook"), ExtResource("12_queen")])
+texture_white = ExtResource("3_tex")
+texture_black = ExtResource("3_tex")

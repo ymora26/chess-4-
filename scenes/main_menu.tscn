@@ -103,6 +103,31 @@ text = "Все фигуры 8×8"
 layout_mode = 2
 text = "Заклинания и статусы 8×8"
 
+[node name="BossButtons" type="HBoxContainer" parent="Center/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="BossLabel" type="Label" parent="Center/VBox/BossButtons"]
+modulate = Color(1, 1, 1, 0.6)
+layout_mode = 2
+text = "Боссы (ум чёрных — свой у босса):"
+
+[node name="BossDndButton" type="Button" parent="Center/VBox/BossButtons"]
+layout_mode = 2
+text = "Дндшник 6×6"
+
+[node name="BossGruButton" type="Button" parent="Center/VBox/BossButtons"]
+layout_mode = 2
+text = "Грю 7×7"
+
+[node name="BossArdanButton" type="Button" parent="Center/VBox/BossButtons"]
+layout_mode = 2
+text = "Ардан 8×8"
+
+[connection signal="pressed" from="Center/VBox/BossButtons/BossDndButton" to="." method="_on_boss_pressed" binds= ["res://data/bosses/a1_boss_dnd.tres"]]
+[connection signal="pressed" from="Center/VBox/BossButtons/BossGruButton" to="." method="_on_boss_pressed" binds= ["res://data/bosses/a2_boss_gru.tres"]]
+[connection signal="pressed" from="Center/VBox/BossButtons/BossArdanButton" to="." method="_on_boss_pressed" binds= ["res://data/bosses/a3_boss_ardan.tres"]]
 [connection signal="pressed" from="Center/VBox/DebugButtons/TestEffectsButton" to="." method="_on_test_effects_pressed"]
 [connection signal="pressed" from="Center/VBox/NewRunButton" to="." method="_on_new_run_pressed"]
 [connection signal="pressed" from="Center/VBox/DebugButtons/Test6Button" to="." method="_on_test_6_pressed"]

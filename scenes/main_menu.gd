@@ -38,3 +38,11 @@ func _on_test_all_pressed() -> void:
 
 func _on_test_effects_pressed() -> void:
 	_start_debug(BattleFactory.effects_showcase())
+
+
+## Тест босса: полная шахматная армия против войска босса. Ум чёрных — свой у босса.
+func _on_boss_pressed(path: String) -> void:
+	var setup := BattleFactory.boss_battle(load(path))
+	setup.player_ai_level = int(%WhiteLevel.value)
+	RunState.start_debug_battle(setup)
+	Screens.go(self, Screens.BOARD)

@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="BossData" format=3]
+
+[ext_resource type="Script" path="res://core/piece_data.gd" id="1_2mlbp"]
+[ext_resource type="Resource" path="res://data/pieces/knight.tres" id="2_v8sde"]
+[ext_resource type="Script" path="res://core/army_entry.gd" id="3_kfjr0"]
+[ext_resource type="Resource" path="res://data/pieces/dnd.tres" id="4_hc6ik"]
+[ext_resource type="Resource" path="res://data/statuses/crowned.tres" id="5_fgp3n"]
+[ext_resource type="Script" path="res://core/boss_data.gd" id="6_ra17l"]
+
+[sub_resource type="Resource" id="Resource_vhgx6"]
+script = ExtResource("3_kfjr0")
+piece = ExtResource("4_hc6ik")
+cell = Vector2i(2, 0)
+status = ExtResource("5_fgp3n")
+
+[sub_resource type="Resource" id="Resource_728fi"]
+script = ExtResource("3_kfjr0")
+piece = ExtResource("2_v8sde")
+cell = Vector2i(1, 1)
+random_spell = true
+
+[sub_resource type="Resource" id="Resource_sjjv8"]
+script = ExtResource("3_kfjr0")
+piece = ExtResource("2_v8sde")
+cell = Vector2i(2, 1)
+random_spell = true
+
+[sub_resource type="Resource" id="Resource_6in14"]
+script = ExtResource("3_kfjr0")
+piece = ExtResource("2_v8sde")
+cell = Vector2i(3, 1)
+random_spell = true
+
+[sub_resource type="Resource" id="Resource_wpe21"]
+script = ExtResource("3_kfjr0")
+piece = ExtResource("2_v8sde")
+cell = Vector2i(4, 1)
+random_spell = true
+
+[resource]
+script = ExtResource("6_ra17l")
+description = "Дндшник каждый ход бросает кубик и ходит как выпавшая фигура. С ним 4 коня со случайными заклинаниями. Коронованный — сам Дндшник."
+drop_pieces = Array[ExtResource("1_2mlbp")]([ExtResource("2_v8sde")])
+drop_slots_min = 3
+drop_slots_max = 3
+drop_with_spell = true
+display_name = "Дндшник"
+blind = 2
+ai_level = 60
+entries = Array[ExtResource("3_kfjr0")]([SubResource("Resource_vhgx6"), SubResource("Resource_728fi"), SubResource("Resource_sjjv8"), SubResource("Resource_6in14"), SubResource("Resource_wpe21")])

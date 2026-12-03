@@ -6,6 +6,7 @@ extends Control
 @onready var status_icon: TextureRect = $StatusIcon
 @onready var spell_icon: TextureRect = $SpellIcon
 @onready var dir_arrow: TextureRect = $DirArrow
+@onready var form_icon: TextureRect = $FormIcon
 
 var piece_id: int = 0
 
@@ -16,7 +17,10 @@ func refresh(piece: PieceInstance, cell_size: float) -> void:
 	body.texture = piece.data.get_texture(piece.side)
 	# Флюгер: сама картинка не поворачивается, направление показывает стрелка в углу
 	# (стрелка нарисована вверх; у врага «вперёд» — вниз, поэтому +180°).
-	dir_arrow.visible = piece.data.rotating_direction
+	dir_arrow.visible = piece.move_data().rotating_direction
+	# Дндшник: что выпало на кубике — маленькая фигура в правом нижнем углу.
+	form_icon.texture = piece.form.get_texture(piece.side) if piece.form != null else null
+	form_icon.visible = form_icon.texture != null
 	if dir_arrow.visible:
 		dir_arrow.pivot_offset = Vector2.ONE * cell_size * dir_arrow.anchor_right / 2.0  # размер ещё может быть не пересчитан
 		dir_arrow.rotation_degrees = piece.facing * 90.0 + (180.0 if piece.side == BoardState.ENEMY else 0.0)

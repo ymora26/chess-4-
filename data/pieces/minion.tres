@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="PieceData" format=3]
+
+[ext_resource type="Script" path="res://core/move_rule.gd" id="1_rule"]
+[ext_resource type="Resource" path="res://data/pieces/queen.tres" id="2_queen"]
+[ext_resource type="Script" path="res://core/piece_data.gd" id="3_pd"]
+[ext_resource type="Texture2D" path="res://art/pieces/minion_black.png" id="4_black"]
+[ext_resource type="Texture2D" path="res://art/pieces/minion_white.png" id="5_white"]
+
+[sub_resource type="Resource" id="Resource_capture"]
+script = ExtResource("1_rule")
+dir = Vector2i(1, 1)
+symmetry = 1
+mode = 2
+
+[resource]
+script = ExtResource("3_pd")
+id = &"minion"
+display_name = "Миньон"
+description = "Вперёд ходит только групповым шагом: одним ходом все ваши миньоны идут на 1 клетку вперёд (каждый — если перед ним свободно). Бьёт по диагонали вперёд поодиночке. На последней горизонтали превращается."
+moves = Array[ExtResource("1_rule")]([SubResource("Resource_capture")])
+promotion_default = ExtResource("2_queen")
+group_step = true
+texture_white = ExtResource("5_white")
+texture_black = ExtResource("4_black")

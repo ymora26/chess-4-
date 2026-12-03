@@ -61,6 +61,30 @@ static func effects_showcase() -> BattleSetup:
 	return s
 
 
+## Тест босса: у игрока полная шахматная армия своего размера доски, у врага — войско босса.
+static func boss_battle(boss: BossData) -> BattleSetup:
+	var n: int = 5 + boss.ante
+	var s := BattleSetup.new()
+	s.title = "Тест: босс %s %d×%d" % [boss.display_name, n, n]
+	s.size = Vector2i(n, n)
+	s.is_debug = true
+	s.time_limit = 600.0
+	s.enemy_ai_level = boss.ai_level
+	s.perfect_every = boss.perfect_every
+	s.perfect_level = boss.perfect_level
+	var pawns: Array = []
+	pawns.resize(n)
+	pawns.fill(&"pawn")
+	for x in n:
+		s.add(BoardState.PLAYER, piece(CLASSIC_BACK_ROWS[n][x]), Vector2i(x, n - 1), null,
+				CROWNED if CLASSIC_BACK_ROWS[n][x] == &"king" else null)
+		s.add(BoardState.PLAYER, piece(pawns[x]), Vector2i(x, n - 2))
+	for e in boss.entries:
+		var spell := RunState.random_fitting_spell(e.piece, e.status) if e.random_spell else e.spell
+		s.add(BoardState.ENEMY, e.piece, e.cell, spell, e.status)
+	return s
+
+
 ## Дать заклинание/статус фигуре игрока на (x, y) и зеркальной фигуре врага.
 static func _set_extras(s: BattleSetup, x: int, y: int, spell: SpellData, status: StatusData) -> void:
 	var mirror_y := s.size.y - 1 - y

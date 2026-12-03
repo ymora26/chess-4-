@@ -23,23 +23,24 @@ func reroll_price() -> int:
 	return pool.reroll_base + pool.reroll_step * rerolls
 
 
-## Перебросить товары. Дроп босса (если ещё не куплен) остаётся на месте.
+## Перебросить товары. Меняются все слоты, в том числе некупленный дроп босса.
 func reroll() -> void:
 	for i in items.size():
-		if not (items[i].is_drop and not items[i].sold):
-			items[i] = random_item()
+		items[i] = random_item()
 	rerolls += 1
 
 
-## Дроп босса: уникальные фигуры заменяют первые слоты.
+## Дроп босса: уникальные фигуры заменяют первые слоты (сколько — случайно от min до max).
 func apply_boss_drop(boss: BossData) -> void:
-	if boss == null or boss.drop_pieces.is_empty() or boss.drop_slots <= 0:
+	if boss == null or boss.drop_pieces.is_empty() or boss.drop_slots_max <= 0:
 		return
-	var n := boss.drop_slots
-	if rng.randf() < boss.drop_all_slots_chance:
-		n = items.size()
+	var n := rng.randi_range(boss.drop_slots_min, maxi(boss.drop_slots_min, boss.drop_slots_max))
 	for i in mini(n, items.size()):
-		var item := ShopItem.make_piece(pick(boss.drop_pieces))
+		var item: ShopItem
+		if boss.drop_with_spell:
+			item = random_piece_with_spell(boss.drop_pieces, pool.spells, rng)
+		else:
+			item = ShopItem.make_piece(pick(boss.drop_pieces))
 		item.is_drop = true
 		items[i] = item
 
@@ -59,10 +60,7 @@ func random_item() -> ShopItem:
 ## Случайная фигура со случайным подходящим ей заклинанием (магазин, яйцо инкубатора).
 static func random_piece_with_spell(piece_list: Array, spell_list: Array, random: RandomNumberGenerator) -> ShopItem:
 	var p: PieceData = piece_list[random.randi_range(0, piece_list.size() - 1)]
-	var fits: Array = []
-	for s in spell_list:
-		if Loadout.spell_error(p, s, null) == "":
-			fits.append(s)
+	var fits := Loadout.fitting_spells(p, spell_list)
 	if fits.is_empty():
 		return ShopItem.make_piece(p)
 	return ShopItem.make_piece(p, fits[random.randi_range(0, fits.size() - 1)])

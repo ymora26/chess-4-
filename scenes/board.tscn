@@ -95,6 +95,14 @@ theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
 theme_override_font_sizes/font_size = 20
 text = "ИИ думает…"
 
+[node name="BossLabel" type="Label" parent="Layout/StatusBar"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.6, 0.45, 1)
+theme_override_font_sizes/font_size = 20
+text = "Идеальный ход врага через: 2"
+
 [node name="PassButton" type="Button" parent="Layout/StatusBar"]
 unique_name_in_owner = true
 visible = false

@@ -16,6 +16,21 @@ var enemy_ai_level: int = 50
 var is_debug: bool = false
 ## После build_board(): id фигуры на доске → ref из расстановки.
 var piece_refs: Dictionary = {}
+## Ардан: каждый perfect_every-й ход врага считается с умом perfect_level (0 — правила нет).
+var perfect_every: int = 0
+var perfect_level: int = 100
+
+
+## Ум врага на его k-м ходу (k с 1).
+func enemy_level_for_move(k: int) -> int:
+	if perfect_every > 0 and k % perfect_every == 0:
+		return perfect_level
+	return enemy_ai_level
+
+
+## Сколько обычных ходов врага осталось до идеального, если следующий ход врага — k-й (0 — идеальный сейчас).
+func moves_until_perfect(k: int) -> int:
+	return (perfect_every - k % perfect_every) % perfect_every
 
 
 func add(side: int, data: PieceData, pos: Vector2i, spell: SpellData = null, status: StatusData = null, ref: Variant = null) -> void:

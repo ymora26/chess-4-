@@ -7,3 +7,5 @@ extends Resource
 @export var cell: Vector2i = Vector2i.ZERO
 @export var spell: SpellData
 @export var status: StatusData
+## Случайное подходящее заклинание (выбирается заново в каждой партии). spell при этом не нужен.
+@export var random_spell: bool = false

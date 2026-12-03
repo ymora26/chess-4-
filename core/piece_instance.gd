@@ -14,6 +14,13 @@ var status: StatusData = null
 var has_moved: bool = false
 ## Флюгер: сколько раз повёрнут на 90° по часовой (0..3), 0 — смотрит вперёд.
 var facing: int = 0
+## Дндшник: фигура, которая выпала на кубике в этот ход (null — ещё не бросал).
+var form: PieceData = null
+
+
+## Чьими ходами ходит фигура: выпавшей на кубике или своими.
+func move_data() -> PieceData:
+	return form if form != null else data
 
 
 func clone() -> PieceInstance:
@@ -27,6 +34,7 @@ func clone() -> PieceInstance:
 	c.status = status
 	c.has_moved = has_moved
 	c.facing = facing
+	c.form = form
 	return c
 
 
@@ -54,9 +62,10 @@ func has_spell(spell_id: StringName) -> bool:
 
 ## Правила хода: тип фигуры + ходы от заклинания.
 func get_rules() -> Array[MoveRule]:
+	var own := move_data().moves
 	if spell == null or spell.extra_moves.is_empty():
-		return data.moves
-	var rules: Array[MoveRule] = data.moves.duplicate()
+		return own
+	var rules: Array[MoveRule] = own.duplicate()
 	rules.append_array(spell.extra_moves)
 	return rules
 

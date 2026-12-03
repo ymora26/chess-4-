@@ -340,8 +340,21 @@ func start_run_battle() -> void:
 		if e.cell.x >= n or e.cell.y >= ARMY_ROWS:
 			push_warning("%s: клетка %s не помещается на доску %d×%d" % [current_enemy.display_name, e.cell, n, n])
 			continue
-		s.add(BoardState.ENEMY, e.piece, Vector2i(e.cell.x, e.cell.y), e.spell, e.status)
+		var spell := e.spell
+		if e.random_spell:
+			spell = random_fitting_spell(e.piece, e.status)
+		s.add(BoardState.ENEMY, e.piece, Vector2i(e.cell.x, e.cell.y), spell, e.status)
+	var boss := current_enemy as BossData
+	if boss != null:
+		s.perfect_every = boss.perfect_every
+		s.perfect_level = boss.perfect_level
 	battle = s
+
+
+## Случайное заклинание из магазинного списка, которое подходит фигуре (null — ни одно не подходит).
+func random_fitting_spell(data: PieceData, status: StatusData) -> SpellData:
+	var fits := Loadout.fitting_spells(data, SHOP_POOL.spells, status)
+	return null if fits.is_empty() else fits[rng.randi_range(0, fits.size() - 1)]
 
 
 ## Тестовая партия из меню.

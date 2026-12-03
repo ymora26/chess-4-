@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="PieceData" format=3]
+
+[ext_resource type="Script" path="res://core/move_rule.gd" id="1_rule"]
+[ext_resource type="Script" path="res://core/piece_data.gd" id="2_pd"]
+[ext_resource type="Texture2D" path="res://art/pieces/gru.png" id="3_tex"]
+
+[sub_resource type="Resource" id="Resource_straight"]
+script = ExtResource("1_rule")
+symmetry = 2
+slide = true
+
+[sub_resource type="Resource" id="Resource_diag"]
+script = ExtResource("1_rule")
+dir = Vector2i(1, 1)
+symmetry = 2
+slide = true
+
+[resource]
+script = ExtResource("2_pd")
+id = &"gru"
+display_name = "Грю"
+description = "Как ферзь: по прямой и по диагонали на любое расстояние."
+cost = 9
+moves = Array[ExtResource("1_rule")]([SubResource("Resource_straight"), SubResource("Resource_diag")])
+texture_white = ExtResource("3_tex")
+texture_black = ExtResource("3_tex")

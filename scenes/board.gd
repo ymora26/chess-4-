@@ -25,6 +25,11 @@ var busy := false
 var finished := false
 var ai: AIRunner
 var _ai_started_ms := 0
+## Сколько ходов уже сделал враг (для правила «каждый 3-й ход — идеальный»).
+var enemy_moves_done := 0
+## Кубики Дндшников.
+var dice_rng := RandomNumberGenerator.new()
+var _dice_text := ""
 
 @onready var view: BoardView = %BoardView
 @onready var info: PieceInfoPanel = %InfoPanel
@@ -45,6 +50,8 @@ func _ready() -> void:
 	%DebugBar.visible = not setup.is_debug
 	view.set_board(board)
 	view.cell_clicked.connect(_on_cell_clicked)
+	dice_rng.randomize()
+	_start_turn()
 	_update_hud()
 	GameEvents.battle_started.emit()
 
@@ -79,7 +86,10 @@ func _process_ai() -> void:
 	if busy or is_human(board.side_to_move):
 		return
 	if ai == null:
-		ai = AIRunner.new(board, board.side_to_move, setup.ai_level(board.side_to_move), force_ai_main_thread)
+		var level := setup.ai_level(board.side_to_move)
+		if board.side_to_move == BoardState.ENEMY:
+			level = setup.enemy_level_for_move(enemy_moves_done + 1)
+		ai = AIRunner.new(board, board.side_to_move, level, force_ai_main_thread)
 		_ai_started_ms = Time.get_ticks_msec()
 		%ThinkingLabel.show()
 		return
@@ -116,6 +126,16 @@ func _on_cell_clicked(cell: Vector2i) -> void:
 func _select(p: PieceInstance) -> void:
 	selected = p
 	selected_moves = MoveGen.get_moves(board, p)
+	# Групповой шаг: подсвечиваем, куда шагнут все миньоны (клик по любой из клеток — шаг всех).
+	if selected_moves.any(func(m: Move) -> bool: return m.is_group):
+		for step in MoveGen.group_steps(board, p.side):
+			if step[0] != p:
+				var g := Move.new()
+				g.piece_id = step[0].id
+				g.from = step[0].pos
+				g.to = step[1]
+				g.is_group = true
+				selected_moves.append(g)
 	info.show_piece(p)
 	view.show_selection(p.pos, selected_moves, p.side == board.side_to_move and is_human(p.side))
 
@@ -136,11 +156,18 @@ func _play(m: Move) -> void:
 		promo.open(RunState.PIECES.pieces, mover.side)
 		m.promote_to = await promo.chosen
 	Rules.apply_move(board, m)
+	var turn_passed := board.side_to_move != mover.side
+	if turn_passed and mover.side == BoardState.ENEMY:
+		enemy_moves_done += 1
 	var reason := ""
 	if board.is_over():
 		reason = "crowned"
-	elif Rules.check_no_moves(board):
-		reason = "no_moves"
+	else:
+		# Новый ход стороны: кубики бросаются до проверки «нет ходов» — ходы Дндшника зависят от броска.
+		if turn_passed:
+			_start_turn()
+		if Rules.check_no_moves(board):
+			reason = "no_moves"
 	await view.animate_move(m)
 	# После своего хода показываем свою фигуру; ход ИИ не сбивает то, что смотрит игрок.
 	if board.get_piece(m.piece_id) != null and is_human(mover.side):
@@ -153,6 +180,18 @@ func _play(m: Move) -> void:
 	# Второй ход кристальной фигуры: сразу выделяем её.
 	if board.pending_id != -1 and is_human(board.side_to_move):
 		_select(board.get_piece(board.pending_id))
+
+
+## Начало хода стороны side_to_move: Дндшники этой стороны бросают кубик.
+func _start_turn() -> void:
+	var rolled := Rules.roll_forms(board, board.side_to_move, dice_rng)
+	if rolled.is_empty():
+		return
+	var names: PackedStringArray = []
+	for p in rolled:
+		names.append(p.form.display_name)
+	_dice_text = "%s бросает кубик: %s" % [rolled[0].data.display_name, ", ".join(names)]
+	print(_dice_text)
 
 
 func _on_pass_pressed() -> void:
@@ -208,7 +247,20 @@ func _update_hud() -> void:
 			%TurnLabel.text = "%s: второй ход кристальной" % ("Белые" if s == BoardState.PLAYER else "Чёрные")
 	%PassButton.visible = not board.is_over() and board.pending_id != -1 and is_human(board.side_to_move)
 	%MaterialLabel.text = "Материал: %d : %d" % [board.material(BoardState.PLAYER), board.material(BoardState.ENEMY)]
+	%BossLabel.text = _boss_text()
+	%BossLabel.visible = %BossLabel.text != ""
 	_update_timer()
+
+
+## Строка особых правил босса: бросок кубика, счётчик идеального хода.
+func _boss_text() -> String:
+	var parts: PackedStringArray = []
+	if _dice_text != "":
+		parts.append(_dice_text)
+	if setup.perfect_every > 0 and not board.is_over():
+		var left := setup.moves_until_perfect(enemy_moves_done + 1)
+		parts.append("Следующий ход врага — идеальный!" if left == 0 else "Идеальный ход врага через: %d" % left)
+	return "   ".join(parts)
 
 
 func _update_timer() -> void:

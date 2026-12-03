@@ -19,6 +19,9 @@ static func get_all_moves(board: BoardState, side: int) -> Array[Move]:
 		for piece in board.pieces:
 			if piece.side == side:
 				moves.append_array(_piece_moves(board, piece))
+		var group := _group_move(board, side)
+		if group != null:
+			moves.append(group)
 	moves = _apply_forced(board, moves)
 	if pending != null:
 		moves.append(Move.make_pass(pending))
@@ -26,12 +29,50 @@ static func get_all_moves(board: BoardState, side: int) -> Array[Move]:
 
 
 ## Разрешённые ходы одной фигуры (для подсветки). Ход-пропуск сюда не входит.
+## Групповой шаг есть у каждого шагающего миньона: клетка перед ним (шагают все вместе).
 static func get_moves(board: BoardState, piece: PieceInstance) -> Array[Move]:
 	var result: Array[Move] = []
 	for m in get_all_moves(board, piece.side):
-		if m.piece_id == piece.id and not m.is_pass:
+		if m.is_pass:
+			continue
+		if m.is_group:
+			for step in group_steps(board, piece.side):
+				if step[0] == piece:
+					var own := _make_move(board, piece, step[1], null)
+					own.is_group = true
+					own.is_promotion = false
+					result.append(own)
+		elif m.piece_id == piece.id:
 			result.append(m)
 	return result
+
+
+## Групповой шаг стороны side: список [фигура, клетка] — кто куда шагнёт.
+## Шагают все фигуры с group_step, каждая — если клетка перед ней свободна. Считаем от передних
+## к задним, поэтому колонна миньонов шагает целиком (задний занимает клетку, которую освободил передний).
+static func group_steps(board: BoardState, side: int) -> Array:
+	var group: Array[PieceInstance] = []
+	for p in board.pieces:
+		if p.side == side and p.data.group_step:
+			group.append(p)
+	if group.is_empty():
+		return []
+	var fy := board.forward_y(side)
+	# Передние — ближе к краю противника.
+	group.sort_custom(func(a: PieceInstance, b: PieceInstance) -> bool: return a.pos.y * -fy < b.pos.y * -fy)
+	var vacated := {}
+	var taken := {}
+	var steps: Array = []
+	for p in group:
+		var to := p.pos + Vector2i(0, fy)
+		if not board.in_bounds(to) or taken.has(to):
+			continue
+		if board.piece_at(to) != null and not vacated.has(to):
+			continue
+		vacated[p.pos] = true
+		taken[to] = true
+		steps.append([p, to])
+	return steps
 
 
 static func has_any_move(board: BoardState, side: int) -> bool:
@@ -74,7 +115,7 @@ static func _piece_moves(board: BoardState, piece: PieceInstance) -> Array[Move]
 		if rule.always_double_step or (rule.double_first_step and not piece.has_moved):
 			limit = maxi(limit, 2)
 		for d in rule.get_dirs():
-			var step := to_board_dir(d, fy, piece.facing if piece.data.rotating_direction else 0)
+			var step := to_board_dir(d, fy, piece.facing if piece.move_data().rotating_direction else 0)
 			var p := piece.pos
 			for i in limit:
 				p += step
@@ -94,6 +135,17 @@ static func _piece_moves(board: BoardState, piece: PieceInstance) -> Array[Move]
 					if not rule.ignore_blockers:
 						break
 	return moves
+
+
+## Один ход «групповой шаг» на всю сторону (null — шагать некому).
+static func _group_move(board: BoardState, side: int) -> Move:
+	var steps := group_steps(board, side)
+	if steps.is_empty():
+		return null
+	var m := _make_move(board, steps[0][0], steps[0][1], null)
+	m.is_group = true
+	m.is_promotion = false
+	return m
 
 
 ## Пусты ли все клетки строго между from и to (по прямой или диагонали).

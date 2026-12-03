@@ -6,18 +6,18 @@
 [ext_resource type="Resource" path="res://data/armies/a1_small_2.tres" id="3_dkl87"]
 [ext_resource type="Resource" path="res://data/armies/a1_big_1.tres" id="4_ya8ch"]
 [ext_resource type="Resource" path="res://data/armies/a1_big_2.tres" id="5_48u01"]
-[ext_resource type="Resource" path="res://data/bosses/a1_boss_stub.tres" id="6_a87ic"]
 [ext_resource type="Resource" path="res://data/armies/a2_small_1.tres" id="7_bp25r"]
 [ext_resource type="Resource" path="res://data/armies/a2_small_2.tres" id="8_hj6yi"]
 [ext_resource type="Resource" path="res://data/armies/a2_big_1.tres" id="9_sm4s0"]
 [ext_resource type="Resource" path="res://data/armies/a2_big_2.tres" id="10_1wpvd"]
-[ext_resource type="Resource" path="res://data/bosses/a2_boss_stub.tres" id="11_hv4iv"]
 [ext_resource type="Resource" path="res://data/armies/a3_small_1.tres" id="12_d3gp1"]
 [ext_resource type="Resource" path="res://data/armies/a3_small_2.tres" id="13_tn5iv"]
 [ext_resource type="Resource" path="res://data/armies/a3_big_1.tres" id="14_fdthj"]
+[ext_resource type="Resource" path="res://data/bosses/a1_boss_dnd.tres" id="14_s2ck6"]
 [ext_resource type="Resource" path="res://data/armies/a3_big_2.tres" id="15_6j4dr"]
-[ext_resource type="Resource" path="res://data/bosses/a3_boss_stub.tres" id="16_m3nus"]
+[ext_resource type="Resource" path="res://data/bosses/a2_boss_gru.tres" id="15_ckjjh"]
+[ext_resource type="Resource" path="res://data/bosses/a3_boss_ardan.tres" id="16_dkl87"]
 
 [resource]
 script = ExtResource("1_lib")
-armies = Array[ExtResource("1_s2ck6")]([ExtResource("2_ckjjh"), ExtResource("3_dkl87"), ExtResource("4_ya8ch"), ExtResource("5_48u01"), ExtResource("6_a87ic"), ExtResource("7_bp25r"), ExtResource("8_hj6yi"), ExtResource("9_sm4s0"), ExtResource("10_1wpvd"), ExtResource("11_hv4iv"), ExtResource("12_d3gp1"), ExtResource("13_tn5iv"), ExtResource("14_fdthj"), ExtResource("15_6j4dr"), ExtResource("16_m3nus")])
+armies = Array[ExtResource("1_s2ck6")]([ExtResource("2_ckjjh"), ExtResource("3_dkl87"), ExtResource("4_ya8ch"), ExtResource("5_48u01"), ExtResource("7_bp25r"), ExtResource("8_hj6yi"), ExtResource("9_sm4s0"), ExtResource("10_1wpvd"), ExtResource("12_d3gp1"), ExtResource("13_tn5iv"), ExtResource("14_fdthj"), ExtResource("15_6j4dr"), ExtResource("14_s2ck6"), ExtResource("15_ckjjh"), ExtResource("16_dkl87")])

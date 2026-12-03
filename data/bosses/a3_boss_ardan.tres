@@ -1,0 +1,103 @@
+[gd_resource type="Resource" script_class="BossData" format=3]
+
+[ext_resource type="Script" path="res://core/piece_data.gd" id="1_4uyfh"]
+[ext_resource type="Script" path="res://core/army_entry.gd" id="2_bbjj5"]
+[ext_resource type="Resource" path="res://data/pieces/rook.tres" id="3_d5lcc"]
+[ext_resource type="Resource" path="res://data/pieces/pawn.tres" id="4_xb52m"]
+[ext_resource type="Resource" path="res://data/pieces/knight.tres" id="5_ea4bt"]
+[ext_resource type="Resource" path="res://data/pieces/bishop.tres" id="6_41cj5"]
+[ext_resource type="Resource" path="res://data/pieces/queen.tres" id="7_3j0t3"]
+[ext_resource type="Resource" path="res://data/pieces/king.tres" id="8_q45l6"]
+[ext_resource type="Resource" path="res://data/statuses/crowned.tres" id="9_72myv"]
+[ext_resource type="Script" path="res://core/boss_data.gd" id="10_ln5bg"]
+
+[sub_resource type="Resource" id="Resource_6toxi"]
+script = ExtResource("2_bbjj5")
+piece = ExtResource("3_d5lcc")
+
+[sub_resource type="Resource" id="Resource_dmxhu"]
+script = ExtResource("2_bbjj5")
+piece = ExtResource("4_xb52m")
+cell = Vector2i(0, 1)
+
+[sub_resource type="Resource" id="Resource_b6xxk"]
+script = ExtResource("2_bbjj5")
+piece = ExtResource("5_ea4bt")
+cell = Vector2i(1, 0)
+
+[sub_resource type="Resource" id="Resource_4c7qc"]
+script = ExtResource("2_bbjj5")
+piece = ExtResource("4_xb52m")
+cell = Vector2i(1, 1)
+
+[sub_resource type="Resource" id="Resource_lwlcc"]
+script = ExtResource("2_bbjj5")
+piece = ExtResource("6_41cj5")
+cell = Vector2i(2, 0)
+
+[sub_resource type="Resource" id="Resource_xamfi"]
+script = ExtResource("2_bbjj5")
+piece = ExtResource("4_xb52m")
+cell = Vector2i(2, 1)
+
+[sub_resource type="Resource" id="Resource_vosv5"]
+script = ExtResource("2_bbjj5")
+piece = ExtResource("7_3j0t3")
+cell = Vector2i(3, 0)
+
+[sub_resource type="Resource" id="Resource_ymq0r"]
+script = ExtResource("2_bbjj5")
+piece = ExtResource("4_xb52m")
+cell = Vector2i(3, 1)
+
+[sub_resource type="Resource" id="Resource_lbplw"]
+script = ExtResource("2_bbjj5")
+piece = ExtResource("8_q45l6")
+cell = Vector2i(4, 0)
+status = ExtResource("9_72myv")
+
+[sub_resource type="Resource" id="Resource_p8bga"]
+script = ExtResource("2_bbjj5")
+piece = ExtResource("4_xb52m")
+cell = Vector2i(4, 1)
+
+[sub_resource type="Resource" id="Resource_ig0r3"]
+script = ExtResource("2_bbjj5")
+piece = ExtResource("6_41cj5")
+cell = Vector2i(5, 0)
+
+[sub_resource type="Resource" id="Resource_ohvci"]
+script = ExtResource("2_bbjj5")
+piece = ExtResource("4_xb52m")
+cell = Vector2i(5, 1)
+
+[sub_resource type="Resource" id="Resource_lx26o"]
+script = ExtResource("2_bbjj5")
+piece = ExtResource("5_ea4bt")
+cell = Vector2i(6, 0)
+
+[sub_resource type="Resource" id="Resource_01bnm"]
+script = ExtResource("2_bbjj5")
+piece = ExtResource("4_xb52m")
+cell = Vector2i(6, 1)
+
+[sub_resource type="Resource" id="Resource_gd0ds"]
+script = ExtResource("2_bbjj5")
+piece = ExtResource("3_d5lcc")
+cell = Vector2i(7, 0)
+
+[sub_resource type="Resource" id="Resource_cnv2v"]
+script = ExtResource("2_bbjj5")
+piece = ExtResource("4_xb52m")
+cell = Vector2i(7, 1)
+
+[resource]
+script = ExtResource("10_ln5bg")
+description = "Обычная шахматная расстановка. Ардан играет слабо (ум 20), но каждый 3-й его ход — идеальный (ум 100). Коронованный — король."
+drop_slots_min = 0
+drop_slots_max = 0
+perfect_every = 3
+display_name = "Ардан"
+ante = 3
+blind = 2
+entries = Array[ExtResource("2_bbjj5")]([SubResource("Resource_6toxi"), SubResource("Resource_dmxhu"), SubResource("Resource_b6xxk"), SubResource("Resource_4c7qc"), SubResource("Resource_lwlcc"), SubResource("Resource_xamfi"), SubResource("Resource_vosv5"), SubResource("Resource_ymq0r"), SubResource("Resource_lbplw"), SubResource("Resource_p8bga"), SubResource("Resource_ig0r3"), SubResource("Resource_ohvci"), SubResource("Resource_lx26o"), SubResource("Resource_01bnm"), SubResource("Resource_gd0ds"), SubResource("Resource_cnv2v")])

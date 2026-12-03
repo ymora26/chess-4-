@@ -17,6 +17,12 @@ const PROVOCATEUR := preload("res://data/statuses/provocateur.tres")
 const CRYSTAL := preload("res://data/spells/crystal.tres")
 const STONE := preload("res://data/spells/stone.tres")
 const KNIGHT_STEP := preload("res://data/spells/knight_step.tres")
+const MINION := preload("res://data/pieces/minion.tres")
+const GRU := preload("res://data/pieces/gru.tres")
+const DND := preload("res://data/pieces/dnd.tres")
+const DND_BOSS := preload("res://data/bosses/a1_boss_dnd.tres")
+const GRU_BOSS := preload("res://data/bosses/a2_boss_gru.tres")
+const ARDAN_BOSS := preload("res://data/bosses/a3_boss_ardan.tres")
 
 const P := BoardState.PLAYER
 const E := BoardState.ENEMY
@@ -913,20 +919,160 @@ func test_boss_drop() -> void:
 	RunState.start_new_run()
 	var boss := BossData.new()
 	boss.drop_pieces = [ARCHER]
-	boss.drop_slots = 1
+	boss.drop_slots_min = 1
+	boss.drop_slots_max = 1
 	RunState.open_shop(boss)
 	var items := RunState.shop.items
 	check("дроп босса: слот 1 — его фигура", items[0].is_drop and items[0].piece == ARCHER and not items[1].is_drop)
 	RunState.money = 10
 	RunState.reroll_shop()
-	check("некупленный дроп остаётся после переброса", RunState.shop.items[0].is_drop)
-	boss.drop_slots = 2
-	boss.drop_all_slots_chance = 1.0
-	RunState.open_shop(boss)
-	check("дроп на все 3 слота (шанс Грю)", RunState.shop.items.all(func(it): return it.is_drop))
+	check("переброс меняет и некупленный дроп", not RunState.shop.items.any(func(it): return it.is_drop))
 	boss.drop_pieces = []
 	RunState.open_shop(boss)
 	check("босс без дропа — обычный магазин", not RunState.shop.items.any(func(it): return it.is_drop))
+
+
+func test_real_boss_drops() -> void:
+	RunState.start_new_run()
+	RunState.open_shop(DND_BOSS)
+	var ok := RunState.shop.items.all(func(it): return it.is_drop and it.piece == KNIGHT and it.spell != null)
+	check("после Дндшника все 3 слота — кони с заклинаниями", ok)
+	var useless := false
+	for i in 100:
+		RunState.open_shop(DND_BOSS)
+		useless = useless or RunState.shop.items.any(func(it): return it.spell == KNIGHT_STEP)
+	check("коню не выпадает бесполезный конский шаг", not useless)
+	check("конский шаг бесполезен коню, но не ладье", Loadout.spell_useless(KNIGHT, KNIGHT_STEP) and not Loadout.spell_useless(ROOK, KNIGHT_STEP))
+	var counts := {}
+	for i in 200:
+		RunState.open_shop(GRU_BOSS)
+		var n := RunState.shop.items.filter(func(it): return it.is_drop and it.piece == MINION).size()
+		counts[n] = true
+	check("после Грю миньонов в магазине от 1 до 3 (бывает каждое число)", counts.keys().size() == 3 and counts.has(1) and counts.has(2) and counts.has(3), str(counts.keys()))
+	RunState.open_shop(ARDAN_BOSS)
+	check("после Ардана дропа нет", not RunState.shop.items.any(func(it): return it.is_drop))
+	var pool_pieces := RunState.PIECES.pieces
+	check("миньон, Грю и Дндшник не продаются как обычные фигуры", not pool_pieces.has(MINION) and not pool_pieces.has(GRU) and not pool_pieces.has(DND))
+
+
+func test_boss_armies() -> void:
+	for boss in [DND_BOSS, GRU_BOSS, ARDAN_BOSS]:
+		var n: int = 5 + boss.ante
+		var crowned := 0
+		var fits := true
+		for e in boss.entries:
+			if e.status == CROWNED:
+				crowned += 1
+			if e.cell.x >= n or e.cell.y >= RunState.ARMY_ROWS:
+				fits = false
+		check("%s: войско влезает в 2 ряда %d×%d, коронованный один" % [boss.display_name, n, n], fits and crowned == 1)
+		var cands := RunState.ARMIES.candidates(boss.ante, ArmyData.Blind.BOSS)
+		check("%s — босс своего анте в библиотеке" % boss.display_name, cands.size() == 1 and cands[0] == boss)
+	# Дндшник в забеге: кони получают случайные заклинания.
+	RunState.start_new_run()
+	RunState.current_enemy = DND_BOSS
+	RunState.start_run_battle()
+	var knights := RunState.battle.placements.filter(func(p): return p.side == E and p.data == KNIGHT)
+	check("у Дндшника 4 коня, все с заклинаниями", knights.size() == 4 and knights.all(func(p): return p.spell != null))
+	RunState.current_enemy = ARDAN_BOSS
+	RunState.start_run_battle()
+	check("Ардан: правило идеального хода переходит в партию", RunState.battle.perfect_every == 3 and RunState.battle.perfect_level == 100)
+
+
+func test_minion_group_step() -> void:
+	var b := BoardState.new(7, 7)
+	var front := b.add_piece(MINION, E, Vector2i(2, 1))
+	var back := b.add_piece(MINION, E, Vector2i(2, 0))
+	var blocked := b.add_piece(MINION, E, Vector2i(4, 1))
+	b.add_piece(PAWN, P, Vector2i(4, 2))
+	var lone := b.add_piece(MINION, E, Vector2i(6, 0))
+	b.side_to_move = E
+	var group := MoveGen.get_all_moves(b, E).filter(func(m: Move) -> bool: return m.is_group)
+	check("групповой шаг — один ход на всю сторону", group.size() == 1)
+	check("миньон не ходит вперёд поодиночке: шаг вперёд — только групповой", same(targets(b, lone), [Vector2i(6, 1)]) \
+			and find_move(b, lone, Vector2i(6, 1)).is_group)
+	check("миньон с занятой клеткой впереди шага не получает", targets(b, blocked).is_empty(), str(targets(b, blocked)))
+	Rules.apply_move(b, group[0])
+	check("колонна шагнула целиком (передний и задний)", front.pos == Vector2i(2, 2) and back.pos == Vector2i(2, 1))
+	check("миньон с занятой клеткой стоит, остальные шагнули", blocked.pos == Vector2i(4, 1) and lone.pos == Vector2i(6, 1))
+	check("после группового шага ход переходит", b.side_to_move == P)
+	var cap := b.add_piece(PAWN, P, Vector2i(5, 2))
+	b.side_to_move = E
+	var m := find_move(b, blocked, Vector2i(5, 2))
+	check("миньон бьёт по диагонали", m != null and m.is_capture() and not m.is_group)
+
+
+func test_minion_promotes_and_player_group() -> void:
+	var b := BoardState.new(6, 6)
+	var m1 := b.add_piece(MINION, P, Vector2i(1, 1))
+	var m2 := b.add_piece(MINION, P, Vector2i(3, 4))
+	b.side_to_move = P
+	var g := find_move(b, m2, Vector2i(3, 3))
+	check("у игрока миньоны тоже шагают группой", g != null and g.is_group)
+	Rules.apply_move(b, g)
+	check("миньон на последней горизонтали превращается в ферзя", m1.pos == Vector2i(1, 0) and m1.data == QUEEN and m2.pos == Vector2i(3, 3))
+	check("превращённый больше не шагает группой", MoveGen.group_steps(b, P).size() == 1)
+
+
+func test_ai_uses_group_step() -> void:
+	# У врага только миньоны и зажатый своими коронованный Грю: ИИ должен увидеть групповой шаг.
+	var b := BoardState.new(7, 7)
+	b.add_piece(GRU, E, Vector2i(0, 0), null, CROWNED)
+	b.add_piece(MINION, E, Vector2i(1, 0))
+	b.add_piece(MINION, E, Vector2i(0, 1))
+	b.add_piece(MINION, E, Vector2i(1, 1))
+	b.add_piece(KING, P, Vector2i(6, 6), null, CROWNED)
+	b.side_to_move = E
+	var s := AISearch.new(b, E, AIParams.from_level(80), 7)
+	s.begin()
+	s.run_to_end()
+	check("ИИ видит групповой шаг как свой ход", s.result != null and s.result.is_group, str(s.result))
+	# Позиция с выбором: миньон может съесть ладью или вся группа шагнуть — ИИ ест.
+	b.add_piece(ROOK, P, Vector2i(2, 2))
+	var s2 := AISearch.new(b, E, AIParams.from_level(80), 7)
+	s2.begin()
+	s2.run_to_end()
+	check("ИИ выбирает между взятием миньоном и групповым шагом", s2.result != null and s2.result.is_capture(), str(s2.result))
+
+
+func test_dnd_rolls_form() -> void:
+	var b := BoardState.new(6, 6)
+	var d := b.add_piece(DND, E, Vector2i(2, 0), null, CROWNED)
+	check("до броска Дндшник ходит как король", same(targets(b, d), [Vector2i(1, 0), Vector2i(3, 0), Vector2i(1, 1), Vector2i(2, 1), Vector2i(3, 1)]), str(targets(b, d)))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var seen := {}
+	for i in 300:
+		Rules.roll_forms(b, E, rng)
+		seen[d.form] = true
+	check("на кубике выпадают все 9 обычных фигур", seen.size() == 9 and DND.random_forms.all(func(f): return seen.has(f)))
+	d.form = KNIGHT
+	check("выпал конь — ходит конём", same(targets(b, d), [Vector2i(0, 1), Vector2i(4, 1), Vector2i(1, 2), Vector2i(3, 2)]), str(targets(b, d)))
+	d.form = ROOK
+	b.side_to_move = E
+	var m := find_move(b, d, Vector2i(2, 5))
+	Rules.apply_move(b, m)
+	check("ход по выпавшей фигуре работает, Дндшник остаётся Дндшником", d.pos == Vector2i(2, 5) and d.data == DND and d.is_crowned())
+	check("кубик бросают только фигуры стороны, чей ход", Rules.roll_forms(b, P, rng).is_empty())
+	var c := b.clone()
+	check("выпавшая фигура копируется для ИИ", c.get_piece(d.id).form == ROOK)
+
+
+func test_ardan_perfect_schedule() -> void:
+	var s := BattleSetup.new()
+	s.enemy_ai_level = 20
+	s.perfect_every = 3
+	s.perfect_level = 100
+	var levels := []
+	var left := []
+	for k in range(1, 7):
+		levels.append(s.enemy_level_for_move(k))
+		left.append(s.moves_until_perfect(k))
+	check("Ардан: каждый 3-й ход с умом 100", levels == [20, 20, 100, 20, 20, 100], str(levels))
+	check("счётчик «Идеальный ход через»: 2, 1, сейчас", left == [2, 1, 0, 2, 1, 0], str(left))
+	var plain := BattleSetup.new()
+	plain.enemy_ai_level = 50
+	check("без правила ум не меняется", plain.enemy_level_for_move(3) == 50)
 
 
 func test_run_progression() -> void:

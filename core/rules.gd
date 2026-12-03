@@ -13,6 +13,9 @@ static func apply_move(board: BoardState, move: Move) -> void:
 		board.pending_id = -1
 		_end_turn(board)
 		return
+	if move.is_group:
+		_apply_group(board, move)
+		return
 	var is_second_move := board.pending_id == piece.id
 	var victim := board.piece_at(move.to)
 
@@ -21,7 +24,7 @@ static func apply_move(board: BoardState, move: Move) -> void:
 
 	board.move_piece(piece, move.to)
 	piece.has_moved = true
-	if piece.data.rotating_direction:
+	if piece.move_data().rotating_direction:
 		piece.facing = (piece.facing + 1) % 4
 		# Уткнулся стрелкой в край доски — разворачивается на 180°.
 		if _faces_edge(board, piece):
@@ -48,6 +51,37 @@ static func apply_move(board: BoardState, move: Move) -> void:
 		return
 	board.pending_id = -1
 	_end_turn(board)
+
+
+## Групповой шаг: все миньоны стороны идут на 1 клетку вперёд (без взятий).
+## Дошедший до последней горизонтали превращается в фигуру по умолчанию (ферзь).
+static func _apply_group(board: BoardState, move: Move) -> void:
+	var side := board.side_to_move
+	for step in MoveGen.group_steps(board, side):
+		var p: PieceInstance = step[0]
+		board.move_piece(p, step[1])
+		p.has_moved = true
+		if p.data.can_promote() and p.pos.y == board.last_rank(side):
+			p.data = p.data.promotion_default
+	_emit_move(board, move)
+	board.pending_id = -1
+	_end_turn(board)
+
+
+## Начало хода стороны side на настоящей доске: Дндшники бросают кубик.
+## На копиях доски в поиске ИИ кубик не бросается — фигура ходит тем, что выпало.
+## Возвращает фигуры, которые бросили кубик.
+static func roll_forms(board: BoardState, side: int, rng: RandomNumberGenerator) -> Array[PieceInstance]:
+	var rolled: Array[PieceInstance] = []
+	for p in board.pieces:
+		if p.side == side and p.data.has_random_form():
+			p.form = p.data.random_forms[rng.randi_range(0, p.data.random_forms.size() - 1)]
+			p.facing = 0
+			# Выпал флюгер, а стрелка смотрит в край — разворачиваем, как при превращении.
+			if p.form.rotating_direction and _faces_edge(board, p):
+				p.facing = 2
+			rolled.append(p)
+	return rolled
 
 
 static func _end_turn(board: BoardState) -> void:
@@ -87,7 +121,7 @@ static func winner_by_material(board: BoardState) -> int:
 ## (ходы от заклинаний, например конский шаг, не считаются).
 static func _faces_edge(board: BoardState, piece: PieceInstance) -> bool:
 	var fy := board.forward_y(piece.side)
-	for rule in piece.data.moves:
+	for rule in piece.move_data().moves:
 		for d in rule.get_dirs():
 			if board.in_bounds(piece.pos + MoveGen.to_board_dir(d, fy, piece.facing)):
 				return false

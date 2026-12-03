@@ -13,6 +13,9 @@ var is_promotion: bool = false
 var promote_to: PieceData = null
 ## Отказ от второго хода кристальной фигуры («Завершить ход»).
 var is_pass: bool = false
+## Групповой шаг миньонов: все миньоны стороны идут на 1 клетку вперёд.
+## piece_id/from/to — одного из шагающих (для подсветки и анимации), шагают все.
+var is_group: bool = false
 
 
 static func make_pass(piece: PieceInstance) -> Move:
@@ -31,4 +34,6 @@ func is_capture() -> bool:
 func _to_string() -> String:
 	if is_pass:
 		return "pass"
+	if is_group:
+		return "group"
 	return "%s->%s%s" % [from, to, " x" if is_capture() else ""]
