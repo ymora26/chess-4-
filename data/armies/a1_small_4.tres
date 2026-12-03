@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="ArmyData" format=3]
+
+[ext_resource type="Script" path="res://core/army_entry.gd" id="1_urnge"]
+[ext_resource type="Resource" path="res://data/pieces/archer.tres" id="2_mixui"]
+[ext_resource type="Resource" path="res://data/pieces/king.tres" id="3_spsgr"]
+[ext_resource type="Resource" path="res://data/statuses/crowned.tres" id="4_uj6b7"]
+[ext_resource type="Resource" path="res://data/pieces/pawn.tres" id="5_wq4v4"]
+[ext_resource type="Resource" path="res://data/statuses/provocateur.tres" id="6_dx5m5"]
+[ext_resource type="Script" path="res://core/army_data.gd" id="7_jdbs5"]
+
+[sub_resource type="Resource" id="Resource_psb3k"]
+script = ExtResource("1_urnge")
+piece = ExtResource("2_mixui")
+cell = Vector2i(1, 0)
+
+[sub_resource type="Resource" id="Resource_3nepv"]
+script = ExtResource("1_urnge")
+piece = ExtResource("3_spsgr")
+cell = Vector2i(3, 0)
+status = ExtResource("4_uj6b7")
+
+[sub_resource type="Resource" id="Resource_2lmrn"]
+script = ExtResource("1_urnge")
+piece = ExtResource("5_wq4v4")
+cell = Vector2i(1, 1)
+status = ExtResource("6_dx5m5")
+
+[sub_resource type="Resource" id="Resource_awmdn"]
+script = ExtResource("1_urnge")
+piece = ExtResource("5_wq4v4")
+cell = Vector2i(2, 1)
+
+[sub_resource type="Resource" id="Resource_wwr2x"]
+script = ExtResource("1_urnge")
+piece = ExtResource("5_wq4v4")
+cell = Vector2i(3, 1)
+
+[resource]
+script = ExtResource("7_jdbs5")
+display_name = "Лучник в засаде"
+ai_level = 10
+entries = Array[ExtResource("1_urnge")]([SubResource("Resource_psb3k"), SubResource("Resource_3nepv"), SubResource("Resource_2lmrn"), SubResource("Resource_awmdn"), SubResource("Resource_wwr2x")])

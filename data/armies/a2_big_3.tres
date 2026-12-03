@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="ArmyData" format=3]
+
+[ext_resource type="Script" path="res://core/army_entry.gd" id="1_3n606"]
+[ext_resource type="Resource" path="res://data/pieces/rook.tres" id="2_0onyh"]
+[ext_resource type="Resource" path="res://data/pieces/knight.tres" id="3_irg40"]
+[ext_resource type="Resource" path="res://data/pieces/queen.tres" id="4_0prfe"]
+[ext_resource type="Resource" path="res://data/statuses/heir.tres" id="5_yvrvf"]
+[ext_resource type="Resource" path="res://data/pieces/king.tres" id="6_8nkei"]
+[ext_resource type="Resource" path="res://data/statuses/crowned.tres" id="7_ics3n"]
+[ext_resource type="Resource" path="res://data/pieces/pawn.tres" id="8_d2hap"]
+[ext_resource type="Resource" path="res://data/spells/stone.tres" id="9_nnibr"]
+[ext_resource type="Script" path="res://core/army_data.gd" id="10_sosmr"]
+
+[sub_resource type="Resource" id="Resource_qjtmp"]
+script = ExtResource("1_3n606")
+piece = ExtResource("2_0onyh")
+
+[sub_resource type="Resource" id="Resource_oxugq"]
+script = ExtResource("1_3n606")
+piece = ExtResource("3_irg40")
+cell = Vector2i(1, 0)
+
+[sub_resource type="Resource" id="Resource_87i1x"]
+script = ExtResource("1_3n606")
+piece = ExtResource("4_0prfe")
+cell = Vector2i(2, 0)
+status = ExtResource("5_yvrvf")
+
+[sub_resource type="Resource" id="Resource_gte1r"]
+script = ExtResource("1_3n606")
+piece = ExtResource("6_8nkei")
+cell = Vector2i(3, 0)
+status = ExtResource("7_ics3n")
+
+[sub_resource type="Resource" id="Resource_0l2r3"]
+script = ExtResource("1_3n606")
+piece = ExtResource("3_irg40")
+cell = Vector2i(5, 0)
+
+[sub_resource type="Resource" id="Resource_lbytl"]
+script = ExtResource("1_3n606")
+piece = ExtResource("8_d2hap")
+cell = Vector2i(1, 1)
+spell = ExtResource("9_nnibr")
+
+[sub_resource type="Resource" id="Resource_7ohvd"]
+script = ExtResource("1_3n606")
+piece = ExtResource("8_d2hap")
+cell = Vector2i(2, 1)
+
+[sub_resource type="Resource" id="Resource_33c3b"]
+script = ExtResource("1_3n606")
+piece = ExtResource("8_d2hap")
+cell = Vector2i(3, 1)
+
+[sub_resource type="Resource" id="Resource_od7cg"]
+script = ExtResource("1_3n606")
+piece = ExtResource("8_d2hap")
+cell = Vector2i(4, 1)
+spell = ExtResource("9_nnibr")
+
+[sub_resource type="Resource" id="Resource_i4h03"]
+script = ExtResource("1_3n606")
+piece = ExtResource("8_d2hap")
+cell = Vector2i(5, 1)
+
+[resource]
+script = ExtResource("10_sosmr")
+display_name = "Ферзь-наследник"
+ante = 2
+blind = 1
+ai_level = 45
+entries = Array[ExtResource("1_3n606")]([SubResource("Resource_qjtmp"), SubResource("Resource_oxugq"), SubResource("Resource_87i1x"), SubResource("Resource_gte1r"), SubResource("Resource_0l2r3"), SubResource("Resource_lbytl"), SubResource("Resource_7ohvd"), SubResource("Resource_33c3b"), SubResource("Resource_od7cg"), SubResource("Resource_i4h03")])

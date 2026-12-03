@@ -670,7 +670,7 @@ func test_run_battle_setup() -> void:
 	RunState.start_run_battle()
 	var b := RunState.battle.build_board()
 	check("партия анте 1: доска 6×6, у игрока 6 фигур", b.size == Vector2i(6, 6) and b.pieces_of(P).size() == 6)
-	check("материал врага малого блайнда анте 1 = 8", b.material(E) == 8)
+	check("материал врага на доске = материал войска (≈9 у малого блайнда анте 1)", b.material(E) == RunState.current_enemy.material() and absi(b.material(E) - 9) <= 1)
 	check("король игрока стоит внизу", RunState.status_holder(CROWNED) != null and b.piece_at(Vector2i(3, 5)).is_crowned())
 	check("ум врага из войска", RunState.battle.enemy_ai_level == RunState.current_enemy.ai_level)
 
@@ -690,6 +690,36 @@ func test_run_all_blinds_have_armies() -> void:
 						ok = false
 						bad += a.display_name + " "
 	check("у каждого блайнда есть войско, и оно помещается на доску", ok, bad)
+
+
+func test_blind_armies_match_player() -> void:
+	# Средний материал игрока к блайнду (симуляция забега): [анте][малый, большой].
+	var target := [[9, 12], [26, 30], [45, 49]]
+	var ok := true
+	var bad := ""
+	for ante in [1, 2, 3]:
+		for blind in [0, 1]:
+			var list := RunState.ARMIES.candidates(ante, blind)
+			if list.size() != 5:
+				ok = false
+				bad += "%d/%d: %d вариантов " % [ante, blind, list.size()]
+			for a in list:
+				var t: int = target[ante - 1][blind]
+				var statuses: Array = []
+				for e in a.entries:
+					statuses.append(e.status)
+					if Loadout.spell_error(e.piece, e.spell, e.status) != "":
+						ok = false
+						bad += a.display_name + "(заклинание) "
+				if absi(a.material() - t) > maxi(1, t / 10) or Loadout.army_status_error(statuses) != "":
+					ok = false
+					bad += "%s(%d) " % [a.display_name, a.material()]
+	check("по 5 войск на малый и большой блайнд, материал ≈ средний у игрока, правила соблюдены", ok, bad)
+	var with_extras := 0
+	for a in RunState.ARMIES.armies:
+		if a.entries.any(func(e): return e.spell != null or (e.status != null and e.status != CROWNED)):
+			with_extras += 1
+	check("у войск врагов бывают заклинания и статусы", with_extras >= 20, str(with_extras))
 
 
 func test_run_crystal_lost() -> void:

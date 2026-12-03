@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="ArmyData" format=3]
+
+[ext_resource type="Script" path="res://core/army_entry.gd" id="1_wl0fm"]
+[ext_resource type="Resource" path="res://data/pieces/knight.tres" id="2_p4qev"]
+[ext_resource type="Resource" path="res://data/pieces/king.tres" id="3_plxw0"]
+[ext_resource type="Resource" path="res://data/statuses/crowned.tres" id="4_q8hqa"]
+[ext_resource type="Resource" path="res://data/pieces/pawn.tres" id="5_4wp46"]
+[ext_resource type="Resource" path="res://data/spells/stone.tres" id="6_mrcki"]
+[ext_resource type="Resource" path="res://data/statuses/heir.tres" id="7_hg630"]
+[ext_resource type="Script" path="res://core/army_data.gd" id="8_5ovb0"]
+
+[sub_resource type="Resource" id="Resource_wctxu"]
+script = ExtResource("1_wl0fm")
+piece = ExtResource("2_p4qev")
+cell = Vector2i(1, 0)
+
+[sub_resource type="Resource" id="Resource_a274c"]
+script = ExtResource("1_wl0fm")
+piece = ExtResource("3_plxw0")
+cell = Vector2i(3, 0)
+status = ExtResource("4_q8hqa")
+
+[sub_resource type="Resource" id="Resource_rwak1"]
+script = ExtResource("1_wl0fm")
+piece = ExtResource("5_4wp46")
+cell = Vector2i(0, 1)
+
+[sub_resource type="Resource" id="Resource_7fe5t"]
+script = ExtResource("1_wl0fm")
+piece = ExtResource("5_4wp46")
+cell = Vector2i(1, 1)
+spell = ExtResource("6_mrcki")
+
+[sub_resource type="Resource" id="Resource_7ewo1"]
+script = ExtResource("1_wl0fm")
+piece = ExtResource("5_4wp46")
+cell = Vector2i(2, 1)
+status = ExtResource("7_hg630")
+
+[sub_resource type="Resource" id="Resource_kpxia"]
+script = ExtResource("1_wl0fm")
+piece = ExtResource("5_4wp46")
+cell = Vector2i(3, 1)
+
+[sub_resource type="Resource" id="Resource_6lo7p"]
+script = ExtResource("1_wl0fm")
+piece = ExtResource("5_4wp46")
+cell = Vector2i(4, 1)
+
+[resource]
+script = ExtResource("8_5ovb0")
+display_name = "Наследник"
+blind = 1
+entries = Array[ExtResource("1_wl0fm")]([SubResource("Resource_wctxu"), SubResource("Resource_a274c"), SubResource("Resource_rwak1"), SubResource("Resource_7fe5t"), SubResource("Resource_7ewo1"), SubResource("Resource_kpxia"), SubResource("Resource_6lo7p")])

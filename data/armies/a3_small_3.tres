@@ -1,0 +1,96 @@
+[gd_resource type="Resource" script_class="ArmyData" format=3]
+
+[ext_resource type="Script" path="res://core/army_entry.gd" id="1_856v4"]
+[ext_resource type="Resource" path="res://data/pieces/rook.tres" id="2_uo0m0"]
+[ext_resource type="Resource" path="res://data/pieces/knight.tres" id="3_cslio"]
+[ext_resource type="Resource" path="res://data/pieces/queen.tres" id="4_nowb7"]
+[ext_resource type="Resource" path="res://data/pieces/king.tres" id="5_38xsm"]
+[ext_resource type="Resource" path="res://data/statuses/crowned.tres" id="6_8eqx0"]
+[ext_resource type="Resource" path="res://data/pieces/pawn.tres" id="7_60dha"]
+[ext_resource type="Resource" path="res://data/spells/stone.tres" id="8_01p7u"]
+[ext_resource type="Script" path="res://core/army_data.gd" id="9_jskti"]
+
+[sub_resource type="Resource" id="Resource_yphj4"]
+script = ExtResource("1_856v4")
+piece = ExtResource("2_uo0m0")
+
+[sub_resource type="Resource" id="Resource_evasp"]
+script = ExtResource("1_856v4")
+piece = ExtResource("3_cslio")
+cell = Vector2i(1, 0)
+
+[sub_resource type="Resource" id="Resource_wce1s"]
+script = ExtResource("1_856v4")
+piece = ExtResource("4_nowb7")
+cell = Vector2i(2, 0)
+
+[sub_resource type="Resource" id="Resource_kxw3d"]
+script = ExtResource("1_856v4")
+piece = ExtResource("5_38xsm")
+cell = Vector2i(4, 0)
+status = ExtResource("6_8eqx0")
+
+[sub_resource type="Resource" id="Resource_8bn57"]
+script = ExtResource("1_856v4")
+piece = ExtResource("4_nowb7")
+cell = Vector2i(5, 0)
+
+[sub_resource type="Resource" id="Resource_4gepk"]
+script = ExtResource("1_856v4")
+piece = ExtResource("3_cslio")
+cell = Vector2i(6, 0)
+
+[sub_resource type="Resource" id="Resource_thkxv"]
+script = ExtResource("1_856v4")
+piece = ExtResource("2_uo0m0")
+cell = Vector2i(7, 0)
+
+[sub_resource type="Resource" id="Resource_e1ai8"]
+script = ExtResource("1_856v4")
+piece = ExtResource("7_60dha")
+cell = Vector2i(0, 1)
+
+[sub_resource type="Resource" id="Resource_p0htl"]
+script = ExtResource("1_856v4")
+piece = ExtResource("7_60dha")
+cell = Vector2i(1, 1)
+spell = ExtResource("8_01p7u")
+
+[sub_resource type="Resource" id="Resource_x0738"]
+script = ExtResource("1_856v4")
+piece = ExtResource("7_60dha")
+cell = Vector2i(2, 1)
+
+[sub_resource type="Resource" id="Resource_slkiw"]
+script = ExtResource("1_856v4")
+piece = ExtResource("7_60dha")
+cell = Vector2i(3, 1)
+spell = ExtResource("8_01p7u")
+
+[sub_resource type="Resource" id="Resource_dic65"]
+script = ExtResource("1_856v4")
+piece = ExtResource("7_60dha")
+cell = Vector2i(4, 1)
+
+[sub_resource type="Resource" id="Resource_sloqe"]
+script = ExtResource("1_856v4")
+piece = ExtResource("7_60dha")
+cell = Vector2i(5, 1)
+spell = ExtResource("8_01p7u")
+
+[sub_resource type="Resource" id="Resource_ghomi"]
+script = ExtResource("1_856v4")
+piece = ExtResource("7_60dha")
+cell = Vector2i(6, 1)
+
+[sub_resource type="Resource" id="Resource_ih5eb"]
+script = ExtResource("1_856v4")
+piece = ExtResource("7_60dha")
+cell = Vector2i(7, 1)
+
+[resource]
+script = ExtResource("9_jskti")
+display_name = "Два ферзя"
+ante = 3
+ai_level = 55
+entries = Array[ExtResource("1_856v4")]([SubResource("Resource_yphj4"), SubResource("Resource_evasp"), SubResource("Resource_wce1s"), SubResource("Resource_kxw3d"), SubResource("Resource_8bn57"), SubResource("Resource_4gepk"), SubResource("Resource_thkxv"), SubResource("Resource_e1ai8"), SubResource("Resource_p0htl"), SubResource("Resource_x0738"), SubResource("Resource_slkiw"), SubResource("Resource_dic65"), SubResource("Resource_sloqe"), SubResource("Resource_ghomi"), SubResource("Resource_ih5eb")])

@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="ArmyData" format=3]
+
+[ext_resource type="Script" path="res://core/army_entry.gd" id="1_rvw52"]
+[ext_resource type="Resource" path="res://data/pieces/king.tres" id="2_vnc04"]
+[ext_resource type="Resource" path="res://data/statuses/crowned.tres" id="3_paqrj"]
+[ext_resource type="Resource" path="res://data/pieces/blot_pawn.tres" id="4_iaoqd"]
+[ext_resource type="Resource" path="res://data/spells/stone.tres" id="5_3u6a8"]
+[ext_resource type="Resource" path="res://data/pieces/pawn.tres" id="6_jk0xk"]
+[ext_resource type="Script" path="res://core/army_data.gd" id="7_fg1je"]
+
+[sub_resource type="Resource" id="Resource_5o2qv"]
+script = ExtResource("1_rvw52")
+piece = ExtResource("2_vnc04")
+cell = Vector2i(3, 0)
+status = ExtResource("3_paqrj")
+
+[sub_resource type="Resource" id="Resource_o41os"]
+script = ExtResource("1_rvw52")
+piece = ExtResource("4_iaoqd")
+cell = Vector2i(0, 1)
+spell = ExtResource("5_3u6a8")
+
+[sub_resource type="Resource" id="Resource_pqrhp"]
+script = ExtResource("1_rvw52")
+piece = ExtResource("4_iaoqd")
+cell = Vector2i(1, 1)
+
+[sub_resource type="Resource" id="Resource_o5o5l"]
+script = ExtResource("1_rvw52")
+piece = ExtResource("6_jk0xk")
+cell = Vector2i(2, 1)
+
+[sub_resource type="Resource" id="Resource_28yiy"]
+script = ExtResource("1_rvw52")
+piece = ExtResource("6_jk0xk")
+cell = Vector2i(3, 1)
+
+[sub_resource type="Resource" id="Resource_qrow4"]
+script = ExtResource("1_rvw52")
+piece = ExtResource("4_iaoqd")
+cell = Vector2i(4, 1)
+
+[resource]
+script = ExtResource("7_fg1je")
+display_name = "Блотная шайка"
+ai_level = 10
+entries = Array[ExtResource("1_rvw52")]([SubResource("Resource_5o2qv"), SubResource("Resource_o41os"), SubResource("Resource_pqrhp"), SubResource("Resource_o5o5l"), SubResource("Resource_28yiy"), SubResource("Resource_qrow4")])

@@ -6,64 +6,100 @@
 [ext_resource type="Resource" path="res://data/pieces/queen.tres" id="4_qmwmf"]
 [ext_resource type="Resource" path="res://data/pieces/rook.tres" id="5_m5l1j"]
 [ext_resource type="Resource" path="res://data/pieces/knight.tres" id="6_s0q0k"]
+[ext_resource type="Resource" path="res://data/statuses/heir.tres" id="6_t4f1t"]
 [ext_resource type="Resource" path="res://data/pieces/bishop.tres" id="7_433nd"]
 [ext_resource type="Resource" path="res://data/pieces/pawn.tres" id="8_smb4s"]
 [ext_resource type="Script" path="res://core/army_data.gd" id="9_mxisq"]
+[ext_resource type="Resource" path="res://data/spells/stone.tres" id="10_qmwmf"]
 
-[sub_resource type="Resource" id="Resource_h6u2b"]
+[sub_resource type="Resource" id="Resource_m5l1j"]
+script = ExtResource("1_jqma7")
+piece = ExtResource("5_m5l1j")
+
+[sub_resource type="Resource" id="Resource_s0q0k"]
+script = ExtResource("1_jqma7")
+piece = ExtResource("6_s0q0k")
+cell = Vector2i(1, 0)
+
+[sub_resource type="Resource" id="Resource_433nd"]
+script = ExtResource("1_jqma7")
+piece = ExtResource("7_433nd")
+cell = Vector2i(2, 0)
+
+[sub_resource type="Resource" id="Resource_smb4s"]
+script = ExtResource("1_jqma7")
+piece = ExtResource("4_qmwmf")
+cell = Vector2i(3, 0)
+status = ExtResource("6_t4f1t")
+
+[sub_resource type="Resource" id="Resource_mxisq"]
 script = ExtResource("1_jqma7")
 piece = ExtResource("2_i443q")
 cell = Vector2i(4, 0)
 status = ExtResource("3_t4f1t")
 
-[sub_resource type="Resource" id="Resource_re77r"]
-script = ExtResource("1_jqma7")
-piece = ExtResource("4_qmwmf")
-cell = Vector2i(3, 0)
-
-[sub_resource type="Resource" id="Resource_nr5e7"]
-script = ExtResource("1_jqma7")
-piece = ExtResource("5_m5l1j")
-
-[sub_resource type="Resource" id="Resource_2d636"]
-script = ExtResource("1_jqma7")
-piece = ExtResource("6_s0q0k")
-cell = Vector2i(1, 0)
-
-[sub_resource type="Resource" id="Resource_vgqd6"]
-script = ExtResource("1_jqma7")
-piece = ExtResource("7_433nd")
-cell = Vector2i(2, 0)
-
-[sub_resource type="Resource" id="Resource_8cpxh"]
+[sub_resource type="Resource" id="Resource_h6u2b"]
 script = ExtResource("1_jqma7")
 piece = ExtResource("7_433nd")
 cell = Vector2i(5, 0)
 
-[sub_resource type="Resource" id="Resource_b3tkq"]
+[sub_resource type="Resource" id="Resource_re77r"]
+script = ExtResource("1_jqma7")
+piece = ExtResource("6_s0q0k")
+cell = Vector2i(6, 0)
+
+[sub_resource type="Resource" id="Resource_nr5e7"]
+script = ExtResource("1_jqma7")
+piece = ExtResource("5_m5l1j")
+cell = Vector2i(7, 0)
+
+[sub_resource type="Resource" id="Resource_2d636"]
+script = ExtResource("1_jqma7")
+piece = ExtResource("8_smb4s")
+cell = Vector2i(0, 1)
+spell = ExtResource("10_qmwmf")
+
+[sub_resource type="Resource" id="Resource_vgqd6"]
+script = ExtResource("1_jqma7")
+piece = ExtResource("8_smb4s")
+cell = Vector2i(1, 1)
+spell = ExtResource("10_qmwmf")
+
+[sub_resource type="Resource" id="Resource_8cpxh"]
 script = ExtResource("1_jqma7")
 piece = ExtResource("8_smb4s")
 cell = Vector2i(2, 1)
+spell = ExtResource("10_qmwmf")
+
+[sub_resource type="Resource" id="Resource_b3tkq"]
+script = ExtResource("1_jqma7")
+piece = ExtResource("8_smb4s")
+cell = Vector2i(3, 1)
+spell = ExtResource("10_qmwmf")
 
 [sub_resource type="Resource" id="Resource_ta1do"]
 script = ExtResource("1_jqma7")
 piece = ExtResource("8_smb4s")
-cell = Vector2i(3, 1)
+cell = Vector2i(4, 1)
+spell = ExtResource("10_qmwmf")
 
 [sub_resource type="Resource" id="Resource_sgura"]
 script = ExtResource("1_jqma7")
 piece = ExtResource("8_smb4s")
-cell = Vector2i(4, 1)
+cell = Vector2i(5, 1)
+spell = ExtResource("10_qmwmf")
 
 [sub_resource type="Resource" id="Resource_x87qi"]
 script = ExtResource("1_jqma7")
 piece = ExtResource("8_smb4s")
-cell = Vector2i(5, 1)
+cell = Vector2i(6, 1)
+spell = ExtResource("10_qmwmf")
 
 [sub_resource type="Resource" id="Resource_8de3q"]
 script = ExtResource("1_jqma7")
 piece = ExtResource("8_smb4s")
-cell = Vector2i(6, 1)
+cell = Vector2i(7, 1)
+spell = ExtResource("10_qmwmf")
 
 [resource]
 script = ExtResource("9_mxisq")
@@ -71,4 +107,4 @@ display_name = "Гвардия"
 ante = 3
 blind = 1
 ai_level = 70
-entries = Array[ExtResource("1_jqma7")]([SubResource("Resource_h6u2b"), SubResource("Resource_re77r"), SubResource("Resource_nr5e7"), SubResource("Resource_2d636"), SubResource("Resource_vgqd6"), SubResource("Resource_8cpxh"), SubResource("Resource_b3tkq"), SubResource("Resource_ta1do"), SubResource("Resource_sgura"), SubResource("Resource_x87qi"), SubResource("Resource_8de3q")])
+entries = Array[ExtResource("1_jqma7")]([SubResource("Resource_m5l1j"), SubResource("Resource_s0q0k"), SubResource("Resource_433nd"), SubResource("Resource_smb4s"), SubResource("Resource_mxisq"), SubResource("Resource_h6u2b"), SubResource("Resource_re77r"), SubResource("Resource_nr5e7"), SubResource("Resource_2d636"), SubResource("Resource_vgqd6"), SubResource("Resource_8cpxh"), SubResource("Resource_b3tkq"), SubResource("Resource_ta1do"), SubResource("Resource_sgura"), SubResource("Resource_x87qi"), SubResource("Resource_8de3q")])

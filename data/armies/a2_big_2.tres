@@ -6,52 +6,76 @@
 [ext_resource type="Resource" path="res://data/pieces/queen.tres" id="4_rqnno"]
 [ext_resource type="Resource" path="res://data/pieces/rook.tres" id="5_os02o"]
 [ext_resource type="Resource" path="res://data/pieces/pawn.tres" id="6_7uow7"]
+[ext_resource type="Resource" path="res://data/pieces/bishop.tres" id="6_k0v75"]
 [ext_resource type="Script" path="res://core/army_data.gd" id="7_sgk4t"]
+[ext_resource type="Resource" path="res://data/spells/stone.tres" id="8_rqnno"]
 
-[sub_resource type="Resource" id="Resource_vfftu"]
+[sub_resource type="Resource" id="Resource_os02o"]
+script = ExtResource("1_ppoqs")
+piece = ExtResource("5_os02o")
+
+[sub_resource type="Resource" id="Resource_7uow7"]
+script = ExtResource("1_ppoqs")
+piece = ExtResource("4_rqnno")
+cell = Vector2i(2, 0)
+
+[sub_resource type="Resource" id="Resource_sgk4t"]
 script = ExtResource("1_ppoqs")
 piece = ExtResource("2_xosl8")
 cell = Vector2i(3, 0)
 status = ExtResource("3_k0v75")
 
+[sub_resource type="Resource" id="Resource_vfftu"]
+script = ExtResource("1_ppoqs")
+piece = ExtResource("6_k0v75")
+cell = Vector2i(4, 0)
+
 [sub_resource type="Resource" id="Resource_t8w3w"]
 script = ExtResource("1_ppoqs")
-piece = ExtResource("4_rqnno")
-cell = Vector2i(4, 0)
+piece = ExtResource("6_7uow7")
+cell = Vector2i(0, 1)
+spell = ExtResource("8_rqnno")
 
 [sub_resource type="Resource" id="Resource_mr2sd"]
 script = ExtResource("1_ppoqs")
-piece = ExtResource("5_os02o")
+piece = ExtResource("6_7uow7")
+cell = Vector2i(1, 1)
+spell = ExtResource("8_rqnno")
 
 [sub_resource type="Resource" id="Resource_18ouy"]
 script = ExtResource("1_ppoqs")
 piece = ExtResource("6_7uow7")
-cell = Vector2i(1, 1)
+cell = Vector2i(2, 1)
+spell = ExtResource("8_rqnno")
 
 [sub_resource type="Resource" id="Resource_v2fyu"]
 script = ExtResource("1_ppoqs")
 piece = ExtResource("6_7uow7")
-cell = Vector2i(2, 1)
+cell = Vector2i(3, 1)
+spell = ExtResource("8_rqnno")
 
 [sub_resource type="Resource" id="Resource_0wlgm"]
 script = ExtResource("1_ppoqs")
 piece = ExtResource("6_7uow7")
-cell = Vector2i(3, 1)
+cell = Vector2i(4, 1)
+spell = ExtResource("8_rqnno")
 
 [sub_resource type="Resource" id="Resource_y8sps"]
 script = ExtResource("1_ppoqs")
 piece = ExtResource("6_7uow7")
-cell = Vector2i(4, 1)
+cell = Vector2i(5, 1)
+spell = ExtResource("8_rqnno")
 
 [sub_resource type="Resource" id="Resource_usfgc"]
 script = ExtResource("1_ppoqs")
 piece = ExtResource("6_7uow7")
-cell = Vector2i(5, 1)
+cell = Vector2i(6, 1)
+spell = ExtResource("8_rqnno")
 
 [resource]
 script = ExtResource("7_sgk4t")
-display_name = "Стена"
+display_name = "Каменная стена"
 ante = 2
 blind = 1
 ai_level = 45
-entries = Array[ExtResource("1_ppoqs")]([SubResource("Resource_vfftu"), SubResource("Resource_t8w3w"), SubResource("Resource_mr2sd"), SubResource("Resource_18ouy"), SubResource("Resource_v2fyu"), SubResource("Resource_0wlgm"), SubResource("Resource_y8sps"), SubResource("Resource_usfgc")])
+entries = Array[ExtResource("1_ppoqs")]([SubResource("Resource_os02o"), SubResource("Resource_7uow7"), SubResource("Resource_sgk4t"), SubResource("Resource_vfftu"), SubResource("Resource_t8w3w"), SubResource("Resource_mr2sd"), SubResource("Resource_18ouy"), SubResource("Resource_v2fyu"), SubResource("Resource_0wlgm"), SubResource("Resource_y8sps"), SubResource("Resource_usfgc")])
