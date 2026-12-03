@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/result.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://ui/battle_news_dialog.tscn" id="2_news"]
 
 [node name="Result" type="Control"]
 layout_mode = 3
@@ -65,6 +66,10 @@ custom_minimum_size = Vector2(260, 52)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "В меню"
+
+[node name="NewsDialog" parent="." instance=ExtResource("2_news")]
+unique_name_in_owner = true
+visible = false
 
 [connection signal="pressed" from="Center/VBox/ContinueButton" to="." method="_on_continue_pressed"]
 [connection signal="pressed" from="Center/VBox/MenuButton" to="." method="_on_menu_pressed"]

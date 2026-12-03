@@ -807,6 +807,28 @@ func test_incubator() -> void:
 	check("продали фигуру — вылупившаяся встала на освободившуюся клетку", RunState.waiting_piece == null and RunState.army.has(ap) and ap.slot == Vector2i(0, 1) and RunState.army_error() == "", RunState.army_error())
 
 
+func test_bought_piece_survives_hatch_and_battle() -> void:
+	RunState.start_new_run()
+	RunState.blind = RunState.Blind.BOSS
+	RunState.pick_enemy()
+	RunState.finish_battle({won = true, lost = []})  # яйцо вылупилось, открылся магазин
+	var hatched: ArmyPiece = RunState.last_result.get("hatched")
+	RunState.money = 20
+	RunState.shop.items[0] = ShopItem.make_piece(ROOK, CRYSTAL)
+	check("покупка кристальной ладьи после вылупления", RunState.buy(RunState.shop.items[0]) == "")
+	var rook: ArmyPiece = RunState.army.back()
+	check("в войске и ладья, и фигура из яйца", rook.data == ROOK and rook.spell == CRYSTAL and RunState.army.has(hatched) and rook != hatched)
+	RunState.start_run_battle()
+	var on_board := false
+	for p in RunState.battle.placements:
+		if p.ref == rook:
+			on_board = true
+	check("кристальная ладья вышла на доску", on_board)
+	var b := RunState.battle.build_board()
+	RunState.finish_battle({won = true, lost = RunState.battle.lost_refs(b)})
+	check("ладья не погибла — осталась в войске", RunState.army.has(rook))
+
+
 func test_heir_keeps_crown_after_battle() -> void:
 	RunState.start_new_run()
 	var king := RunState.status_holder(CROWNED)

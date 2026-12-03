@@ -24,9 +24,9 @@ func _ready() -> void:
 	var hatched: ArmyPiece = r.get("hatched")
 	if hatched != null:
 		details += "\n\nИз яйца вылупилась фигура: %s!" % hatched.title()
-		if hatched == RunState.waiting_piece:
-			details += "\nВ ваших рядах нет места — продайте фигуру, и она встанет на освободившуюся клетку."
 	%RewardLabel.text = details
+	if not debug and r.get("won", false):
+		_show_news.call_deferred(hatched, lost)
 
 	if debug:
 		%TitleLabel.text = "Победа белых" if r.get("won", false) else "Победа чёрных"
@@ -44,6 +44,19 @@ func _ready() -> void:
 		%TitleLabel.text = "Поражение"
 		%InfoLabel.text = "Забег окончен. " + RunState.stage_title()
 		%ContinueButton.visible = false
+
+
+## Окно: что вылупилось из яйца и какие фигуры потеряны навсегда.
+func _show_news(hatched: ArmyPiece, lost: Array) -> void:
+	var where := ""
+	if hatched != null:
+		if hatched == RunState.waiting_piece:
+			where = "Места нет ни в рядах, ни в буфере — продайте фигуру, и она встанет на освободившееся место. До этого в бой нельзя."
+		elif hatched.is_placed():
+			where = "Она уже стоит в ваших рядах — её можно переставить в редакторе войска."
+		else:
+			where = "Ряды заняты — она в буфере. Расставьте её в редакторе войска, иначе она исчезнет в начале боя."
+	%NewsDialog.show_news(hatched, where, lost)
 
 
 func _level_text(level: int) -> String:
