@@ -22,7 +22,6 @@ func _ready() -> void:
 	if RunState.current_enemy == null:
 		RunState.pick_enemy()
 	%ReserveZone.dropped.connect(_on_reserve_dropped)
-	%CardsZone.dropped.connect(_on_cards_dropped)
 	%MessageLabel.text = ""
 	_refresh()
 
@@ -55,6 +54,7 @@ func _refresh() -> void:
 		var card: StatusCard = CARD_SCENE.instantiate()
 		cards_box.add_child(card)
 		card.setup(st, RunState.status_holder(st))
+	%CardsHint.visible = RunState.status_cards.is_empty()
 
 	if selected != null and RunState.army.has(selected):
 		info.show_piece(selected.to_instance())
@@ -98,7 +98,8 @@ func _on_slot_dropped(slot: ArmySlot, data: Dictionary) -> void:
 		RunState.move_piece(data.piece, slot.cell)
 		selected = data.piece
 	elif data.type == "card" and slot.piece != null:
-		_message(RunState.assign_status(slot.piece, data.status))
+		var err := RunState.use_status_card(slot.piece, data.status)
+		_message(err if err != "" else "%s теперь «%s»" % [slot.piece.data.display_name, data.status.display_name])
 		selected = slot.piece
 	_refresh.call_deferred()
 
@@ -106,11 +107,6 @@ func _on_slot_dropped(slot: ArmySlot, data: Dictionary) -> void:
 func _on_reserve_dropped(data: Dictionary) -> void:
 	_message("")
 	RunState.move_piece(data.piece, ArmyPiece.RESERVE)
-	_refresh.call_deferred()
-
-
-func _on_cards_dropped(data: Dictionary) -> void:
-	_message(RunState.unassign_status(data.status))
 	_refresh.call_deferred()
 
 

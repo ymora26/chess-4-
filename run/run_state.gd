@@ -36,7 +36,7 @@ var run_active: bool = false
 
 ## Войско игрока.
 var army: Array[ArmyPiece] = []
-## Карточки статусов, которые есть у игрока (каждая — максимум на одной фигуре).
+## Неиспользованные карточки статусов (одноразовые, покупаются в магазине; одинаковые могут повторяться).
 var status_cards: Array[StatusData] = []
 ## Противник текущего блайнда (выбирается при входе в редактор войска).
 var current_enemy: ArmyData
@@ -66,7 +66,7 @@ func start_new_run() -> void:
 ## Старт: король (коронованный), слон, конь, 3 пешки — по центру своих рядов.
 func _make_starting_army() -> void:
 	army.clear()
-	status_cards = [CROWNED]
+	status_cards.clear()
 	var c := board_size() / 2
 	army.append(ArmyPiece.new(PIECES.get_by_id(&"knight"), Vector2i(c - 1, 0)))
 	army.append(ArmyPiece.new(PIECES.get_by_id(&"king"), Vector2i(c, 0), null, CROWNED))
@@ -122,7 +122,7 @@ func add_to_army(data: PieceData, spell: SpellData = null) -> ArmyPiece:
 	return ap
 
 
-## Продать фигуру. Коронованного продать нельзя. Карточка статуса остаётся у игрока.
+## Продать фигуру. Коронованного продать нельзя. Статус пропадает вместе с фигурой.
 func sell(ap: ArmyPiece) -> String:
 	if ap.status == CROWNED:
 		return "Коронованного продать нельзя"
@@ -138,12 +138,16 @@ func status_holder(status: StatusData) -> ArmyPiece:
 	return null
 
 
-## Дать карточку статуса фигуре. С прошлой фигуры этот статус снимается.
-func assign_status(ap: ArmyPiece, status: StatusData) -> String:
+## Использовать карточку статуса на фигуре. Карточка одноразовая — исчезает.
+## Если этот статус уже был у другой фигуры — у неё он пропадает (статус переносится).
+## Прежний статус выбранной фигуры заменяется (коронованного заменить нельзя).
+func use_status_card(ap: ArmyPiece, status: StatusData) -> String:
+	if not status_cards.has(status):
+		return "Нет такой карточки"
 	if ap.status == status:
-		return ""
+		return "У этой фигуры уже есть «%s»" % status.display_name
 	if ap.status == CROWNED:
-		return "Сначала перенесите корону на другую фигуру"
+		return "Нельзя заменить корону другим статусом"
 	var err := Loadout.status_error(ap.data, ap.spell, status)
 	if err != "":
 		return err
@@ -151,16 +155,7 @@ func assign_status(ap: ArmyPiece, status: StatusData) -> String:
 	if prev != null:
 		prev.status = null
 	ap.status = status
-	return ""
-
-
-## Снять карточку статуса (вернуть в колоду). Корону снять нельзя — только перенести.
-func unassign_status(status: StatusData) -> String:
-	if status == CROWNED:
-		return "Корону нельзя снять — перенесите её на другую фигуру"
-	var holder := status_holder(status)
-	if holder != null:
-		holder.status = null
+	status_cards.erase(status)
 	return ""
 
 

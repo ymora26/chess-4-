@@ -1,15 +1,16 @@
 class_name StatusCard
 extends PanelContainer
-## Карточка статуса в редакторе войска. Перетащите её на фигуру, чтобы дать статус.
+## Одноразовая карточка статуса в редакторе войска. Перетащите её на фигуру, чтобы дать статус.
 
 var status: StatusData
 
 
+## holder — фигура, у которой этот статус уже есть (он перейдёт на новую), или null.
 func setup(st: StatusData, holder: ArmyPiece) -> void:
 	status = st
 	%Icon.texture = st.icon
 	%NameLabel.text = "%s (+%d)" % [st.display_name, st.cost]
-	%HolderLabel.text = "у: " + holder.data.display_name if holder != null else "не назначена"
+	%HolderLabel.text = "заберёт у: " + holder.data.display_name if holder != null else "одноразовая"
 	tooltip_text = st.description
 
 

@@ -575,24 +575,30 @@ func test_run_move_and_swap() -> void:
 
 func test_run_statuses_and_sell() -> void:
 	RunState.start_new_run()
-	RunState.status_cards.append(HEIR)
+	check("на старте карточек нет", RunState.status_cards.is_empty())
 	var bishop := RunState.piece_at_slot(Vector2i(4, 0))
 	var knight := RunState.piece_at_slot(Vector2i(2, 0))
-	check("наследник на слона", RunState.assign_status(bishop, HEIR) == "" and bishop.status == HEIR)
-	RunState.assign_status(knight, HEIR)
-	check("тот же статус на другую фигуру — с прошлой снимается", knight.status == HEIR and bishop.status == null)
-	check("корону нельзя снять", RunState.unassign_status(CROWNED) != "")
 	var king := RunState.status_holder(CROWNED)
-	check("корону нельзя заменить другим статусом", RunState.assign_status(king, HEIR) != "")
-	check("корону можно перенести", RunState.assign_status(bishop, CROWNED) == "" and king.status == null and bishop.is_placed())
-	check("коронованного нельзя продать", RunState.sell(bishop) != "")
+	check("без карточки статус не дать", RunState.use_status_card(bishop, HEIR) != "" and bishop.status == null)
+	RunState.status_cards.append(HEIR)
+	RunState.status_cards.append(HEIR)
+	check("наследник на слона, карточка израсходована", RunState.use_status_card(bishop, HEIR) == "" and bishop.status == HEIR and RunState.status_cards.size() == 1)
+	check("продажа учитывает статус (слон+наследник = 3)", bishop.sell_price() == 3)
+	check("вторая карточка переносит статус: у прежней фигуры пропадает", RunState.use_status_card(knight, HEIR) == "" and knight.status == HEIR and bishop.status == null and RunState.status_cards.is_empty())
+	RunState.status_cards.append(HEIR)
+	check("корону нельзя заменить другим статусом", RunState.use_status_card(king, HEIR) != "" and king.status == CROWNED and RunState.status_cards.size() == 1)
+	RunState.status_cards.clear()
+	check("коронованного нельзя продать", RunState.sell(king) != "" and RunState.army.has(king))
+	RunState.status_cards.append(CROWNED)
+	check("карточка короны переносит корону", RunState.use_status_card(bishop, CROWNED) == "" and bishop.status == CROWNED and king.status == null)
+	RunState.status_cards.append(CROWNED)
+	knight.status = null
 	knight.spell = CRYSTAL
-	check("корону нельзя на кристальную", RunState.assign_status(knight, CROWNED) != "")
+	check("корону нельзя на кристальную", RunState.use_status_card(knight, CROWNED) != "" and RunState.status_cards.size() == 1)
 	var money := RunState.money
-	var price := knight.sell_price()  # (3 + 5) / 2 = 4, статус не считается
+	var price := knight.sell_price()  # (3 + 5) / 2 = 4
 	RunState.sell(knight)
-	check("продажа: 50%% общей стоимости без статуса, вниз (конь+кристальная = 4)", price == 4 and RunState.money == money + 4 and not RunState.army.has(knight))
-	check("после продажи карточка статуса осталась у игрока", RunState.status_cards.has(HEIR) and RunState.status_holder(HEIR) == null)
+	check("продажа: 50%% общей стоимости, вниз (конь+кристальная = 4)", price == 4 and RunState.money == money + 4 and not RunState.army.has(knight))
 	var pawn := RunState.piece_at_slot(Vector2i(3, 1))
 	check("пешку продать минимум за 1", pawn.sell_price() == 1)
 

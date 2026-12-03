@@ -119,14 +119,21 @@ vertical_alignment = 1
 
 [node name="CardsTitle" type="Label" parent="Layout/Main/Left"]
 layout_mode = 2
-text = "Карточки статусов: перетащите на фигуру; сюда — снять статус (корону можно только перенести)."
+text = "Карточки статусов (одноразовые): перетащите на фигуру. Если статус уже у другой фигуры — он перейдёт на новую."
 
 [node name="CardsZone" type="PanelContainer" parent="Layout/Main/Left"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 100)
 layout_mode = 2
-script = ExtResource("2_drop")
-accepts = PackedStringArray("card")
+
+[node name="CardsHint" type="Label" parent="Layout/Main/Left/CardsZone"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.4)
+layout_mode = 2
+mouse_filter = 2
+text = "нет карточек — их можно купить в магазине"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="CardsBox" type="HBoxContainer" parent="Layout/Main/Left/CardsZone"]
 unique_name_in_owner = true

@@ -38,11 +38,9 @@ func total_cost() -> int:
 	return to_instance().total_cost()
 
 
-## Цена продажи: 50% общей стоимости без статуса (карточка статуса возвращается игроку), вниз, минимум 1.
+## Цена продажи: 50% общей стоимости (со статусом — он пропадает вместе с фигурой), вниз, минимум 1.
 func sell_price() -> int:
-	var p := to_instance()
-	p.status = null
-	return maxi(1, p.total_cost() / 2)
+	return maxi(1, total_cost() / 2)
 
 
 func title() -> String:
