@@ -18,6 +18,8 @@ func _on_quit_pressed() -> void:
 # --- Тестовые партии (игра за обе стороны) ---
 
 func _start_debug(setup: BattleSetup) -> void:
+	setup.player_ai_level = int(%WhiteLevel.value)
+	setup.enemy_ai_level = int(%BlackLevel.value)
 	RunState.start_debug_battle(setup)
 	Screens.go(self, Screens.BOARD)
 

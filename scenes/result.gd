@@ -15,6 +15,7 @@ func _ready() -> void:
 		%TitleLabel.text = "Победа белых" if r.get("won", false) else "Победа чёрных"
 		%InfoLabel.text = RunState.battle.title
 		%ContinueButton.text = "Ещё раз"
+		%InfoLabel.text += "\nУм: белые %s, чёрные %s" % [_level_text(RunState.battle.player_ai_level), _level_text(RunState.battle.enemy_ai_level)]
 	elif RunState.is_run_complete():
 		%TitleLabel.text = "Забег пройден!"
 		%InfoLabel.text = "Все три босса повержены."
@@ -26,6 +27,10 @@ func _ready() -> void:
 		%TitleLabel.text = "Поражение"
 		%InfoLabel.text = "Забег окончен. " + RunState.stage_title()
 		%ContinueButton.visible = false
+
+
+func _level_text(level: int) -> String:
+	return "человек" if level <= 0 else str(level)
 
 
 func _fmt_time(seconds: float) -> String:

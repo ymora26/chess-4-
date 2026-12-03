@@ -1,6 +1,6 @@
 extends Control
-## Экран партии: связывает модель (BoardState) с картинкой (BoardView) и кликами игрока.
-## Пока за врага тоже ходит человек (игра за обе стороны); ИИ — этап 4.
+## Экран партии: связывает модель (BoardState) с картинкой (BoardView), кликами игрока и ИИ.
+## За каждую сторону может играть человек или ИИ (BattleSetup.*_ai_level, 0 — человек).
 
 const REASON_TEXT := {
 	"crowned": "Съеден коронованный",
@@ -11,6 +11,10 @@ const REASON_TEXT := {
 
 ## Сколько секунд показывать итог на доске перед экраном результата.
 @export var end_pause := 1.5
+## Минимальное время «раздумья» ИИ, чтобы его ход было видно (особенно ИИ против ИИ).
+@export var ai_min_think := 0.35
+## Считать ИИ без потока (как в вебе) — для проверки запасного режима.
+@export var force_ai_main_thread := false
 
 var board: BoardState
 var setup: BattleSetup
@@ -19,6 +23,8 @@ var selected: PieceInstance
 var selected_moves: Array[Move] = []
 var busy := false
 var finished := false
+var ai: AIRunner
+var _ai_started_ms := 0
 
 @onready var view: BoardView = %BoardView
 @onready var info: PieceInfoPanel = %InfoPanel
@@ -34,6 +40,8 @@ func _ready() -> void:
 	time_left = setup.time_limit
 	%StageLabel.text = setup.title
 	%EndLabel.hide()
+	%ThinkingLabel.hide()
+	%AIStatsLabel.text = ""
 	%DebugBar.visible = not setup.is_debug
 	view.set_board(board)
 	view.cell_clicked.connect(_on_cell_clicked)
@@ -44,18 +52,48 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if finished:
 		return
-	# Таймер идёт только во время хода игрока.
-	if board.side_to_move == BoardState.PLAYER:
+	# Таймер идёт только во время хода игрока-человека.
+	if board.side_to_move == BoardState.PLAYER and is_human(BoardState.PLAYER):
 		time_left -= delta
 		if time_left <= 0.0:
 			time_left = 0.0
 			board.winner = Rules.winner_by_material(board)
 			_finish("time")
+			return
 	_update_timer()
+	_process_ai()
+
+
+func _exit_tree() -> void:
+	if ai != null:
+		ai.cancel()
 
 
 func is_human(side: int) -> bool:
-	return side == BoardState.PLAYER or setup.enemy_is_human
+	return setup.ai_level(side) <= 0
+
+
+# --- ИИ ----------------------------------------------------------------------
+
+func _process_ai() -> void:
+	if busy or is_human(board.side_to_move):
+		return
+	if ai == null:
+		ai = AIRunner.new(board, board.side_to_move, setup.ai_level(board.side_to_move), force_ai_main_thread)
+		_ai_started_ms = Time.get_ticks_msec()
+		%ThinkingLabel.show()
+		return
+	if not ai.poll():
+		return
+	if Time.get_ticks_msec() - _ai_started_ms < int(ai_min_think * 1000.0):
+		return
+	var runner := ai
+	ai = null
+	%ThinkingLabel.hide()
+	%AIStatsLabel.text = runner.stats_text()
+	print(runner.stats_text())
+	if runner.search.result != null:
+		_play(runner.search.result)
 
 
 # --- Клики -------------------------------------------------------------------
@@ -79,7 +117,7 @@ func _select(p: PieceInstance) -> void:
 	selected = p
 	selected_moves = MoveGen.get_moves(board, p)
 	info.show_piece(p)
-	view.show_selection(p.pos, selected_moves, p.side == board.side_to_move)
+	view.show_selection(p.pos, selected_moves, p.side == board.side_to_move and is_human(p.side))
 
 
 func _deselect() -> void:
@@ -104,7 +142,8 @@ func _play(m: Move) -> void:
 	elif Rules.check_no_moves(board):
 		reason = "no_moves"
 	await view.animate_move(m)
-	if board.get_piece(m.piece_id) != null:
+	# После своего хода показываем свою фигуру; ход ИИ не сбивает то, что смотрит игрок.
+	if board.get_piece(m.piece_id) != null and is_human(mover.side):
 		info.show_piece(board.get_piece(m.piece_id))
 	busy = false
 	_update_hud()
@@ -116,6 +155,10 @@ func _finish(reason: String) -> void:
 	if finished:
 		return
 	finished = true
+	if ai != null:
+		ai.cancel()
+		ai = null
+	%ThinkingLabel.hide()
 	_deselect()
 	var won := board.winner == BoardState.PLAYER
 	var result := {
@@ -142,7 +185,10 @@ func _update_hud() -> void:
 	if board.is_over():
 		%TurnLabel.text = "Партия окончена"
 	else:
-		%TurnLabel.text = "Ход: белые (вы)" if board.side_to_move == BoardState.PLAYER else "Ход: чёрные (враг)"
+		var s := board.side_to_move
+		%TurnLabel.text = "Ход: %s (%s)" % [
+			"белые" if s == BoardState.PLAYER else "чёрные",
+			"человек" if is_human(s) else "ИИ, ум %d" % setup.ai_level(s)]
 	%MaterialLabel.text = "Материал: %d : %d" % [board.material(BoardState.PLAYER), board.material(BoardState.ENEMY)]
 	_update_timer()
 

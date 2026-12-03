@@ -18,6 +18,12 @@ const TIMER_MINUTES := [
 	[4, 5, 6],
 	[5, 6, 7],
 ]
+## Ум ИИ врага: [анте][блайнд]. Временный — на этапе 6 берётся из ArmyData.
+const AI_LEVELS := [
+	[10, 20, 35],
+	[30, 45, 60],
+	[55, 70, 90],
+]
 
 var ante: int = 1
 var blind: Blind = Blind.SMALL
@@ -48,6 +54,7 @@ func start_run_battle() -> void:
 	battle = BattleFactory.starter_battle(board_size())
 	battle.title = stage_title()
 	battle.time_limit = time_limit_seconds()
+	battle.enemy_ai_level = AI_LEVELS[ante - 1][blind]
 
 
 ## Тестовая партия из меню.

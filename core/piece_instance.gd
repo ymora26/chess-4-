@@ -61,6 +61,10 @@ func get_rules() -> Array[MoveRule]:
 	return rules
 
 
+func has_effects() -> bool:
+	return (spell != null and spell.effect != null) or (status != null and status.effect != null)
+
+
 ## Эффекты (заклинание, статус), подписанные на события партии.
 func get_effects() -> Array[PieceEffect]:
 	var effects: Array[PieceEffect] = []

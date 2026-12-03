@@ -55,8 +55,32 @@ text = "Выход"
 [node name="DebugTitle" type="Label" parent="Center/VBox"]
 modulate = Color(1, 1, 1, 0.6)
 layout_mode = 2
-text = "Тестовые партии (за обе стороны)"
+text = "Тестовые партии. Ум ИИ: 1–100, 0 — играет человек"
 horizontal_alignment = 1
+
+[node name="LevelRow" type="HBoxContainer" parent="Center/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="WhiteLabel" type="Label" parent="Center/VBox/LevelRow"]
+layout_mode = 2
+text = "Белые (низ):"
+
+[node name="WhiteLevel" type="SpinBox" parent="Center/VBox/LevelRow"]
+unique_name_in_owner = true
+layout_mode = 2
+max_value = 100.0
+
+[node name="BlackLabel" type="Label" parent="Center/VBox/LevelRow"]
+layout_mode = 2
+text = "   Чёрные (верх):"
+
+[node name="BlackLevel" type="SpinBox" parent="Center/VBox/LevelRow"]
+unique_name_in_owner = true
+layout_mode = 2
+max_value = 100.0
+value = 50.0
 
 [node name="DebugButtons" type="HBoxContainer" parent="Center/VBox"]
 layout_mode = 2

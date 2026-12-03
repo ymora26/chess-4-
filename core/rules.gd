@@ -55,14 +55,23 @@ static func winner_by_material(board: BoardState) -> int:
 # --- События -----------------------------------------------------------------
 # Рассылаются всем эффектам на доске (плюс погибшей фигуре для on_death).
 
+## Фигуры с эффектами (копия списка: эффекты могут менять доску). Пусто — быстрый выход для ИИ.
+static func _holders(board: BoardState) -> Array[PieceInstance]:
+	var result: Array[PieceInstance] = []
+	for p in board.pieces:
+		if p.has_effects():
+			result.append(p)
+	return result
+
+
 static func _emit_move(board: BoardState, move: Move) -> void:
-	for holder in board.pieces.duplicate():
+	for holder in _holders(board):
 		for e in holder.get_effects():
 			e.on_move(board, holder, move)
 
 
 static func _emit_capture(board: BoardState, attacker: PieceInstance, victim: PieceInstance) -> void:
-	for holder in board.pieces.duplicate():
+	for holder in _holders(board):
 		for e in holder.get_effects():
 			e.on_capture(board, holder, attacker, victim)
 	for e in victim.get_effects():
@@ -72,12 +81,12 @@ static func _emit_capture(board: BoardState, attacker: PieceInstance, victim: Pi
 static func _emit_death(board: BoardState, dead: PieceInstance, killer: PieceInstance) -> void:
 	for e in dead.get_effects():
 		e.on_death(board, dead, dead, killer)
-	for holder in board.pieces.duplicate():
+	for holder in _holders(board):
 		for e in holder.get_effects():
 			e.on_death(board, holder, dead, killer)
 
 
 static func _emit_turn_start(board: BoardState, side: int) -> void:
-	for holder in board.pieces.duplicate():
+	for holder in _holders(board):
 		for e in holder.get_effects():
 			e.on_turn_start(board, holder, side)

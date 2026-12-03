@@ -275,6 +275,85 @@ func test_clone_independent() -> void:
 	check("копия доски не меняет оригинал", r.pos == Vector2i(0, 5) and b.piece_at(Vector2i(0, 5)) == r and cr.pos == Vector2i(0, 0) and not r.has_moved)
 
 
+## Найти ход ИИ синхронно. random_off — убрать случайные ходы (на уме 90 их шанс 4%).
+func ai_move(board: BoardState, side: int, level: int, random_off := false) -> AISearch:
+	var params := AIParams.from_level(level)
+	if random_off:
+		params.random_chance = 0.0
+	var s := AISearch.new(board, side, params, 12345)
+	s.begin()
+	s.run_to_end()
+	return s
+
+
+func test_ai_params_scale() -> void:
+	var p1 := AIParams.from_level(1)
+	var p50 := AIParams.from_level(50)
+	var p90 := AIParams.from_level(90)
+	check("ум 1 / 50 / 90 → глубина 1 / 2 / 3", p1.depth == 1 and p50.depth == 2 and p90.depth == 3)
+	check("ум 100 → нет случайных ходов и шума", AIParams.from_level(100).random_chance == 0.0 and AIParams.from_level(100).noise == 0.0)
+	check("лимит времени на уме 90 = 1,65 с", is_equal_approx(p90.time_limit, 1.65))
+
+
+func test_ai_takes_crowned() -> void:
+	var ok := true
+	for level in [1, 20, 50, 90, 100]:
+		for i in 5:
+			var b := BoardState.new(6, 6)
+			b.add_piece(KING, P, Vector2i(2, 5), null, CROWNED)
+			b.add_piece(ROOK, E, Vector2i(2, 0))
+			b.add_piece(KING, E, Vector2i(5, 0), null, CROWNED)
+			b.add_piece(QUEEN, P, Vector2i(0, 3))
+			b.side_to_move = E
+			var s := AISearch.new(b, E, AIParams.from_level(level))
+			s.begin()
+			s.run_to_end()
+			if s.result == null or s.result.to != Vector2i(2, 5):
+				ok = false
+	check("коронованный под боем → ИИ его съедает (ум 1–100)", ok)
+
+
+func test_ai90_does_not_hang_queen() -> void:
+	# Ферзь врага может съесть коня на (4,3), но клетку защищает пешка игрока с (3,4).
+	var b := BoardState.new(6, 6)
+	b.add_piece(QUEEN, E, Vector2i(4, 0))
+	b.add_piece(KING, E, Vector2i(0, 0), null, CROWNED)
+	b.add_piece(KNIGHT, P, Vector2i(4, 3))
+	b.add_piece(PAWN, P, Vector2i(3, 4))
+	b.add_piece(KING, P, Vector2i(0, 5), null, CROWNED)
+	b.side_to_move = E
+	var s := ai_move(b, E, 90, true)
+	var after := b.clone()
+	Rules.apply_move(after, s.result)
+	var queen_lost := false
+	for m in MoveGen.get_all_moves(after, P):
+		if m.is_capture() and after.get_piece(m.captured_id).data == QUEEN:
+			queen_lost = true
+	check("ИИ с умом 90 не подставляет ферзя под пешку", not queen_lost, "ход %s" % s.result)
+	# Для сравнения: глубина 1 без шума не видит ответа пешки и жадно берёт коня.
+	var p1 := AIParams.from_level(1)
+	p1.random_chance = 0.0
+	p1.noise = 0.0
+	var s1 := AISearch.new(b, E, p1, 1)
+	s1.begin()
+	s1.run_to_end()
+	check("(для сравнения) глубина 1 без шума жадно берёт коня", s1.result.to == Vector2i(4, 3), "ход %s" % s1.result)
+
+
+func test_ai_does_not_modify_board() -> void:
+	var b := BattleFactory.classic(6).build_board()
+	var before := b.pieces.size()
+	ai_move(b, P, 60)
+	check("ИИ считает на копии и не трогает доску", b.pieces.size() == before and b.turn == 0 and b.side_to_move == P)
+
+
+func test_ai_speed_8x8_level90() -> void:
+	var b := BattleFactory.classic(8).build_board()
+	var s := ai_move(b, P, 90, true)
+	_out("      8×8, ум 90: %d позиций, %d мс, глубина %d" % [s.nodes, s.elapsed_ms, s.reached_depth])
+	check("ход ИИ на 8×8 при уме 90 не дольше ~2 с", s.elapsed_ms <= 2000 and s.result != null)
+
+
 func test_turn_switches() -> void:
 	var b := BoardState.new(6, 6)
 	var r := b.add_piece(ROOK, P, Vector2i(0, 5))

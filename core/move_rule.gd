@@ -43,6 +43,9 @@ var _dirs_cache: Array[Vector2i] = []
 func get_dirs() -> Array[Vector2i]:
 	if not _dirs_cache.is_empty():
 		return _dirs_cache
+	# Собираем в локальный массив и подменяем кэш одним присваиванием:
+	# get_dirs могут вызвать одновременно ИИ в потоке и подсветка ходов.
+	var dirs: Array[Vector2i] = []
 	var base: Array[Vector2i] = [dir]
 	match symmetry:
 		Symmetry.MIRROR_X:
@@ -53,9 +56,10 @@ func get_dirs() -> Array[Vector2i]:
 			base = _rotations(dir)
 			base.append_array(_rotations(Vector2i(-dir.x, dir.y)))
 	for d in base:
-		if not _dirs_cache.has(d):
-			_dirs_cache.append(d)
-	return _dirs_cache
+		if not dirs.has(d):
+			dirs.append(d)
+	_dirs_cache = dirs
+	return dirs
 
 
 static func _rotations(d: Vector2i) -> Array[Vector2i]:
