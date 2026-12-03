@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://rxsdn82ya60v"
-path="res://.godot/imported/ardan_white.svg-4015b38112e949995738c3b641c8102f.ctex"
+uid="uid://dbryy6f6de3nd"
+path="res://.godot/imported/ardan.png-b668c3b964f678683edb025912722272.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/pieces/ardan_white.svg"
-dest_files=["res://.godot/imported/ardan_white.svg-4015b38112e949995738c3b641c8102f.ctex"]
+source_file="res://art/pieces/ardan.png"
+dest_files=["res://.godot/imported/ardan.png-b668c3b964f678683edb025912722272.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false
