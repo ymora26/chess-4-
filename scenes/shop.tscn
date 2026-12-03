@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/shop.gd" id="1_script"]
+
+[node name="Shop" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.15, 0.11, 0.16, 1)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="Center"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Center/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Магазин"
+horizontal_alignment = 1
+
+[node name="MoneyLabel" type="Label" parent="Center/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Монеты: 0"
+horizontal_alignment = 1
+
+[node name="Slots" type="HBoxContainer" parent="Center/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Slot1" type="Panel" parent="Center/VBox/Slots"]
+custom_minimum_size = Vector2(160, 200)
+layout_mode = 2
+
+[node name="Slot2" type="Panel" parent="Center/VBox/Slots"]
+custom_minimum_size = Vector2(160, 200)
+layout_mode = 2
+
+[node name="Slot3" type="Panel" parent="Center/VBox/Slots"]
+custom_minimum_size = Vector2(160, 200)
+layout_mode = 2
+
+[node name="Placeholder" type="Label" parent="Center/VBox"]
+modulate = Color(1, 1, 1, 0.5)
+layout_mode = 2
+text = "(товары, переброс, продажа — этап 7)"
+horizontal_alignment = 1
+
+[node name="NextButton" type="Button" parent="Center/VBox"]
+custom_minimum_size = Vector2(260, 52)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Дальше"
+
+[connection signal="pressed" from="Center/VBox/NextButton" to="." method="_on_next_pressed"]
