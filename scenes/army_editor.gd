@@ -33,6 +33,8 @@ func _refresh() -> void:
 	var enemy := RunState.current_enemy
 	if enemy != null:
 		%EnemyLabel.text = "Противник: %s — материал %d, ум ИИ %d" % [enemy.display_name, enemy.material(), enemy.ai_level]
+		if enemy is BossData:
+			%EnemyLabel.text += " — правила босса справа (когда фигура не выбрана)"
 	var buffered := RunState.reserve()
 	%CountLabel.text = "На доске: %d / %d (2 ряда доски %d×%d) · в буфере: %d · всего фигур может быть %d" % [
 		RunState.army.size() - buffered.size(), RunState.army_limit(), RunState.board_size(), RunState.board_size(),
@@ -76,7 +78,11 @@ func _refresh() -> void:
 		%SellButton.text = "Коронованного продать нельзя" if %SellButton.disabled else "Продать за %d" % selected.sell_price()
 	else:
 		selected = null
-		info.clear()
+		# Ничего не выбрано: у босса здесь его особые правила — их важно прочитать до расстановки.
+		if enemy is BossData and enemy.description != "":
+			info.show_text(_boss_icon(enemy), "Босс: " + enemy.display_name, "Ум ИИ %d" % enemy.ai_level, enemy.description)
+		else:
+			info.clear()
 		%SellButton.hide()
 
 	var err := RunState.army_error()
@@ -178,3 +184,10 @@ func _on_shop_pressed() -> void:
 
 func _on_menu_pressed() -> void:
 	Screens.go(self, Screens.MAIN_MENU)
+
+## Портрет босса — его коронованная фигура.
+func _boss_icon(boss: BossData) -> Texture2D:
+	for e in boss.entries:
+		if e.status != null and e.status.id == &"crowned":
+			return e.piece.get_texture(BoardState.ENEMY)
+	return null

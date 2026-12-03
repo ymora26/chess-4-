@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="PieceData" format=3]
+
+[ext_resource type="Script" path="res://core/piece_data.gd" id="1_apolo"]
+[ext_resource type="Script" path="res://core/move_rule.gd" id="2_xwbgf"]
+[ext_resource type="Texture2D" path="res://art/pieces/deadpool.svg" id="3_nr7j4"]
+
+[sub_resource type="Resource" id="Resource_8mj62"]
+script = ExtResource("2_xwbgf")
+symmetry = 2
+slide = true
+
+[sub_resource type="Resource" id="Resource_vgogh"]
+script = ExtResource("2_xwbgf")
+dir = Vector2i(1, 1)
+symmetry = 2
+slide = true
+
+[sub_resource type="Resource" id="Resource_wkdjl"]
+script = ExtResource("2_xwbgf")
+dir = Vector2i(1, 2)
+symmetry = 3
+
+[resource]
+script = ExtResource("1_apolo")
+id = &"deadpool"
+display_name = "Дедпул"
+description = "Как ферзь, и ещё может ходить конём (буквой «Г», перепрыгивая фигуры)."
+cost = 12
+moves = Array[ExtResource("2_xwbgf")]([SubResource("Resource_8mj62"), SubResource("Resource_vgogh"), SubResource("Resource_wkdjl")])
+texture_white = ExtResource("3_nr7j4")
+texture_black = ExtResource("3_nr7j4")

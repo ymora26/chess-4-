@@ -1,0 +1,106 @@
+[gd_resource type="Resource" script_class="BossData" format=3]
+
+[ext_resource type="Script" path="res://core/piece_data.gd" id="1_cjq7r"]
+[ext_resource type="Script" path="res://core/army_entry.gd" id="2_isttl"]
+[ext_resource type="Resource" path="res://data/pieces/rook.tres" id="3_rjqy8"]
+[ext_resource type="Resource" path="res://data/pieces/knight.tres" id="4_gbw56"]
+[ext_resource type="Resource" path="res://data/pieces/bishop.tres" id="5_7c803"]
+[ext_resource type="Resource" path="res://data/pieces/queen.tres" id="6_srnnr"]
+[ext_resource type="Resource" path="res://data/pieces/king.tres" id="7_6edvf"]
+[ext_resource type="Resource" path="res://data/statuses/crowned.tres" id="8_pfm2h"]
+[ext_resource type="Resource" path="res://data/pieces/golem_ice.tres" id="9_17gms"]
+[ext_resource type="Resource" path="res://data/pieces/pawn.tres" id="10_k4uda"]
+[ext_resource type="Resource" path="res://data/pieces/golem_stone.tres" id="11_aqn7t"]
+[ext_resource type="Resource" path="res://data/pieces/golem_fire.tres" id="12_67f7i"]
+[ext_resource type="Script" path="res://core/boss_data.gd" id="13_r6yyu"]
+
+[sub_resource type="Resource" id="Resource_xbmm3"]
+script = ExtResource("2_isttl")
+piece = ExtResource("3_rjqy8")
+
+[sub_resource type="Resource" id="Resource_6polh"]
+script = ExtResource("2_isttl")
+piece = ExtResource("4_gbw56")
+cell = Vector2i(1, 0)
+
+[sub_resource type="Resource" id="Resource_awatf"]
+script = ExtResource("2_isttl")
+piece = ExtResource("5_7c803")
+cell = Vector2i(2, 0)
+
+[sub_resource type="Resource" id="Resource_2jc1i"]
+script = ExtResource("2_isttl")
+piece = ExtResource("6_srnnr")
+cell = Vector2i(3, 0)
+
+[sub_resource type="Resource" id="Resource_o0tvy"]
+script = ExtResource("2_isttl")
+piece = ExtResource("7_6edvf")
+cell = Vector2i(4, 0)
+status = ExtResource("8_pfm2h")
+
+[sub_resource type="Resource" id="Resource_hy1yh"]
+script = ExtResource("2_isttl")
+piece = ExtResource("5_7c803")
+cell = Vector2i(5, 0)
+
+[sub_resource type="Resource" id="Resource_cm0g2"]
+script = ExtResource("2_isttl")
+piece = ExtResource("4_gbw56")
+cell = Vector2i(6, 0)
+
+[sub_resource type="Resource" id="Resource_c31q2"]
+script = ExtResource("2_isttl")
+piece = ExtResource("3_rjqy8")
+cell = Vector2i(7, 0)
+
+[sub_resource type="Resource" id="Resource_s0177"]
+script = ExtResource("2_isttl")
+piece = ExtResource("9_17gms")
+cell = Vector2i(0, 1)
+
+[sub_resource type="Resource" id="Resource_nt8nx"]
+script = ExtResource("2_isttl")
+piece = ExtResource("10_k4uda")
+cell = Vector2i(1, 1)
+
+[sub_resource type="Resource" id="Resource_7a6xq"]
+script = ExtResource("2_isttl")
+piece = ExtResource("10_k4uda")
+cell = Vector2i(2, 1)
+
+[sub_resource type="Resource" id="Resource_swbf2"]
+script = ExtResource("2_isttl")
+piece = ExtResource("10_k4uda")
+cell = Vector2i(3, 1)
+
+[sub_resource type="Resource" id="Resource_yl26e"]
+script = ExtResource("2_isttl")
+piece = ExtResource("11_aqn7t")
+cell = Vector2i(4, 1)
+
+[sub_resource type="Resource" id="Resource_i61fh"]
+script = ExtResource("2_isttl")
+piece = ExtResource("10_k4uda")
+cell = Vector2i(5, 1)
+
+[sub_resource type="Resource" id="Resource_evwhn"]
+script = ExtResource("2_isttl")
+piece = ExtResource("10_k4uda")
+cell = Vector2i(6, 1)
+
+[sub_resource type="Resource" id="Resource_pfqmd"]
+script = ExtResource("2_isttl")
+piece = ExtResource("12_67f7i")
+cell = Vector2i(7, 1)
+
+[resource]
+script = ExtResource("13_r6yyu")
+description = "Финальный босс. Шахматная расстановка 8×8, но крайние пешки и пешка перед королём — големы (ходят как ладья). Голем оставляет след: на клетках его пути до следующего хода Ксардаса нельзя закончить ход. Коронованный — король."
+drop_slots_min = 0
+drop_slots_max = 0
+display_name = "Ксардас"
+ante = 3
+blind = 2
+ai_level = 70
+entries = Array[ExtResource("2_isttl")]([SubResource("Resource_xbmm3"), SubResource("Resource_6polh"), SubResource("Resource_awatf"), SubResource("Resource_2jc1i"), SubResource("Resource_o0tvy"), SubResource("Resource_hy1yh"), SubResource("Resource_cm0g2"), SubResource("Resource_c31q2"), SubResource("Resource_s0177"), SubResource("Resource_nt8nx"), SubResource("Resource_7a6xq"), SubResource("Resource_swbf2"), SubResource("Resource_yl26e"), SubResource("Resource_i61fh"), SubResource("Resource_evwhn"), SubResource("Resource_pfqmd")])

@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="BossData" format=3]
+
+[ext_resource type="Script" path="res://core/piece_data.gd" id="1_vx2hl"]
+[ext_resource type="Resource" path="res://data/pieces/godzilla.tres" id="2_4717a"]
+[ext_resource type="Resource" path="res://data/pieces/zombie.tres" id="3_ob0uc"]
+[ext_resource type="Resource" path="res://data/pieces/deadpool.tres" id="4_iixqa"]
+[ext_resource type="Script" path="res://core/army_entry.gd" id="5_vt4c7"]
+[ext_resource type="Resource" path="res://data/statuses/crowned.tres" id="6_2kpgn"]
+[ext_resource type="Script" path="res://core/boss_data.gd" id="7_2w35p"]
+
+[sub_resource type="Resource" id="Resource_60eng"]
+script = ExtResource("5_vt4c7")
+piece = ExtResource("3_ob0uc")
+
+[sub_resource type="Resource" id="Resource_hikua"]
+script = ExtResource("5_vt4c7")
+piece = ExtResource("3_ob0uc")
+cell = Vector2i(1, 0)
+
+[sub_resource type="Resource" id="Resource_jobuh"]
+script = ExtResource("5_vt4c7")
+piece = ExtResource("3_ob0uc")
+cell = Vector2i(2, 0)
+
+[sub_resource type="Resource" id="Resource_5fk8g"]
+script = ExtResource("5_vt4c7")
+piece = ExtResource("2_4717a")
+cell = Vector2i(3, 0)
+status = ExtResource("6_2kpgn")
+
+[sub_resource type="Resource" id="Resource_fgvem"]
+script = ExtResource("5_vt4c7")
+piece = ExtResource("3_ob0uc")
+cell = Vector2i(4, 0)
+
+[sub_resource type="Resource" id="Resource_fj6km"]
+script = ExtResource("5_vt4c7")
+piece = ExtResource("3_ob0uc")
+cell = Vector2i(5, 0)
+
+[sub_resource type="Resource" id="Resource_4ijap"]
+script = ExtResource("5_vt4c7")
+piece = ExtResource("3_ob0uc")
+cell = Vector2i(6, 0)
+
+[sub_resource type="Resource" id="Resource_e7cq8"]
+script = ExtResource("5_vt4c7")
+piece = ExtResource("3_ob0uc")
+cell = Vector2i(0, 1)
+
+[sub_resource type="Resource" id="Resource_swpow"]
+script = ExtResource("5_vt4c7")
+piece = ExtResource("3_ob0uc")
+cell = Vector2i(1, 1)
+
+[sub_resource type="Resource" id="Resource_eog7u"]
+script = ExtResource("5_vt4c7")
+piece = ExtResource("3_ob0uc")
+cell = Vector2i(2, 1)
+
+[sub_resource type="Resource" id="Resource_ki1ia"]
+script = ExtResource("5_vt4c7")
+piece = ExtResource("3_ob0uc")
+cell = Vector2i(3, 1)
+
+[sub_resource type="Resource" id="Resource_av6nh"]
+script = ExtResource("5_vt4c7")
+piece = ExtResource("3_ob0uc")
+cell = Vector2i(4, 1)
+
+[sub_resource type="Resource" id="Resource_peqyu"]
+script = ExtResource("5_vt4c7")
+piece = ExtResource("3_ob0uc")
+cell = Vector2i(5, 1)
+
+[sub_resource type="Resource" id="Resource_10q30"]
+script = ExtResource("5_vt4c7")
+piece = ExtResource("3_ob0uc")
+cell = Vector2i(6, 1)
+
+[resource]
+script = ExtResource("7_2w35p")
+description = "Годзилла (ходит как ферзь) и орда из 13 зомби. Зомби ходят и бьют на 1 клетку вперёд или по диагонали вперёд. Коронованный — Годзилла. После победы в магазине — Годзилла, зомби или Дедпул (ферзь + конь)."
+drop_pieces = Array[ExtResource("1_vx2hl")]([ExtResource("2_4717a"), ExtResource("3_ob0uc"), ExtResource("4_iixqa")])
+display_name = "Крипер 2004"
+ante = 2
+blind = 2
+ai_level = 60
+entries = Array[ExtResource("5_vt4c7")]([SubResource("Resource_60eng"), SubResource("Resource_hikua"), SubResource("Resource_jobuh"), SubResource("Resource_5fk8g"), SubResource("Resource_fgvem"), SubResource("Resource_fj6km"), SubResource("Resource_4ijap"), SubResource("Resource_e7cq8"), SubResource("Resource_swpow"), SubResource("Resource_eog7u"), SubResource("Resource_ki1ia"), SubResource("Resource_av6nh"), SubResource("Resource_peqyu"), SubResource("Resource_10q30")])

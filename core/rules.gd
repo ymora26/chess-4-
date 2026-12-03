@@ -17,11 +17,17 @@ static func apply_move(board: BoardState, move: Move) -> void:
 		_apply_group(board, move)
 		return
 	var is_second_move := board.pending_id == piece.id
-	var victim := board.piece_at(move.to)
+	# Жертвы: фигура на клетке хода, у фигуры 2×2 — все фигуры противника под её новыми клетками.
+	var victims: Array[PieceInstance] = []
+	for c in BoardState.footprint_at(piece.data, move.to):
+		var other := board.piece_at(c)
+		if other != null and other != piece and other.side != piece.side and not victims.has(other):
+			victims.append(other)
+	for v in victims:
+		board.remove_piece(v)
 
-	if victim != null:
-		board.remove_piece(victim)
-
+	if piece.data.leaves_trail:
+		_leave_trail(board, piece, move.from, move.to)
 	board.move_piece(piece, move.to)
 	piece.has_moved = true
 	if piece.move_data().rotating_direction:
@@ -38,7 +44,7 @@ static func apply_move(board: BoardState, move: Move) -> void:
 			piece.facing = (piece.facing + 2) % 4
 
 	_emit_move(board, move)
-	if victim != null:
+	for victim in victims:
 		_emit_capture(board, piece, victim)
 		_emit_death(board, victim, piece)
 		# Коронованный погиб и корону никто не подхватил (наследник) — партия окончена.
@@ -96,9 +102,30 @@ static func roll_forms(board: BoardState, side: int, rng: RandomNumberGenerator)
 	return rolled
 
 
+## След голема: стартовая клетка и все клетки пути до конечной (не включая её).
+## Ход не по прямой (конский шаг) оставляет след только на старте.
+static func _leave_trail(board: BoardState, piece: PieceInstance, from: Vector2i, to: Vector2i) -> void:
+	var d := to - from
+	var straight := d.x == 0 or d.y == 0 or absi(d.x) == absi(d.y)
+	var unit := Vector2i(signi(d.x), signi(d.y))
+	var c := from
+	while true:
+		board.trail[c] = piece.side
+		if not straight:
+			break
+		c += unit
+		if c == to:
+			break
+
+
 static func _end_turn(board: BoardState) -> void:
 	board.turn += 1
 	board.side_to_move = BoardState.opponent(board.side_to_move)
+	# Начался ход стороны — её след голема исчезает.
+	if not board.trail.is_empty():
+		for c in board.trail.keys():
+			if board.trail[c] == board.side_to_move:
+				board.trail.erase(c)
 	if not board.is_over():
 		_emit_turn_start(board, board.side_to_move)
 

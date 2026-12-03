@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="PieceData" format=3]
+
+[ext_resource type="Script" path="res://core/piece_data.gd" id="1_pft4m"]
+[ext_resource type="Script" path="res://core/move_rule.gd" id="2_q45qk"]
+[ext_resource type="Resource" path="res://data/pieces/queen.tres" id="3_wuxv1"]
+[ext_resource type="Texture2D" path="res://art/pieces/zombie.svg" id="4_xaidw"]
+
+[sub_resource type="Resource" id="Resource_kgwko"]
+script = ExtResource("2_q45qk")
+
+[sub_resource type="Resource" id="Resource_q0n3n"]
+script = ExtResource("2_q45qk")
+dir = Vector2i(1, 1)
+symmetry = 1
+
+[resource]
+script = ExtResource("1_pft4m")
+id = &"zombie"
+display_name = "Зомби"
+description = "На 1 клетку вперёд или по диагонали вперёд, так же и бьёт. Хода на 2 нет. На последней горизонтали превращается, как пешка."
+cost = 2
+moves = Array[ExtResource("2_q45qk")]([SubResource("Resource_kgwko"), SubResource("Resource_q0n3n")])
+promotion_default = ExtResource("3_wuxv1")
+texture_white = ExtResource("4_xaidw")
+texture_black = ExtResource("4_xaidw")

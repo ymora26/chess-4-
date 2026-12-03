@@ -24,6 +24,9 @@ var turn: int = 0
 ## id кристальной фигуры, которая может сделать второй ход (-1 — нет).
 ## Пока он не -1, сторона side_to_move ходит только этой фигурой или пропускает.
 var pending_id: int = -1
+## След голема: клетка (Vector2i) -> сторона-владелец. Противник владельца не может закончить
+## ход на такой клетке. След стороны стирается в начале её следующего хода.
+var trail: Dictionary = {}
 var _next_id: int = 1
 
 
@@ -66,8 +69,32 @@ func is_over() -> bool:
 	return winner != NONE
 
 
+## Клетки, которые займёт фигура типа data, встав левым верхним углом на anchor (у 2×2 — четыре).
+static func footprint_at(data: PieceData, anchor: Vector2i) -> Array[Vector2i]:
+	if not data.big:
+		return [anchor]
+	return [anchor, anchor + Vector2i(1, 0), anchor + Vector2i(0, 1), anchor + Vector2i(1, 1)]
+
+
+## Клетки, которые занимает фигура.
+func cells_of(piece: PieceInstance) -> Array[Vector2i]:
+	return footprint_at(piece.data, piece.pos)
+
+
+## Помещается ли фигура типа data на доску с левым верхним углом anchor.
+func fits(data: PieceData, anchor: Vector2i) -> bool:
+	return in_bounds(anchor) and in_bounds(anchor + Vector2i.ONE * (data.span() - 1))
+
+
+func _set_cells(piece: PieceInstance, value: PieceInstance) -> void:
+	for c in footprint_at(piece.data, piece.pos):
+		cells[c.y * size.x + c.x] = value
+
+
 func add_piece(data: PieceData, side: int, p: Vector2i, spell: SpellData = null, status: StatusData = null) -> PieceInstance:
-	assert(in_bounds(p) and piece_at(p) == null, "клетка %s занята или вне доски" % p)
+	assert(fits(data, p), "фигура на %s не помещается на доску" % p)
+	for c in footprint_at(data, p):
+		assert(piece_at(c) == null, "клетка %s занята" % c)
 	var piece := PieceInstance.new()
 	piece.id = _next_id
 	_next_id += 1
@@ -80,20 +107,20 @@ func add_piece(data: PieceData, side: int, p: Vector2i, spell: SpellData = null,
 	piece.reset_form()
 	pieces.append(piece)
 	by_id[piece.id] = piece
-	cells[p.y * size.x + p.x] = piece
+	_set_cells(piece, piece)
 	return piece
 
 
 func remove_piece(piece: PieceInstance) -> void:
-	cells[piece.pos.y * size.x + piece.pos.x] = null
+	_set_cells(piece, null)
 	pieces.erase(piece)
 	by_id.erase(piece.id)
 
 
 func move_piece(piece: PieceInstance, to: Vector2i) -> void:
-	cells[piece.pos.y * size.x + piece.pos.x] = null
+	_set_cells(piece, null)
 	piece.pos = to
-	cells[to.y * size.x + to.x] = piece
+	_set_cells(piece, piece)
 
 
 func pieces_of(side: int) -> Array[PieceInstance]:
@@ -127,9 +154,14 @@ func clone() -> BoardState:
 	b.turn = turn
 	b.pending_id = pending_id
 	b._next_id = _next_id
+	if not trail.is_empty():
+		b.trail = trail.duplicate()
 	for p in pieces:
 		var c := p.clone()
 		b.pieces.append(c)
 		b.by_id[c.id] = c
-		b.cells[c.pos.y * size.x + c.pos.x] = c
+		if c.data.big:
+			b._set_cells(c, c)
+		else:
+			b.cells[c.pos.y * size.x + c.pos.x] = c
 	return b

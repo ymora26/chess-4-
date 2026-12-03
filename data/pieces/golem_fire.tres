@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PieceData" format=3]
+
+[ext_resource type="Script" path="res://core/piece_data.gd" id="1_1lcex"]
+[ext_resource type="Script" path="res://core/move_rule.gd" id="2_hmjka"]
+[ext_resource type="Texture2D" path="res://art/pieces/golem_fire.svg" id="3_0q0uw"]
+
+[sub_resource type="Resource" id="Resource_4s880"]
+script = ExtResource("2_hmjka")
+symmetry = 2
+slide = true
+
+[resource]
+script = ExtResource("1_1lcex")
+id = &"golem_fire"
+display_name = "Огненный голем"
+description = "Как ладья. Оставляет след: клетка, откуда он ушёл, и все клетки его пути (кроме конечной) до следующего хода его владельца закрыты для противника — пройти через них можно, закончить ход на них нельзя."
+cost = 6
+moves = Array[ExtResource("2_hmjka")]([SubResource("Resource_4s880")])
+leaves_trail = true
+texture_white = ExtResource("3_0q0uw")
+texture_black = ExtResource("3_0q0uw")

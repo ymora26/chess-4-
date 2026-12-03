@@ -121,7 +121,8 @@ func _on_cell_clicked(cell: Vector2i) -> void:
 		return
 	if selected != null and selected.side == board.side_to_move and is_human(selected.side):
 		for m in selected_moves:
-			if m.to == cell:
+			# Фигура 2×2: клик по любой из четырёх клеток цели.
+			if m.to == cell or (selected.data.big and BoardState.footprint_at(selected.data, m.to).has(cell)):
 				_play(m)
 				return
 	var p := board.piece_at(cell)

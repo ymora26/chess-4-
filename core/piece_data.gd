@@ -26,6 +26,13 @@ extends Resource
 ## Ардан: ходит по очереди как фигуры из списка, меняя их после каждого своего хода
 ## (пешка → ферзь → пешка…). Начинает с первой.
 @export var cycle_forms: Array[PieceData] = []
+## Голем: клетки, через которые фигура прошла за ход (старт и путь, кроме конечной), становятся
+## следом до следующего хода владельца. Противник не может закончить ход на клетке следа.
+@export var leaves_trail: bool = false
+## Большая фигура 2×2 (Гарик Потер). pos — её левая верхняя клетка. Ходы из moves
+## делаются в масштабе ×2: шаг (1, 2) — прыжок на (2, 4). Погибает, если взята любая её клетка;
+## встав на клетки с фигурами противника, съедает их все.
+@export var big: bool = false
 
 @export_group("Графика")
 @export var texture_white: Texture2D
@@ -34,6 +41,11 @@ extends Resource
 
 func can_promote() -> bool:
 	return promotion_default != null
+
+
+## Сторона фигуры в клетках: 1 или 2.
+func span() -> int:
+	return 2 if big else 1
 
 
 func has_random_form() -> bool:

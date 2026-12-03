@@ -24,6 +24,16 @@ const DND_BOSS := preload("res://data/bosses/a3_boss_dnd.tres")
 const GRU_BOSS := preload("res://data/bosses/a2_boss_gru.tres")
 const ARDAN_BOSS := preload("res://data/bosses/a1_boss_ardan.tres")
 const ARDAN := preload("res://data/pieces/ardan.tres")
+const ZOMBIE := preload("res://data/pieces/zombie.tres")
+const GODZILLA := preload("res://data/pieces/godzilla.tres")
+const DEADPOOL := preload("res://data/pieces/deadpool.tres")
+const GOLEM := preload("res://data/pieces/golem_stone.tres")
+const G_KNIGHT := preload("res://data/pieces/garik_knight.tres")
+const G_BISHOP := preload("res://data/pieces/garik_bishop.tres")
+const G_KING := preload("res://data/pieces/garik_king.tres")
+const GARIK_BOSS := preload("res://data/bosses/a1_boss_garik.tres")
+const CREEPER_BOSS := preload("res://data/bosses/a2_boss_creeper.tres")
+const XARDAS_BOSS := preload("res://data/bosses/a3_boss_xardas.tres")
 
 const P := BoardState.PLAYER
 const E := BoardState.ENEMY
@@ -987,7 +997,7 @@ func test_real_boss_drops() -> void:
 
 
 func test_boss_armies() -> void:
-	for boss in [DND_BOSS, GRU_BOSS, ARDAN_BOSS]:
+	for boss in [DND_BOSS, GRU_BOSS, ARDAN_BOSS, GARIK_BOSS, CREEPER_BOSS, XARDAS_BOSS]:
 		var n: int = 5 + boss.ante
 		var crowned := 0
 		var fits := true
@@ -998,7 +1008,7 @@ func test_boss_armies() -> void:
 				fits = false
 		check("%s: войско влезает в 2 ряда %d×%d, коронованный один" % [boss.display_name, n, n], fits and crowned == 1)
 		var cands := RunState.ARMIES.candidates(boss.ante, ArmyData.Blind.BOSS)
-		check("%s — босс своего анте в библиотеке" % boss.display_name, cands.size() == 1 and cands[0] == boss)
+		check("%s — один из двух боссов своего анте в библиотеке" % boss.display_name, cands.size() == 2 and cands.has(boss))
 	# Дндшник в забеге (анте 3): кони получают случайные заклинания.
 	RunState.start_new_run()
 	RunState.ante = 3
@@ -1193,3 +1203,110 @@ func test_turn_switches() -> void:
 	var r := b.add_piece(ROOK, P, Vector2i(0, 5))
 	Rules.apply_move(b, find_move(b, r, Vector2i(0, 4)))
 	check("после хода ход переходит к врагу", b.side_to_move == E and b.turn == 1)
+
+# --- Дополнительные боссы -----------------------------------------------------
+
+func test_extra_boss_armies() -> void:
+	var godzillas := CREEPER_BOSS.entries.filter(func(e): return e.piece == GODZILLA)
+	var zombies := CREEPER_BOSS.entries.filter(func(e): return e.piece == ZOMBIE)
+	check("Крипер: Годзилла коронованная + 13 зомби", godzillas.size() == 1 and godzillas[0].status == CROWNED and zombies.size() == 13)
+	check("Крипер: дроп — Годзилла, зомби или Дедпул, 1 слот", CREEPER_BOSS.drop_pieces.has(DEADPOOL) and CREEPER_BOSS.drop_pieces.size() == 3 and CREEPER_BOSS.drop_slots_max == 1)
+	var golem_cells := XARDAS_BOSS.entries.filter(func(e): return e.piece.leaves_trail).map(func(e): return e.cell)
+	check("Ксардас: големы вместо крайних пешек и пешки перед королём", golem_cells.size() == 3 and golem_cells.has(Vector2i(0, 1)) and golem_cells.has(Vector2i(7, 1)) and golem_cells.has(Vector2i(4, 1)), str(golem_cells))
+	check("Гарик: три фигуры 2×2, коронованный — Гарик", GARIK_BOSS.entries.size() == 3 and GARIK_BOSS.entries.all(func(e): return e.piece.big) and GARIK_BOSS.entries.filter(func(e): return e.status == CROWNED)[0].piece == G_KING)
+	var pool := RunState.PIECES.pieces
+	check("фигуры новых боссов не продаются как обычные", not pool.has(ZOMBIE) and not pool.has(GODZILLA) and not pool.has(DEADPOOL) and not pool.has(GOLEM) and not pool.has(G_KNIGHT))
+	var seen := {}
+	for i in 300:
+		RunState.open_shop(CREEPER_BOSS)
+		seen[RunState.shop.items[0].piece] = true
+	check("после Крипера в слоте 1 бывает каждая из трёх фигур", seen.size() == 3)
+	# Гарик в настоящем забеге: доска строится, фигуры занимают по 4 клетки.
+	RunState.start_new_run()
+	RunState.current_enemy = GARIK_BOSS
+	RunState.start_run_battle()
+	var b := RunState.battle.build_board()
+	check("Гарик на доске 6×6: 12 клеток заняты его фигурами", range(36).filter(func(i): var c = b.cells[i]; return c != null and c.side == E).size() == 12)
+
+
+func test_zombie_moves() -> void:
+	var b := BoardState.new(7, 7)
+	var z := b.add_piece(ZOMBIE, P, Vector2i(3, 3))
+	b.add_piece(ROOK, E, Vector2i(2, 2))
+	b.add_piece(ROOK, P, Vector2i(4, 2))
+	check("зомби: вперёд и по диагонали вперёд, бьёт так же, своих не бьёт", same(targets(b, z), [Vector2i(3, 2), Vector2i(2, 2)]), str(targets(b, z)))
+	var b2 := BoardState.new(7, 7)
+	var z2 := b2.add_piece(ZOMBIE, P, Vector2i(3, 6))
+	check("зомби на старте не ходит на 2", not targets(b2, z2).has(Vector2i(3, 4)))
+	var b3 := BoardState.new(7, 7)
+	var z3 := b3.add_piece(ZOMBIE, P, Vector2i(3, 1))
+	check("зомби на последней горизонтали превращается", find_move(b3, z3, Vector2i(2, 0)).is_promotion)
+
+
+func test_deadpool_moves() -> void:
+	var b := BoardState.new(8, 8)
+	var d := b.add_piece(DEADPOOL, P, Vector2i(3, 3))
+	check("Дедпул: ферзь (27) + конь (8) = 35 клеток", targets(b, d).size() == 35, str(targets(b, d).size()))
+	var g := b.add_piece(GODZILLA, E, Vector2i(7, 7))
+	check("Годзилла ходит как ферзь", targets(b, g).has(Vector2i(7, 0)) and targets(b, g).has(Vector2i(4, 4)) and not targets(b, g).has(Vector2i(5, 6)))
+
+
+func test_golem_trail() -> void:
+	var b := BoardState.new(8, 8)
+	var golem := b.add_piece(GOLEM, P, Vector2i(7, 6))
+	var rook := b.add_piece(ROOK, E, Vector2i(5, 2))
+	play(b, golem, Vector2i(2, 6))
+	var trail_cells: Array[Vector2i] = []
+	trail_cells.assign(b.trail.keys())
+	check("след голема: старт и путь без конечной клетки", same(trail_cells, [Vector2i(7, 6), Vector2i(6, 6), Vector2i(5, 6), Vector2i(4, 6), Vector2i(3, 6)]), str(b.trail.keys()))
+	check("противник проходит сквозь след, но не заканчивает на нём ход", not targets(b, rook).has(Vector2i(5, 6)) and targets(b, rook).has(Vector2i(5, 7)) and targets(b, rook).has(Vector2i(5, 5)), str(targets(b, rook)))
+	check("копия доски для ИИ помнит след", b.clone().trail.size() == 5)
+	var own := b.add_piece(ROOK, P, Vector2i(4, 0))
+	b.side_to_move = P
+	check("владелец голема на свой след ходить может", targets(b, own).has(Vector2i(4, 6)))
+	b.side_to_move = E
+	Rules.apply_move(b, find_move(b, rook, Vector2i(5, 5)))
+	check("в начале следующего хода владельца след исчезает", b.trail.is_empty() and b.side_to_move == P)
+
+
+func test_big_pieces() -> void:
+	var b := BoardState.new(6, 6)
+	var k := b.add_piece(G_KNIGHT, E, Vector2i(0, 0))
+	check("фигура 2×2 занимает 4 клетки", b.piece_at(Vector2i(1, 1)) == k and b.piece_at(Vector2i(0, 1)) == k and b.piece_at(Vector2i(2, 0)) == null)
+	check("большой конь прыгает на (4, 2) и (2, 4)", same(targets(b, k), [Vector2i(2, 4), Vector2i(4, 2)]), str(targets(b, k)))
+	var p1 := b.add_piece(PAWN, P, Vector2i(2, 4))
+	var p2 := b.add_piece(PAWN, P, Vector2i(3, 5))
+	b.add_piece(PAWN, E, Vector2i(4, 3))
+	check("на свою фигуру встать нельзя", same(targets(b, k), [Vector2i(2, 4)]), str(targets(b, k)))
+	b.side_to_move = E
+	var m := find_move(b, k, Vector2i(2, 4))
+	check("ход на две фигуры игрока — взятие", m != null and m.is_capture())
+	Rules.apply_move(b, m)
+	check("встав на фигуры игрока, съедает их все", b.get_piece(p1.id) == null and b.get_piece(p2.id) == null and b.piece_at(Vector2i(3, 5)) == k and b.piece_at(Vector2i(0, 0)) == null)
+	var c := b.clone()
+	check("копия доски: большая фигура тоже на 4 клетках", c.piece_at(Vector2i(2, 5)) != null and c.piece_at(Vector2i(2, 5)) == c.piece_at(Vector2i(3, 4)))
+	var r := b.add_piece(ROOK, P, Vector2i(3, 1))
+	b.side_to_move = P
+	check("обычная фигура бьёт большую в любую из её клеток", targets(b, r).has(Vector2i(3, 4)))
+	Rules.apply_move(b, find_move(b, r, Vector2i(3, 4)))
+	check("большая фигура погибла целиком", b.get_piece(k.id) == null and b.piece_at(Vector2i(2, 5)) == null and b.piece_at(Vector2i(3, 4)) == r)
+	var b2 := BoardState.new(6, 6)
+	var bi := b2.add_piece(G_BISHOP, E, Vector2i(0, 0))
+	check("большой слон скользит шагами по 2", same(targets(b2, bi), [Vector2i(2, 2), Vector2i(4, 4)]), str(targets(b2, bi)))
+	var b3 := BoardState.new(6, 6)
+	var king := b3.add_piece(G_KING, E, Vector2i(2, 0), null, CROWNED)
+	var q := b3.add_piece(QUEEN, P, Vector2i(3, 4))
+	b3.side_to_move = P
+	Rules.apply_move(b3, find_move(b3, q, Vector2i(3, 1)))
+	check("взятие любой клетки коронованного Гарика — победа", b3.winner == P and b3.get_piece(king.id) == null)
+
+
+func test_ai_with_new_bosses() -> void:
+	for boss in [GARIK_BOSS, CREEPER_BOSS, XARDAS_BOSS]:
+		var setup := BattleFactory.boss_battle(boss)
+		var b := setup.build_board()
+		b.side_to_move = E
+		var runner := AIRunner.new(b, E, boss.ai_level, true)
+		while not runner.poll(1000):
+			pass
+		check("ИИ %s находит ход" % boss.display_name, runner.search.result != null)

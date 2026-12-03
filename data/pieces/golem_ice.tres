@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PieceData" format=3]
+
+[ext_resource type="Script" path="res://core/piece_data.gd" id="1_lccgg"]
+[ext_resource type="Script" path="res://core/move_rule.gd" id="2_epkcm"]
+[ext_resource type="Texture2D" path="res://art/pieces/golem_ice.svg" id="3_cuqke"]
+
+[sub_resource type="Resource" id="Resource_aaqaf"]
+script = ExtResource("2_epkcm")
+symmetry = 2
+slide = true
+
+[resource]
+script = ExtResource("1_lccgg")
+id = &"golem_ice"
+display_name = "Ледяной голем"
+description = "Как ладья. Оставляет след: клетка, откуда он ушёл, и все клетки его пути (кроме конечной) до следующего хода его владельца закрыты для противника — пройти через них можно, закончить ход на них нельзя."
+cost = 6
+moves = Array[ExtResource("2_epkcm")]([SubResource("Resource_aaqaf")])
+leaves_trail = true
+texture_white = ExtResource("3_cuqke")
+texture_black = ExtResource("3_cuqke")

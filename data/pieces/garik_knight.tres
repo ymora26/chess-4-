@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PieceData" format=3]
+
+[ext_resource type="Script" path="res://core/piece_data.gd" id="1_c8aob"]
+[ext_resource type="Script" path="res://core/move_rule.gd" id="2_oa4ip"]
+[ext_resource type="Texture2D" path="res://art/pieces/garik_knight.svg" id="3_tkyq3"]
+
+[sub_resource type="Resource" id="Resource_rhi8y"]
+script = ExtResource("2_oa4ip")
+dir = Vector2i(1, 2)
+symmetry = 3
+
+[resource]
+script = ExtResource("1_c8aob")
+id = &"garik_knight"
+display_name = "Конь Гарика"
+description = "Как конь, но вдвое дальше: прыжок на 4 и 2 клетки, перепрыгивая фигуры. Большая фигура 2×2: встав на фигуры противника, съедает их все; погибает, если взята любая из её 4 клеток."
+cost = 6
+moves = Array[ExtResource("2_oa4ip")]([SubResource("Resource_rhi8y")])
+big = true
+texture_white = ExtResource("3_tkyq3")
+texture_black = ExtResource("3_tkyq3")

@@ -21,6 +21,8 @@ const PIECE_VIEW_SCENE := preload("res://scenes/piece_view.tscn")
 ## Ходы фигуры, которая сейчас не ходит (просмотр чужих ходов).
 @export var preview_color := Color(0.25, 0.45, 1.0, 0.4)
 @export var last_move_color := Color(1.0, 1.0, 0.3, 0.22)
+## След голема (клетки, где противнику владельца нельзя закончить ход).
+@export var trail_color := Color(0.55, 0.2, 0.85, 0.45)
 
 @export_group("Анимация")
 @export var move_time := 0.18
@@ -33,6 +35,7 @@ var last_move_cells: Array[Vector2i] = []
 
 var _views: Dictionary = {}  # id фигуры -> PieceView
 var _selected_cell := Vector2i(-1, -1)
+var _selected_span := 1
 var _targets: Array[Move] = []
 var _targets_active := true
 
@@ -67,6 +70,8 @@ func pos_to_cell(pos: Vector2) -> Vector2i:
 ## active = фигура той стороны, чей ход (иначе ходы рисуются как просмотр).
 func show_selection(cell: Vector2i, moves: Array[Move], active: bool) -> void:
 	_selected_cell = cell
+	var sel := board.piece_at(cell)
+	_selected_span = sel.data.span() if sel != null else 1
 	_targets = moves
 	_targets_active = active
 	queue_redraw()
@@ -86,7 +91,7 @@ func animate_move(move: Move) -> void:
 		if board.get_piece(id) == null:
 			var dead: PieceView = _views[id]
 			_views.erase(id)
-			dead.pivot_offset = Vector2.ONE * cell_size / 2.0
+			dead.pivot_offset = dead.size / 2.0
 			dead.z_index = 1
 			var fade := create_tween().set_parallel()
 			fade.tween_property(dead, "modulate", Color(1.6, 0.35, 0.3, 0.0), fade_time * 2.0)
@@ -113,7 +118,7 @@ func animate_move(move: Move) -> void:
 	sync()
 	# Приземление: фигура чуть «пружинит».
 	for v in moved:
-		v.pivot_offset = Vector2.ONE * cell_size / 2.0
+		v.pivot_offset = v.size / 2.0
 		var bounce := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		v.scale = Vector2(1.12, 0.9)
 		bounce.tween_property(v, "scale", Vector2.ONE, 0.16)
@@ -125,7 +130,7 @@ func sync() -> void:
 		var v: PieceView = _views.get(p.id)
 		if v == null:
 			continue
-		v.refresh(p, cell_size)
+		v.refresh(p, cell_size * p.data.span())
 		v.position = cell_to_pos(p.pos)
 
 
@@ -152,20 +157,30 @@ func _draw() -> void:
 				draw_texture_rect(tex, rect, false)
 			else:
 				draw_rect(rect, light_color if light else dark_color)
+	for c in board.trail:
+		_fill(c, trail_color)
+		# Штриховка — чтобы след отличался от подсветки хода.
+		var r := Rect2(cell_to_pos(c), Vector2(cell_size, cell_size))
+		for k in range(1, 4):
+			var t := k / 4.0
+			draw_line(r.position + Vector2(r.size.x * t, 0), r.position + Vector2(0, r.size.y * t), trail_color.lightened(0.3), 2.0)
+			draw_line(r.end - Vector2(r.size.x * t, 0), r.end - Vector2(0, r.size.y * t), trail_color.lightened(0.3), 2.0)
 	for c in last_move_cells:
 		_fill(c, last_move_color)
 	if _selected_cell.x >= 0:
-		_fill(_selected_cell, selected_color)
+		draw_rect(Rect2(cell_to_pos(_selected_cell), Vector2.ONE * cell_size * _selected_span), selected_color)
 	for m in _targets:
 		var color := preview_color
 		if _targets_active:
 			color = capture_color if m.is_capture() else move_color
+		# Фигура 2×2 — цель тоже 2×2.
+		var area := Vector2.ONE * cell_size * _selected_span
 		if m.is_capture():
 			# Взятие — рамка по краю клетки.
-			var r := Rect2(cell_to_pos(m.to), Vector2(cell_size, cell_size)).grow(-cell_size * 0.04)
+			var r := Rect2(cell_to_pos(m.to), area).grow(-cell_size * 0.04)
 			draw_rect(r, color, false, maxf(3.0, cell_size * 0.08))
 		else:
-			draw_circle(cell_to_pos(m.to) + Vector2(cell_size, cell_size) / 2.0, cell_size * 0.16, color)
+			draw_circle(cell_to_pos(m.to) + area / 2.0, cell_size * 0.16 * _selected_span, color)
 
 
 func _fill(c: Vector2i, color: Color) -> void:

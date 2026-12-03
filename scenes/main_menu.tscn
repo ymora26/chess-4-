@@ -184,6 +184,28 @@ text = "Дндшник 8×8"
 [connection signal="pressed" from="Center/VBox/DebugBox/DebugButtons/Test6Button" to="." method="_on_test_6_pressed"]
 [connection signal="pressed" from="Center/VBox/DebugBox/DebugButtons/Test8Button" to="." method="_on_test_8_pressed"]
 [connection signal="pressed" from="Center/VBox/DebugBox/DebugButtons/TestAllButton" to="." method="_on_test_all_pressed"]
+[node name="BossButtons2" type="HBoxContainer" parent="Center/VBox/DebugBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="BossLabel" type="Label" parent="Center/VBox/DebugBox/BossButtons2"]
+modulate = Color(1, 1, 1, 0.6)
+layout_mode = 2
+text = "Доп. боссы:"
+
+[node name="GarikButton" type="Button" parent="Center/VBox/DebugBox/BossButtons2"]
+layout_mode = 2
+text = "Гарик Потер 6×6"
+
+[node name="CreeperButton" type="Button" parent="Center/VBox/DebugBox/BossButtons2"]
+layout_mode = 2
+text = "Крипер 2004 7×7"
+
+[node name="XardasButton" type="Button" parent="Center/VBox/DebugBox/BossButtons2"]
+layout_mode = 2
+text = "Ксардас 8×8"
+
 [node name="HowToDialog" type="AcceptDialog" parent="."]
 unique_name_in_owner = true
 title = "Как играть"
@@ -203,3 +225,6 @@ bbcode_enabled = true
 [connection signal="pressed" from="Center/VBox/OptionsRow/HintsButton" to="." method="_on_hints_pressed"]
 [connection signal="toggled" from="Center/VBox/DebugToggle" to="." method="_on_debug_toggled"]
 [connection signal="pressed" from="Center/VBox/QuitButton" to="." method="_on_quit_pressed"]
+[connection signal="pressed" from="Center/VBox/DebugBox/BossButtons2/GarikButton" to="." method="_on_boss_pressed" binds= ["res://data/bosses/a1_boss_garik.tres"]]
+[connection signal="pressed" from="Center/VBox/DebugBox/BossButtons2/CreeperButton" to="." method="_on_boss_pressed" binds= ["res://data/bosses/a2_boss_creeper.tres"]]
+[connection signal="pressed" from="Center/VBox/DebugBox/BossButtons2/XardasButton" to="." method="_on_boss_pressed" binds= ["res://data/bosses/a3_boss_xardas.tres"]]

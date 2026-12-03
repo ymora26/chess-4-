@@ -70,7 +70,7 @@ static func group_steps(board: BoardState, side: int) -> Array:
 	var steps: Array = []
 	for p in group:
 		var to := p.pos + Vector2i(0, fy)
-		if not board.in_bounds(to) or taken.has(to):
+		if not board.in_bounds(to) or taken.has(to) or on_enemy_trail(board, side, to):
 			continue
 		if board.piece_at(to) != null and not vacated.has(to):
 			continue
@@ -110,6 +110,8 @@ static func to_board_dir(d: Vector2i, forward_y: int, facing: int) -> Vector2i:
 
 ## Ходы фигуры по её правилам (без правил уровня стороны вроде провокатора).
 static func _piece_moves(board: BoardState, piece: PieceInstance) -> Array[Move]:
+	if piece.data.big:
+		return _big_moves(board, piece)
 	var moves: Array[Move] = []
 	var fy := board.forward_y(piece.side)
 	var seen := {}  # клетки, куда ход уже добавлен (правила могут пересекаться)
@@ -127,6 +129,11 @@ static func _piece_moves(board: BoardState, piece: PieceInstance) -> Array[Move]
 				if not board.in_bounds(p):
 					break
 				var other := board.piece_at(p)
+				# След голема противника: пройти можно, закончить ход нельзя.
+				if on_enemy_trail(board, piece.side, p):
+					if other != null and not rule.ignore_blockers:
+						break
+					continue
 				if other == null:
 					if rule.mode != MoveRule.Mode.CAPTURE_ONLY and not seen.has(p):
 						seen[p] = true
@@ -139,6 +146,60 @@ static func _piece_moves(board: BoardState, piece: PieceInstance) -> Array[Move]
 						moves.append(_make_move(board, piece, p, other))
 					if not rule.ignore_blockers:
 						break
+	return moves
+
+
+## Клетка — след голема противника стороны side (закончить на ней ход нельзя).
+static func on_enemy_trail(board: BoardState, side: int, cell: Vector2i) -> bool:
+	return not board.trail.is_empty() and board.trail.get(cell, side) != side
+
+
+## Ходы фигуры 2×2: каждое правило в масштабе ×2. Цель — левый верхний угол новой позиции.
+## Нельзя встать на свою фигуру; все фигуры противника под новыми клетками съедаются.
+static func _big_moves(board: BoardState, piece: PieceInstance) -> Array[Move]:
+	var moves: Array[Move] = []
+	var fy := board.forward_y(piece.side)
+	var seen := {}
+	for rule in piece.get_rules():
+		var limit := 1
+		if rule.slide:
+			limit = rule.max_steps if rule.max_steps > 0 else _UNLIMITED
+		for d in rule.get_dirs():
+			var step := to_board_dir(d, fy, 0) * 2
+			var anchor := piece.pos
+			for i in limit:
+				anchor += step
+				if not board.fits(piece.data, anchor):
+					break
+				var victims: Array[PieceInstance] = []
+				var blocked := false
+				var on_trail := false
+				for c in BoardState.footprint_at(piece.data, anchor):
+					on_trail = on_trail or on_enemy_trail(board, piece.side, c)
+					var other := board.piece_at(c)
+					if other == null or other == piece or victims.has(other):
+						continue
+					if other.side == piece.side or not can_capture(board, piece, other):
+						blocked = true
+						break
+					victims.append(other)
+				if blocked:
+					if rule.ignore_blockers:
+						continue
+					break
+				var allowed := not on_trail and not seen.has(anchor)
+				if victims.is_empty():
+					allowed = allowed and rule.mode != MoveRule.Mode.CAPTURE_ONLY
+				else:
+					allowed = allowed and rule.mode != MoveRule.Mode.MOVE_ONLY
+				if allowed:
+					seen[anchor] = true
+					# Взятие засчитываем по самой дорогой жертве (коронованная — важнее всех).
+					victims.sort_custom(func(a: PieceInstance, b: PieceInstance) -> bool:
+						return (1000 if a.is_crowned() else a.total_cost()) > (1000 if b.is_crowned() else b.total_cost()))
+					moves.append(_make_move(board, piece, anchor, victims[0] if not victims.is_empty() else null))
+				if not victims.is_empty() and not rule.ignore_blockers:
+					break
 	return moves
 
 
