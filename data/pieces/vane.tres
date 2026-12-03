@@ -9,13 +9,18 @@
 script = ExtResource("1_2r7gu")
 slide = true
 
+[sub_resource type="Resource" id="Resource_vdiag"]
+script = ExtResource("1_2r7gu")
+dir = Vector2i(1, 1)
+symmetry = 1
+
 [resource]
 script = ExtResource("2_enc5o")
 id = &"vane"
 display_name = "Флюгер"
-description = "Как ладья, но только в одном направлении — по стрелке. После каждого своего хода стрелка поворачивается на 90° по часовой. Если после поворота стрелка смотрит прямо в край доски, она разворачивается в обратную сторону."
+description = "Как ладья, но только в одном направлении — по стрелке. Ещё может шагнуть на 1 клетку по диагонали в сторону стрелки (вперёд-влево или вперёд-вправо). После каждого своего хода стрелка поворачивается на 90° по часовой. Если после поворота стрелка смотрит прямо в край доски, она разворачивается в обратную сторону."
 cost = 4
-moves = Array[ExtResource("1_2r7gu")]([SubResource("Resource_44h2s")])
+moves = Array[ExtResource("1_2r7gu")]([SubResource("Resource_44h2s"), SubResource("Resource_vdiag")])
 rotating_direction = true
 texture_white = ExtResource("4_l1f35")
 texture_black = ExtResource("3_p6ugw")

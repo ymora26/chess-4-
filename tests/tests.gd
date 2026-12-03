@@ -56,6 +56,16 @@ func targets(board: BoardState, piece: PieceInstance) -> Array[Vector2i]:
 	return result
 
 
+## Одинаковые наборы клеток (порядок не важен).
+func same(a: Array[Vector2i], b: Array) -> bool:
+	if a.size() != b.size():
+		return false
+	for c in b:
+		if not a.has(c):
+			return false
+	return true
+
+
 func find_move(board: BoardState, piece: PieceInstance, to: Vector2i) -> Move:
 	for m in MoveGen.get_moves(board, piece):
 		if m.to == to:
@@ -96,11 +106,11 @@ func test_archer_stays_on_own_color() -> void:
 func test_vane_turns_after_move() -> void:
 	var b := BoardState.new(6, 6)
 	var v := b.add_piece(VANE, P, Vector2i(0, 5))
-	check("флюгер сначала ходит только вперёд (вверх)", targets(b, v) == [Vector2i(0, 4), Vector2i(0, 3), Vector2i(0, 2), Vector2i(0, 1), Vector2i(0, 0)], str(targets(b, v)))
+	check("флюгер сначала ходит вверх (+ шаг по диагонали вверх)", same(targets(b, v), [Vector2i(0, 4), Vector2i(0, 3), Vector2i(0, 2), Vector2i(0, 1), Vector2i(0, 0), Vector2i(1, 4)]), str(targets(b, v)))
 	play(b, v, Vector2i(0, 2))
-	check("флюгер после хода смотрит в новую сторону (вправо)", v.facing == 1 and targets(b, v) == [Vector2i(1, 2), Vector2i(2, 2), Vector2i(3, 2), Vector2i(4, 2), Vector2i(5, 2)], str(targets(b, v)))
+	check("флюгер после хода смотрит в новую сторону (вправо)", v.facing == 1 and same(targets(b, v), [Vector2i(1, 2), Vector2i(2, 2), Vector2i(3, 2), Vector2i(4, 2), Vector2i(5, 2), Vector2i(1, 1), Vector2i(1, 3)]), str(targets(b, v)))
 	play(b, v, Vector2i(3, 2))
-	check("флюгер после второго хода смотрит вниз", targets(b, v) == [Vector2i(3, 3), Vector2i(3, 4), Vector2i(3, 5)], str(targets(b, v)))
+	check("флюгер после второго хода смотрит вниз", same(targets(b, v), [Vector2i(3, 3), Vector2i(3, 4), Vector2i(3, 5), Vector2i(2, 3), Vector2i(4, 3)]), str(targets(b, v)))
 	play(b, v, Vector2i(3, 5))
 	play(b, v, Vector2i(0, 5))
 	check("флюгер после 4 ходов снова смотрит вверх", v.facing == 0 and targets(b, v).has(Vector2i(0, 0)), str(targets(b, v)))
@@ -119,11 +129,20 @@ func test_vane_flips_at_edge() -> void:
 	var b := BoardState.new(6, 6)
 	var v := b.add_piece(VANE, P, Vector2i(5, 5))
 	play(b, v, Vector2i(5, 2))  # поворот вправо → упёрся в правый край → смотрит влево
-	check("флюгер у края, смотрящий в край, разворачивается (смотрит влево)", v.facing == 3 and targets(b, v).has(Vector2i(0, 2)) and targets(b, v).size() == 5, str(targets(b, v)))
+	check("флюгер у края, смотрящий в край, разворачивается (смотрит влево)", v.facing == 3 and same(targets(b, v), [Vector2i(4, 2), Vector2i(3, 2), Vector2i(2, 2), Vector2i(1, 2), Vector2i(0, 2), Vector2i(4, 1), Vector2i(4, 3)]), str(targets(b, v)))
 	var b2 := BoardState.new(6, 6)
 	var e := b2.add_piece(VANE, E, Vector2i(0, 0))
 	play(b2, e, Vector2i(0, 3))  # враг: вниз → поворот влево (на экране) → край → смотрит вправо
-	check("вражеский флюгер у края тоже разворачивается", targets(b2, e).has(Vector2i(5, 3)) and targets(b2, e).size() == 5, str(targets(b2, e)))
+	check("вражеский флюгер у края тоже разворачивается", targets(b2, e).has(Vector2i(5, 3)) and targets(b2, e).size() == 7, str(targets(b2, e)))
+
+
+func test_vane_diagonal_step() -> void:
+	var b := BoardState.new(6, 6)
+	var v := b.add_piece(VANE, P, Vector2i(2, 3))
+	b.add_piece(PAWN, E, Vector2i(1, 2))  # можно съесть шагом по диагонали
+	b.add_piece(PAWN, P, Vector2i(3, 2))  # своя — нельзя
+	var ts := targets(b, v)
+	check("флюгер бьёт шагом по диагонали в сторону стрелки, только на 1 клетку", ts.has(Vector2i(1, 2)) and not ts.has(Vector2i(3, 2)) and not ts.has(Vector2i(0, 1)) and not ts.has(Vector2i(1, 4)), str(ts))
 
 
 func test_vane_not_turned_by_other_pieces() -> void:
@@ -137,9 +156,9 @@ func test_vane_not_turned_by_other_pieces() -> void:
 func test_enemy_vane_starts_down_and_turns_clockwise() -> void:
 	var b := BoardState.new(6, 6)
 	var v := b.add_piece(VANE, E, Vector2i(5, 0))
-	check("вражеский флюгер смотрит вниз", targets(b, v).has(Vector2i(5, 5)) and targets(b, v).size() == 5, str(targets(b, v)))
+	check("вражеский флюгер смотрит вниз", same(targets(b, v), [Vector2i(5, 1), Vector2i(5, 2), Vector2i(5, 3), Vector2i(5, 4), Vector2i(5, 5), Vector2i(4, 1)]), str(targets(b, v)))
 	play(b, v, Vector2i(5, 3))
-	check("вражеский флюгер после хода смотрит влево (по часовой на экране)", targets(b, v).has(Vector2i(0, 3)) and targets(b, v).size() == 5, str(targets(b, v)))
+	check("вражеский флюгер после хода смотрит влево (по часовой на экране)", same(targets(b, v), [Vector2i(4, 3), Vector2i(3, 3), Vector2i(2, 3), Vector2i(1, 3), Vector2i(0, 3), Vector2i(4, 2), Vector2i(4, 4)]), str(targets(b, v)))
 
 
 func test_pawn_basic() -> void:
