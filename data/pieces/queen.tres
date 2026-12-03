@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="PieceData" format=3]
+
+[ext_resource type="Script" path="res://core/move_rule.gd" id="1_bo4sf"]
+[ext_resource type="Script" path="res://core/piece_data.gd" id="2_by47r"]
+[ext_resource type="Texture2D" path="res://art/pieces/queen_black.svg" id="3_kroi7"]
+[ext_resource type="Texture2D" path="res://art/pieces/queen_white.svg" id="4_47oeh"]
+
+[sub_resource type="Resource" id="Resource_u071k"]
+script = ExtResource("1_bo4sf")
+symmetry = 2
+slide = true
+
+[sub_resource type="Resource" id="Resource_5flnb"]
+script = ExtResource("1_bo4sf")
+dir = Vector2i(1, 1)
+symmetry = 2
+slide = true
+
+[resource]
+script = ExtResource("2_by47r")
+id = &"queen"
+display_name = "Ферзь"
+description = "Как в шахматах: любое число клеток по вертикали, горизонтали и диагонали."
+cost = 9
+moves = Array[ExtResource("1_bo4sf")]([SubResource("Resource_u071k"), SubResource("Resource_5flnb")])
+texture_white = ExtResource("4_47oeh")
+texture_black = ExtResource("3_kroi7")

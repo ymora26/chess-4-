@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PieceData" format=3]
+
+[ext_resource type="Script" path="res://core/move_rule.gd" id="1_2r7gu"]
+[ext_resource type="Script" path="res://core/piece_data.gd" id="2_enc5o"]
+[ext_resource type="Texture2D" path="res://art/pieces/vane_black.svg" id="3_p6ugw"]
+[ext_resource type="Texture2D" path="res://art/pieces/vane_white.svg" id="4_l1f35"]
+
+[sub_resource type="Resource" id="Resource_44h2s"]
+script = ExtResource("1_2r7gu")
+slide = true
+
+[resource]
+script = ExtResource("2_enc5o")
+id = &"vane"
+display_name = "Флюгер"
+description = "Как ладья, но только в одном направлении — по стрелке. После каждого своего хода стрелка поворачивается на 90° по часовой."
+cost = 4
+moves = Array[ExtResource("1_2r7gu")]([SubResource("Resource_44h2s")])
+rotating_direction = true
+texture_white = ExtResource("4_l1f35")
+texture_black = ExtResource("3_p6ugw")

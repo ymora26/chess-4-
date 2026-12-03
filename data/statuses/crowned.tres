@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Texture2D" path="res://art/statuses/crowned.svg" id="1_1rhw4"]
+[ext_resource type="Script" path="res://core/status_data.gd" id="2_8u3nu"]
+
+[resource]
+script = ExtResource("2_8u3nu")
+id = &"crowned"
+display_name = "Коронованный"
+description = "Если его съедят — поражение. По умолчанию у короля. Не может быть кристальным."
+icon = ExtResource("1_1rhw4")

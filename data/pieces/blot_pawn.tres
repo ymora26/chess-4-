@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="PieceData" format=3]
+
+[ext_resource type="Script" path="res://core/move_rule.gd" id="1_ds3eb"]
+[ext_resource type="Resource" path="res://data/pieces/queen.tres" id="2_t5fy5"]
+[ext_resource type="Script" path="res://core/piece_data.gd" id="3_f2ucl"]
+[ext_resource type="Texture2D" path="res://art/pieces/blot_pawn_black.svg" id="4_fvh4c"]
+[ext_resource type="Texture2D" path="res://art/pieces/blot_pawn_white.svg" id="5_2x14x"]
+
+[sub_resource type="Resource" id="Resource_54g81"]
+script = ExtResource("1_ds3eb")
+mode = 1
+always_double_step = true
+
+[sub_resource type="Resource" id="Resource_twlua"]
+script = ExtResource("1_ds3eb")
+dir = Vector2i(1, 1)
+symmetry = 1
+mode = 2
+
+[resource]
+script = ExtResource("3_f2ucl")
+id = &"blot_pawn"
+display_name = "Блотная пешка"
+description = "Как пешка, но всегда может пойти на 2 клетки вперёд."
+cost = 2
+moves = Array[ExtResource("1_ds3eb")]([SubResource("Resource_54g81"), SubResource("Resource_twlua")])
+promotion_default = ExtResource("2_t5fy5")
+texture_white = ExtResource("5_2x14x")
+texture_black = ExtResource("4_fvh4c")

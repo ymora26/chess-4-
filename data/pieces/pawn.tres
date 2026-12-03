@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="PieceData" format=3]
+
+[ext_resource type="Script" path="res://core/move_rule.gd" id="1_yt1lp"]
+[ext_resource type="Resource" path="res://data/pieces/queen.tres" id="2_1q7a2"]
+[ext_resource type="Script" path="res://core/piece_data.gd" id="3_3dj6q"]
+[ext_resource type="Texture2D" path="res://art/pieces/pawn_black.svg" id="4_brulb"]
+[ext_resource type="Texture2D" path="res://art/pieces/pawn_white.svg" id="5_oktsa"]
+
+[sub_resource type="Resource" id="Resource_d2ibl"]
+script = ExtResource("1_yt1lp")
+mode = 1
+double_first_step = true
+
+[sub_resource type="Resource" id="Resource_doayk"]
+script = ExtResource("1_yt1lp")
+dir = Vector2i(1, 1)
+symmetry = 1
+mode = 2
+
+[resource]
+script = ExtResource("3_3dj6q")
+id = &"pawn"
+display_name = "Пешка"
+description = "Вперёд на 1 клетку (с исходной позиции — на 2), бьёт по диагонали вперёд. На последней горизонтали превращается."
+moves = Array[ExtResource("1_yt1lp")]([SubResource("Resource_d2ibl"), SubResource("Resource_doayk")])
+promotion_default = ExtResource("2_1q7a2")
+texture_white = ExtResource("5_oktsa")
+texture_black = ExtResource("4_brulb")

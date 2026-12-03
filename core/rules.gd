@@ -1,0 +1,83 @@
+class_name Rules
+## Применение хода и все особые правила. Работает и на настоящей доске, и на копии для ИИ.
+## Особые эффекты (заклинания, статусы) срабатывают через события PieceEffect:
+## on_move, on_capture, on_death, on_turn_start.
+
+
+## Применить ход. Ход должен быть получен из MoveGen для этой доски (или её копии).
+static func apply_move(board: BoardState, move: Move) -> void:
+	var piece := board.get_piece(move.piece_id)
+	assert(piece != null, "нет фигуры с id %d" % move.piece_id)
+	var victim := board.piece_at(move.to)
+
+	if victim != null:
+		board.remove_piece(victim)
+
+	board.move_piece(piece, move.to)
+	piece.has_moved = true
+	if piece.data.rotating_direction:
+		piece.facing = (piece.facing + 1) % 4
+	if move.is_promotion:
+		piece.data = move.promote_to if move.promote_to != null else piece.data.promotion_default
+
+	_emit_move(board, move)
+	if victim != null:
+		_emit_capture(board, piece, victim)
+		_emit_death(board, victim, piece)
+		# Коронованный погиб и корону никто не подхватил (наследник) — партия окончена.
+		if victim.is_crowned() and not board.has_crowned(victim.side):
+			board.winner = piece.side
+
+	board.turn += 1
+	board.side_to_move = BoardState.opponent(board.side_to_move)
+	if not board.is_over():
+		_emit_turn_start(board, board.side_to_move)
+
+
+## Если у стороны, чей ход, нет ходов — партия заканчивается по материалу.
+## Вызывать после хода на настоящей доске. Возвращает true, если партия окончена.
+static func check_no_moves(board: BoardState) -> bool:
+	if board.is_over():
+		return true
+	if not MoveGen.has_any_move(board, board.side_to_move):
+		board.winner = winner_by_material(board)
+		return true
+	return false
+
+
+## Победитель по материалу. Равный материал — поражение игрока.
+static func winner_by_material(board: BoardState) -> int:
+	if board.material(BoardState.PLAYER) > board.material(BoardState.ENEMY):
+		return BoardState.PLAYER
+	return BoardState.ENEMY
+
+
+# --- События -----------------------------------------------------------------
+# Рассылаются всем эффектам на доске (плюс погибшей фигуре для on_death).
+
+static func _emit_move(board: BoardState, move: Move) -> void:
+	for holder in board.pieces.duplicate():
+		for e in holder.get_effects():
+			e.on_move(board, holder, move)
+
+
+static func _emit_capture(board: BoardState, attacker: PieceInstance, victim: PieceInstance) -> void:
+	for holder in board.pieces.duplicate():
+		for e in holder.get_effects():
+			e.on_capture(board, holder, attacker, victim)
+	for e in victim.get_effects():
+		e.on_capture(board, victim, attacker, victim)
+
+
+static func _emit_death(board: BoardState, dead: PieceInstance, killer: PieceInstance) -> void:
+	for e in dead.get_effects():
+		e.on_death(board, dead, dead, killer)
+	for holder in board.pieces.duplicate():
+		for e in holder.get_effects():
+			e.on_death(board, holder, dead, killer)
+
+
+static func _emit_turn_start(board: BoardState, side: int) -> void:
+	for holder in board.pieces.duplicate():
+		for e in holder.get_effects():
+			e.on_turn_start(board, holder, side)

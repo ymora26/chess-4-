@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PieceData" format=3]
+
+[ext_resource type="Script" path="res://core/move_rule.gd" id="1_fbp7n"]
+[ext_resource type="Script" path="res://core/piece_data.gd" id="2_8b4o5"]
+[ext_resource type="Texture2D" path="res://art/pieces/rook_black.svg" id="3_jdp0r"]
+[ext_resource type="Texture2D" path="res://art/pieces/rook_white.svg" id="4_n0cfh"]
+
+[sub_resource type="Resource" id="Resource_2mnlv"]
+script = ExtResource("1_fbp7n")
+symmetry = 2
+slide = true
+
+[resource]
+script = ExtResource("2_8b4o5")
+id = &"rook"
+display_name = "Ладья"
+description = "Как в шахматах: любое число клеток по вертикали и горизонтали."
+cost = 5
+moves = Array[ExtResource("1_fbp7n")]([SubResource("Resource_2mnlv")])
+texture_white = ExtResource("4_n0cfh")
+texture_black = ExtResource("3_jdp0r")

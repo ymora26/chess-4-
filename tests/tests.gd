@@ -1,0 +1,282 @@
+extends Control
+## Тесты модели. Запуск: открыть tests/tests.tscn и нажать F6.
+## Результат — в консоли (Вывод) и на экране. Без окна (--headless) сцена сама закрывается.
+
+const PAWN := preload("res://data/pieces/pawn.tres")
+const BLOT_PAWN := preload("res://data/pieces/blot_pawn.tres")
+const KNIGHT := preload("res://data/pieces/knight.tres")
+const BISHOP := preload("res://data/pieces/bishop.tres")
+const ARCHER := preload("res://data/pieces/archer.tres")
+const KING := preload("res://data/pieces/king.tres")
+const VANE := preload("res://data/pieces/vane.tres")
+const ROOK := preload("res://data/pieces/rook.tres")
+const QUEEN := preload("res://data/pieces/queen.tres")
+const CROWNED := preload("res://data/statuses/crowned.tres")
+
+const P := BoardState.PLAYER
+const E := BoardState.ENEMY
+
+var _passed := 0
+var _failed := 0
+var _log: PackedStringArray = []
+
+
+func _ready() -> void:
+	for method in get_method_list():
+		var name: String = method.name
+		if name.begins_with("test_"):
+			call(name)
+	_out("")
+	_out("ИТОГО: %d PASS, %d FAIL" % [_passed, _failed])
+	%Output.text = "\n".join(_log)
+	if DisplayServer.get_name() == "headless":
+		get_tree().quit(1 if _failed > 0 else 0)
+
+
+# --- Хелперы -----------------------------------------------------------------
+
+func check(title: String, ok: bool, details: String = "") -> void:
+	if ok:
+		_passed += 1
+		_out("PASS  " + title)
+	else:
+		_failed += 1
+		_out("FAIL  " + title + ("  (" + details + ")" if details != "" else ""))
+
+
+func _out(line: String) -> void:
+	print(line)
+	_log.append(line)
+
+
+func targets(board: BoardState, piece: PieceInstance) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	for m in MoveGen.get_moves(board, piece):
+		result.append(m.to)
+	return result
+
+
+func find_move(board: BoardState, piece: PieceInstance, to: Vector2i) -> Move:
+	for m in MoveGen.get_moves(board, piece):
+		if m.to == to:
+			return m
+	return null
+
+
+## Сделать ход фигурой на клетку to (ход должен быть разрешён) и передать ход обратно.
+func play(board: BoardState, piece: PieceInstance, to: Vector2i) -> Move:
+	board.side_to_move = piece.side
+	var m := find_move(board, piece, to)
+	if m != null:
+		Rules.apply_move(board, m)
+	return m
+
+
+# --- Тесты из плана ----------------------------------------------------------
+
+func test_archer_stays_on_own_color() -> void:
+	var b := BoardState.new(8, 8)
+	var a := b.add_piece(ARCHER, P, Vector2i(3, 4))
+	# Помехи вокруг: свои и чужие.
+	b.add_piece(PAWN, P, Vector2i(3, 3))
+	b.add_piece(PAWN, E, Vector2i(5, 4))
+	b.add_piece(ROOK, E, Vector2i(3, 0))
+	b.add_piece(KNIGHT, P, Vector2i(1, 4))
+	var color := BoardState.cell_color(a.pos)
+	var ok := true
+	var bad := ""
+	var ts := targets(b, a)
+	for t in ts:
+		if BoardState.cell_color(t) != color:
+			ok = false
+			bad += str(t)
+	check("лучник не может встать на клетку другого цвета", ok and not ts.is_empty(), bad)
+
+
+func test_vane_turns_after_move() -> void:
+	var b := BoardState.new(6, 6)
+	var v := b.add_piece(VANE, P, Vector2i(0, 5))
+	check("флюгер сначала ходит только вперёд (вверх)", targets(b, v) == [Vector2i(0, 4), Vector2i(0, 3), Vector2i(0, 2), Vector2i(0, 1), Vector2i(0, 0)], str(targets(b, v)))
+	play(b, v, Vector2i(0, 2))
+	check("флюгер после хода смотрит в новую сторону (вправо)", v.facing == 1 and targets(b, v) == [Vector2i(1, 2), Vector2i(2, 2), Vector2i(3, 2), Vector2i(4, 2), Vector2i(5, 2)], str(targets(b, v)))
+	play(b, v, Vector2i(3, 2))
+	check("флюгер после второго хода смотрит вниз", targets(b, v) == [Vector2i(3, 3), Vector2i(3, 4), Vector2i(3, 5)], str(targets(b, v)))
+	play(b, v, Vector2i(3, 5))
+	play(b, v, Vector2i(0, 5))
+	check("флюгер после 4 ходов снова смотрит вверх", v.facing == 0 and targets(b, v).has(Vector2i(0, 0)), str(targets(b, v)))
+
+
+func test_blot_pawn_double_step_anytime() -> void:
+	var b := BoardState.new(6, 6)
+	var bp := b.add_piece(BLOT_PAWN, P, Vector2i(2, 5))
+	play(b, bp, Vector2i(2, 4))
+	check("блотная пешка ходит на 2 не с исходной позиции", bp.has_moved and targets(b, bp).has(Vector2i(2, 2)), str(targets(b, bp)))
+
+
+# --- Дополнительные тесты ----------------------------------------------------
+
+func test_vane_not_turned_by_other_pieces() -> void:
+	var b := BoardState.new(6, 6)
+	var v := b.add_piece(VANE, P, Vector2i(0, 5))
+	var r := b.add_piece(ROOK, P, Vector2i(5, 5))
+	play(b, r, Vector2i(5, 3))
+	check("флюгер не поворачивается от хода другой фигуры", v.facing == 0)
+
+
+func test_enemy_vane_starts_down_and_turns_clockwise() -> void:
+	var b := BoardState.new(6, 6)
+	var v := b.add_piece(VANE, E, Vector2i(5, 0))
+	check("вражеский флюгер смотрит вниз", targets(b, v).has(Vector2i(5, 5)) and targets(b, v).size() == 5, str(targets(b, v)))
+	play(b, v, Vector2i(5, 3))
+	check("вражеский флюгер после хода смотрит влево (по часовой на экране)", targets(b, v).has(Vector2i(0, 3)) and targets(b, v).size() == 5, str(targets(b, v)))
+
+
+func test_pawn_basic() -> void:
+	var b := BoardState.new(6, 6)
+	var p := b.add_piece(PAWN, P, Vector2i(2, 5))
+	check("пешка с исходной позиции ходит на 1 и 2", targets(b, p) == [Vector2i(2, 4), Vector2i(2, 3)], str(targets(b, p)))
+	play(b, p, Vector2i(2, 4))
+	check("пешка после хода ходит только на 1", targets(b, p) == [Vector2i(2, 3)], str(targets(b, p)))
+	b.add_piece(KNIGHT, E, Vector2i(2, 3))
+	check("пешку блокирует фигура спереди, вперёд она не бьёт", targets(b, p).is_empty(), str(targets(b, p)))
+	b.add_piece(KNIGHT, E, Vector2i(1, 3))
+	b.add_piece(KNIGHT, P, Vector2i(3, 3))
+	check("пешка бьёт по диагонали только чужих", targets(b, p) == [Vector2i(1, 3)], str(targets(b, p)))
+
+
+func test_pawn_double_step_blocked() -> void:
+	var b := BoardState.new(6, 6)
+	var p := b.add_piece(PAWN, P, Vector2i(2, 5))
+	b.add_piece(ROOK, E, Vector2i(2, 4))
+	check("пешка не перепрыгивает фигуру при ходе на 2", targets(b, p).is_empty(), str(targets(b, p)))
+
+
+func test_enemy_pawn_moves_down() -> void:
+	var b := BoardState.new(6, 6)
+	var p := b.add_piece(PAWN, E, Vector2i(3, 0))
+	b.add_piece(PAWN, P, Vector2i(4, 1))
+	var ts := targets(b, p)
+	check("вражеская пешка ходит вниз и бьёт вниз по диагонали", ts.has(Vector2i(3, 1)) and ts.has(Vector2i(3, 2)) and ts.has(Vector2i(4, 1)) and ts.size() == 3, str(ts))
+
+
+func test_promotion_default_queen() -> void:
+	var b := BoardState.new(6, 6)
+	var p := b.add_piece(PAWN, P, Vector2i(1, 1))
+	var m := play(b, p, Vector2i(1, 0))
+	check("превращение: ход отмечен как превращение", m != null and m.is_promotion)
+	check("превращение по умолчанию в ферзя, исходный тип — пешка", p.data == QUEEN and p.base_data == PAWN)
+
+
+func test_promotion_choice() -> void:
+	var b := BoardState.new(6, 6)
+	var p := b.add_piece(PAWN, E, Vector2i(1, 4))
+	b.side_to_move = E
+	var m := find_move(b, p, Vector2i(1, 5))
+	m.promote_to = ARCHER
+	Rules.apply_move(b, m)
+	check("превращение в выбранную фигуру (лучник)", p.data == ARCHER)
+
+
+func test_rook_blocking_and_edges() -> void:
+	var b := BoardState.new(6, 6)
+	var r := b.add_piece(ROOK, P, Vector2i(0, 5))
+	b.add_piece(PAWN, P, Vector2i(0, 2))
+	b.add_piece(PAWN, E, Vector2i(3, 5))
+	var ts := targets(b, r)
+	check("ладья: стоп перед своей, бьёт чужую и не идёт дальше", ts == [Vector2i(0, 4), Vector2i(0, 3), Vector2i(1, 5), Vector2i(2, 5), Vector2i(3, 5)] or (ts.size() == 5 and ts.has(Vector2i(3, 5)) and not ts.has(Vector2i(4, 5)) and not ts.has(Vector2i(0, 2))), str(ts))
+
+
+func test_board_size_is_parameter() -> void:
+	for n in [6, 7, 8]:
+		var b := BoardState.new(n, n)
+		var r := b.add_piece(ROOK, P, Vector2i(2, 2))
+		check("ладья на пустой доске %d×%d: %d ходов" % [n, n, 2 * (n - 1)], targets(b, r).size() == 2 * (n - 1))
+
+
+func test_knight() -> void:
+	var b := BoardState.new(8, 8)
+	var k := b.add_piece(KNIGHT, P, Vector2i(4, 4))
+	check("конь в центре: 8 ходов", targets(b, k).size() == 8)
+	var b2 := BoardState.new(8, 8)
+	var k2 := b2.add_piece(KNIGHT, P, Vector2i(0, 0))
+	b2.add_piece(PAWN, P, Vector2i(1, 0))
+	b2.add_piece(PAWN, P, Vector2i(0, 1))
+	check("конь в углу: 2 хода, прыгает через фигуры", targets(b2, k2).size() == 2)
+
+
+func test_archer_jumps_through_pieces() -> void:
+	var b := BoardState.new(8, 8)
+	var a := b.add_piece(ARCHER, P, Vector2i(0, 7))
+	b.add_piece(PAWN, P, Vector2i(0, 6))
+	b.add_piece(PAWN, P, Vector2i(0, 5))  # своя на (0,5) — туда нельзя, но дальше можно
+	b.add_piece(PAWN, E, Vector2i(0, 3))
+	b.add_piece(PAWN, E, Vector2i(0, 1))
+	var ts := targets(b, a)
+	check("лучник прыгает сквозь фигуры и бьёт на расстоянии 2, 4, 6", not ts.has(Vector2i(0, 5)) and ts.has(Vector2i(0, 3)) and ts.has(Vector2i(0, 1)) and not ts.has(Vector2i(0, 6)), str(ts))
+
+
+func test_king_moves() -> void:
+	var b := BoardState.new(6, 6)
+	var k := b.add_piece(KING, P, Vector2i(2, 2))
+	check("король: 8 ходов в центре", targets(b, k).size() == 8)
+
+
+func test_bishop_moves() -> void:
+	var b := BoardState.new(8, 8)
+	var s := b.add_piece(BISHOP, P, Vector2i(0, 0))
+	check("слон из угла 8×8: 7 ходов", targets(b, s).size() == 7)
+
+
+func test_capture_crowned_wins() -> void:
+	var b := BoardState.new(6, 6)
+	var r := b.add_piece(ROOK, P, Vector2i(0, 5))
+	b.add_piece(KING, E, Vector2i(0, 0), null, CROWNED)
+	b.add_piece(KING, P, Vector2i(5, 5), null, CROWNED)
+	play(b, r, Vector2i(0, 0))
+	check("взятие коронованного = победа", b.winner == P)
+	check("после победы ходов нет", MoveGen.get_all_moves(b, E).is_empty())
+
+
+func test_capture_uncrowned_king_not_win() -> void:
+	var b := BoardState.new(6, 6)
+	var r := b.add_piece(ROOK, P, Vector2i(0, 5))
+	b.add_piece(KING, E, Vector2i(0, 0))
+	b.add_piece(KNIGHT, E, Vector2i(5, 0), null, CROWNED)
+	play(b, r, Vector2i(0, 0))
+	check("взятие некоронованного короля — не победа", b.winner == BoardState.NONE)
+
+
+func test_material_and_no_moves() -> void:
+	var b := BoardState.new(6, 6)
+	b.add_piece(KING, P, Vector2i(5, 5), null, CROWNED)
+	b.add_piece(ROOK, P, Vector2i(4, 5))
+	b.add_piece(KING, E, Vector2i(0, 0), null, CROWNED)
+	b.add_piece(PAWN, E, Vector2i(1, 1))
+	check("материал без коронованного: 5 и 1", b.material(P) == 5 and b.material(E) == 1)
+	check("победитель по материалу — игрок", Rules.winner_by_material(b) == P)
+	var b2 := BoardState.new(6, 6)
+	b2.add_piece(KNIGHT, P, Vector2i(5, 5))
+	b2.add_piece(KNIGHT, E, Vector2i(0, 0))
+	check("равный материал — поражение игрока", Rules.winner_by_material(b2) == E)
+	# Пешка врага упёрлась в фигуру — у врага нет ходов.
+	var b3 := BoardState.new(6, 6)
+	b3.add_piece(PAWN, E, Vector2i(0, 4))
+	b3.add_piece(ROOK, P, Vector2i(0, 5))
+	b3.side_to_move = E
+	check("нет ходов → партия окончена по материалу", Rules.check_no_moves(b3) and b3.winner == P)
+
+
+func test_clone_independent() -> void:
+	var b := BoardState.new(6, 6)
+	var r := b.add_piece(ROOK, P, Vector2i(0, 5))
+	var c := b.clone()
+	var cr := c.get_piece(r.id)
+	play(c, cr, Vector2i(0, 0))
+	check("копия доски не меняет оригинал", r.pos == Vector2i(0, 5) and b.piece_at(Vector2i(0, 5)) == r and cr.pos == Vector2i(0, 0) and not r.has_moved)
+
+
+func test_turn_switches() -> void:
+	var b := BoardState.new(6, 6)
+	var r := b.add_piece(ROOK, P, Vector2i(0, 5))
+	Rules.apply_move(b, find_move(b, r, Vector2i(0, 4)))
+	check("после хода ход переходит к врагу", b.side_to_move == E and b.turn == 1)

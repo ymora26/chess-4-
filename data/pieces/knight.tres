@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PieceData" format=3]
+
+[ext_resource type="Script" path="res://core/move_rule.gd" id="1_n5u1o"]
+[ext_resource type="Script" path="res://core/piece_data.gd" id="2_xwehc"]
+[ext_resource type="Texture2D" path="res://art/pieces/knight_black.svg" id="3_dusvo"]
+[ext_resource type="Texture2D" path="res://art/pieces/knight_white.svg" id="4_wpsba"]
+
+[sub_resource type="Resource" id="Resource_mqkcj"]
+script = ExtResource("1_n5u1o")
+dir = Vector2i(1, 2)
+symmetry = 3
+
+[resource]
+script = ExtResource("2_xwehc")
+id = &"knight"
+display_name = "Конь"
+description = "Как в шахматах: буквой «Г», перепрыгивая фигуры."
+cost = 3
+moves = Array[ExtResource("1_n5u1o")]([SubResource("Resource_mqkcj")])
+texture_white = ExtResource("4_wpsba")
+texture_black = ExtResource("3_dusvo")
