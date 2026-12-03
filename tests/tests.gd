@@ -1010,7 +1010,7 @@ func test_boss_armies() -> void:
 	RunState.start_new_run()
 	RunState.current_enemy = ARDAN_BOSS
 	RunState.start_run_battle()
-	check("Ардан: правило идеального хода переходит в партию", RunState.battle.perfect_every == 3 and RunState.battle.perfect_level == 100)
+	check("Ардан: правило идеального хода переходит в партию", RunState.battle.perfect_every == 2 and RunState.battle.perfect_level == 100)
 
 
 func test_ardan_army_matches_player() -> void:

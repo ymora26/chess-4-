@@ -73,10 +73,10 @@ cell = Vector2i(2, 0)
 
 [resource]
 script = ExtResource("10_45d7u")
-description = "Шахматная расстановка 6×6, подобранная под ваш материал. Ардан играет слабо (ум 20), но каждый 3-й его ход — идеальный (ум 100). Коронованный — король."
+description = "Шахматная расстановка 6×6, подобранная под ваш материал. Ардан играет слабо (ум 20), но через ход играет идеально (ум 100). Коронованный — король."
 drop_pieces = Array[ExtResource("1_6sas8")]([ExtResource("2_ikduk")])
 match_player_material = true
-perfect_every = 3
+perfect_every = 2
 display_name = "Ардан"
 blind = 2
 entries = Array[ExtResource("3_eyexc")]([SubResource("Resource_vmg1m"), SubResource("Resource_tl33l"), SubResource("Resource_3gq1v"), SubResource("Resource_ub4lb"), SubResource("Resource_0oi2n"), SubResource("Resource_ryssf"), SubResource("Resource_k10xs"), SubResource("Resource_prccp"), SubResource("Resource_oidti"), SubResource("Resource_d1gq5"), SubResource("Resource_4ymq6"), SubResource("Resource_ynars")])
