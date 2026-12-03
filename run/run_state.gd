@@ -18,11 +18,11 @@ const BLIND_NAMES := {
 	Blind.BIG: "Большой блайнд",
 	Blind.BOSS: "Босс",
 }
-## Таймер партии в минутах: [анте][блайнд].
-const TIMER_MINUTES := [
-	[3, 4, 5],
-	[4, 5, 6],
-	[5, 6, 7],
+## Таймер партии в секундах: [анте][блайнд]. Идёт только во время хода игрока.
+const TIMER_SECONDS := [
+	[40, 50, 60],
+	[60, 75, 90],
+	[90, 105, 120],
 ]
 ## Сколько рядов доски занимает войско.
 const ARMY_ROWS := 2
@@ -430,7 +430,7 @@ func board_size() -> int:
 
 
 func time_limit_seconds() -> float:
-	return TIMER_MINUTES[ante - 1][blind] * 60.0
+	return float(TIMER_SECONDS[ante - 1][blind])
 
 
 func blind_name() -> String:
