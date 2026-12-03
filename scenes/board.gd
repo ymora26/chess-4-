@@ -44,6 +44,7 @@ func _ready() -> void:
 	board = setup.build_board()
 	time_left = setup.time_limit
 	%StageLabel.text = setup.title
+	%LevelLabel.text = _level_text()
 	%EndLabel.hide()
 	%ThinkingLabel.hide()
 	%AIStatsLabel.text = ""
@@ -244,7 +245,7 @@ func _update_hud() -> void:
 		var s := board.side_to_move
 		%TurnLabel.text = "Ход: %s (%s)" % [
 			"белые" if s == BoardState.PLAYER else "чёрные",
-			"человек" if is_human(s) else "ИИ, ум %d" % setup.ai_level(s)]
+			"человек" if is_human(s) else "ИИ"]
 		if board.pending_id != -1:
 			%TurnLabel.text = "%s: второй ход кристальной" % ("Белые" if s == BoardState.PLAYER else "Чёрные")
 	%PassButton.visible = not board.is_over() and board.pending_id != -1 and is_human(board.side_to_move)
@@ -252,6 +253,16 @@ func _update_hud() -> void:
 	%BossLabel.text = _boss_text()
 	%BossLabel.visible = %BossLabel.text != ""
 	_update_timer()
+
+
+## Ум ИИ для верхней строки: всегда виден. Если за белых тоже играет ИИ — оба.
+func _level_text() -> String:
+	var text := "Ум врага: %d" % setup.enemy_ai_level
+	if setup.perfect_every > 0:
+		text += " (%d-й ход — %d)" % [setup.perfect_every, setup.perfect_level]
+	if not is_human(BoardState.PLAYER):
+		text = "Ум белых: %d, %s" % [setup.player_ai_level, text.replace("Ум врага", "чёрных")]
+	return text
 
 
 ## Строка особых правил босса: бросок кубика, счётчик идеального хода.
