@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ShopPool" format=3]
+
+[ext_resource type="Script" path="res://run/shop_pool.gd" id="1_pool"]
+[ext_resource type="Script" path="res://core/spell_data.gd" id="2_spell"]
+[ext_resource type="Script" path="res://core/status_data.gd" id="3_status"]
+[ext_resource type="Resource" path="res://data/spells/crystal.tres" id="4_crystal"]
+[ext_resource type="Resource" path="res://data/spells/stone.tres" id="5_stone"]
+[ext_resource type="Resource" path="res://data/spells/knight_step.tres" id="6_kstep"]
+[ext_resource type="Resource" path="res://data/statuses/heir.tres" id="7_heir"]
+[ext_resource type="Resource" path="res://data/statuses/provocateur.tres" id="8_prov"]
+
+[resource]
+script = ExtResource("1_pool")
+spells = Array[ExtResource("2_spell")]([ExtResource("4_crystal"), ExtResource("5_stone"), ExtResource("6_kstep")])
+statuses = Array[ExtResource("3_status")]([ExtResource("7_heir"), ExtResource("8_prov")])

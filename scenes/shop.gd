@@ -1,11 +1,159 @@
 extends Control
-## Магазин (заглушка этапа 1). Товары, переброс, продажа — этап 7.
+## Магазин после победы: 3 товара, переброс, покупка, продажа фигур войска.
+## Купленные фигуры встают на свободную клетку (или в запас), карточки — в руку.
+
+const ITEM_SCENE := preload("res://ui/shop_item_view.tscn")
+const SLOT_SCENE := preload("res://scenes/army_slot.tscn")
+const CARD_SCENE := preload("res://ui/status_card.tscn")
+
+@export var slot_size := 64.0
+
+var selected_piece: ArmyPiece
+var selected_item: ShopItem
+
+@onready var info: PieceInfoPanel = %InfoPanel
 
 
 func _ready() -> void:
+	if RunState.army.is_empty():  # сцену запустили напрямую (F6)
+		RunState.start_new_run()
+		RunState.money = 15
+	if RunState.shop == null:
+		RunState.open_shop()
+	%MessageLabel.text = ""
+	_refresh()
+
+
+func _refresh() -> void:
+	%StageLabel.text = "После победы: " + RunState.stage_title()
 	%MoneyLabel.text = "Монеты: %d" % RunState.money
+	%EggLabel.text = "Яйцо: вылупится после босса" if RunState.has_egg else "Новое яйцо — в следующем анте"
+
+	_clear(%Items)
+	for it in RunState.shop.items:
+		var view: ShopItemView = ITEM_SCENE.instantiate()
+		%Items.add_child(view)
+		view.setup(it, RunState.money >= it.price(), it == selected_item)
+		view.buy_pressed.connect(_on_buy_pressed)
+		view.clicked.connect(_on_item_clicked)
+	var reroll := RunState.shop.reroll_price()
+	%RerollButton.text = "Перебросить за %d" % reroll
+	%RerollButton.disabled = RunState.money < reroll
+
+	_clear(%ArmyBox)
+	for ap in RunState.army:
+		var slot: ArmySlot = SLOT_SCENE.instantiate()
+		slot.custom_minimum_size = Vector2(slot_size, slot_size)
+		%ArmyBox.add_child(slot)
+		slot.setup(ArmyPiece.RESERVE, ap, ap == selected_piece)
+		slot.clicked.connect(_on_slot_clicked)
+		slot.dropped.connect(_on_slot_dropped)
+	%ArmyTitle.text = "Ваше войско: %d / %d (клик — подробнее и продажа; сюда можно бросить карточку)" % [
+		RunState.army.size(), RunState.army_limit()]
+
+	_clear(%CardsBox)
+	for st in RunState.status_cards:
+		var card: StatusCard = CARD_SCENE.instantiate()
+		%CardsBox.add_child(card)
+		card.setup(st, RunState.status_holder(st))
+	for sp in RunState.spell_cards:
+		var card: StatusCard = CARD_SCENE.instantiate()
+		%CardsBox.add_child(card)
+		card.setup_spell(sp)
+	%CardsHint.visible = RunState.status_cards.is_empty() and RunState.spell_cards.is_empty()
+
+	if selected_piece != null and RunState.army.has(selected_piece):
+		info.show_piece(selected_piece.to_instance())
+		%SellButton.show()
+		%SellButton.disabled = selected_piece.status == RunState.CROWNED
+		%SellButton.text = "Коронованного продать нельзя" if %SellButton.disabled else "Продать за %d" % selected_piece.sell_price()
+	else:
+		selected_piece = null
+		%SellButton.hide()
+		if selected_item != null:
+			_show_item(selected_item)
+		else:
+			info.clear()
+
+
+func _show_item(it: ShopItem) -> void:
+	match it.kind:
+		ShopItem.Kind.PIECE, ShopItem.Kind.PIECE_SPELL:
+			var p := PieceInstance.new()
+			p.data = it.piece
+			p.base_data = it.piece
+			p.side = BoardState.PLAYER
+			p.spell = it.spell
+			info.show_piece(p)
+			if it.is_drop:
+				info.get_node("%SideLabel").text = "Трофей босса"
+			else:
+				info.get_node("%SideLabel").text = "Товар"
+		_:
+			info.show_text(it.icon(), it.title(), "Цена: %d" % it.price(), it.description())
+
+
+func _clear(node: Node) -> void:
+	for child in node.get_children():
+		node.remove_child(child)
+		child.queue_free()
+
+
+func _message(text: String) -> void:
+	%MessageLabel.text = text
+
+
+func _on_buy_pressed(view: ShopItemView) -> void:
+	var it := view.item
+	var err := RunState.buy(it)
+	if err != "":
+		_message(err)
+	elif it.kind == ShopItem.Kind.PIECE or it.kind == ShopItem.Kind.PIECE_SPELL:
+		var where := "в запас" if RunState.army.back().slot == ArmyPiece.RESERVE else "в войско"
+		_message("Куплено: %s — %s" % [it.title(), where])
+	else:
+		_message("Куплено: %s — карточка в руке, используйте её в редакторе войска" % it.title())
+	selected_item = null
+	_refresh.call_deferred()
+
+
+func _on_item_clicked(view: ShopItemView) -> void:
+	selected_item = view.item
+	selected_piece = null
+	_refresh.call_deferred()
+
+
+func _on_slot_clicked(slot: ArmySlot) -> void:
+	selected_piece = slot.piece
+	selected_item = null
+	_refresh.call_deferred()
+
+
+func _on_slot_dropped(slot: ArmySlot, data: Dictionary) -> void:
+	if data.type == "card" and slot.piece != null:
+		_message(RunState.use_card(slot.piece, data))
+		selected_piece = slot.piece
+		_refresh.call_deferred()
+
+
+func _on_reroll_pressed() -> void:
+	var err := RunState.reroll_shop()
+	_message(err)
+	selected_item = null
+	_refresh()
+
+
+func _on_sell_pressed() -> void:
+	if selected_piece == null:
+		return
+	var price := selected_piece.sell_price()
+	var err := RunState.sell(selected_piece)
+	_message(err if err != "" else "Продано за %d" % price)
+	selected_piece = null
+	_refresh()
 
 
 func _on_next_pressed() -> void:
+	RunState.shop = null
 	RunState.advance_blind()
 	Screens.go(self, Screens.ARMY_EDITOR)

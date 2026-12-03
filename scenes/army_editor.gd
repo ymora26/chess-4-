@@ -54,7 +54,12 @@ func _refresh() -> void:
 		var card: StatusCard = CARD_SCENE.instantiate()
 		cards_box.add_child(card)
 		card.setup(st, RunState.status_holder(st))
-	%CardsHint.visible = RunState.status_cards.is_empty()
+	for sp in RunState.spell_cards:
+		var card: StatusCard = CARD_SCENE.instantiate()
+		cards_box.add_child(card)
+		card.setup_spell(sp)
+	%CardsHint.visible = RunState.status_cards.is_empty() and RunState.spell_cards.is_empty()
+	%EggLabel.text = "Яйцо: вылупится после босса" if RunState.has_egg else "Новое яйцо — в следующем анте"
 
 	if selected != null and RunState.army.has(selected):
 		info.show_piece(selected.to_instance())
@@ -98,8 +103,7 @@ func _on_slot_dropped(slot: ArmySlot, data: Dictionary) -> void:
 		RunState.move_piece(data.piece, slot.cell)
 		selected = data.piece
 	elif data.type == "card" and slot.piece != null:
-		var err := RunState.use_status_card(slot.piece, data.status)
-		_message(err if err != "" else "%s теперь «%s»" % [slot.piece.data.display_name, data.status.display_name])
+		_message(RunState.use_card(slot.piece, data))
 		selected = slot.piece
 	_refresh.call_deferred()
 

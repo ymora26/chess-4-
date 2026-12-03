@@ -19,6 +19,15 @@ func clear() -> void:
 	%StatusLabel.text = ""
 
 
+## Показать не фигуру (карточку заклинания или статуса).
+func show_text(icon: Texture2D, title: String, cost_text: String, text: String) -> void:
+	clear()
+	%Portrait.texture = icon
+	%NameLabel.text = title
+	%CostLabel.text = cost_text
+	%MovesLabel.text = text
+
+
 func show_piece(p: PieceInstance) -> void:
 	%Portrait.texture = p.data.get_texture(p.side)
 	var title := p.data.display_name

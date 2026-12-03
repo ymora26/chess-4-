@@ -9,6 +9,8 @@ const PIECES: PieceLibrary = preload("res://data/piece_library.tres")
 ## Все войска врагов.
 const ARMIES: ArmyLibrary = preload("res://data/army_library.tres")
 const CROWNED: StatusData = preload("res://data/statuses/crowned.tres")
+## Что продаётся в магазине и что бывает в яйце.
+const SHOP_POOL: ShopPool = preload("res://data/shop_pool.tres")
 
 const ANTE_COUNT := 3
 const BLIND_NAMES := {
@@ -38,10 +40,16 @@ var run_active: bool = false
 var army: Array[ArmyPiece] = []
 ## Неиспользованные карточки статусов (одноразовые, покупаются в магазине; одинаковые могут повторяться).
 var status_cards: Array[StatusData] = []
+## Неиспользованные карточки заклинаний (одноразовые, покупаются в магазине).
+var spell_cards: Array[SpellData] = []
 ## Противник текущего блайнда (выбирается при входе в редактор войска).
 var current_enemy: ArmyData
-## Яйцо инкубатора (этап 7).
-var egg: Variant = null
+## Яйцо инкубатора: выдаётся в начале каждого анте, вылупляется после победы над боссом.
+var has_egg: bool = false
+## Магазин после последней победы.
+var shop: ShopState
+## Случайность забега (магазин, яйца). В тестах можно задать seed.
+var rng := RandomNumberGenerator.new()
 
 ## Текущая (или последняя) партия.
 var battle: BattleSetup
@@ -56,7 +64,9 @@ func start_new_run() -> void:
 	last_battle_won = false
 	run_active = true
 	current_enemy = null
-	egg = null
+	has_egg = true
+	shop = null
+	rng.randomize()
 	battle = null
 	last_result = {}
 	_make_starting_army()
@@ -67,6 +77,7 @@ func start_new_run() -> void:
 func _make_starting_army() -> void:
 	army.clear()
 	status_cards.clear()
+	spell_cards.clear()
 	var c := board_size() / 2
 	army.append(ArmyPiece.new(PIECES.get_by_id(&"knight"), Vector2i(c - 1, 0)))
 	army.append(ArmyPiece.new(PIECES.get_by_id(&"king"), Vector2i(c, 0), null, CROWNED))
@@ -159,6 +170,74 @@ func use_status_card(ap: ArmyPiece, status: StatusData) -> String:
 	return ""
 
 
+## Использовать карточку заклинания на фигуре. Карточка одноразовая; прежнее заклинание фигуры заменяется.
+func use_spell_card(ap: ArmyPiece, spell: SpellData) -> String:
+	if not spell_cards.has(spell):
+		return "Нет такой карточки"
+	if ap.spell == spell:
+		return "У этой фигуры уже есть «%s»" % spell.display_name
+	var err := Loadout.spell_error(ap.data, spell, ap.status)
+	if err != "":
+		return err
+	ap.spell = spell
+	spell_cards.erase(spell)
+	return ""
+
+
+## Карточка из руки (данные перетаскивания StatusCard) на фигуру. Возвращает сообщение для игрока.
+func use_card(ap: ArmyPiece, card: Dictionary) -> String:
+	if card.get("spell") != null:
+		var spell_err := use_spell_card(ap, card.spell)
+		return spell_err if spell_err != "" else "%s получает «%s»" % [ap.data.display_name, card.spell.display_name]
+	var err := use_status_card(ap, card.status)
+	return err if err != "" else "%s теперь «%s»" % [ap.data.display_name, card.status.display_name]
+
+
+# --- Магазин и инкубатор -----------------------------------------------------
+
+func open_shop(boss: BossData = null) -> void:
+	shop = ShopState.new(SHOP_POOL, PIECES.pieces, rng)
+	shop.apply_boss_drop(boss)
+
+
+## Купить товар. Фигура встаёт на свободную клетку или в запас, карточки — в руку.
+func buy(item: ShopItem) -> String:
+	if item.sold:
+		return "Уже куплено"
+	if money < item.price():
+		return "Не хватает монет: нужно %d" % item.price()
+	match item.kind:
+		ShopItem.Kind.SPELL:
+			spell_cards.append(item.spell)
+		ShopItem.Kind.STATUS:
+			status_cards.append(item.status)
+		_:
+			add_to_army(item.piece, item.spell)
+	money -= item.price()
+	item.sold = true
+	return ""
+
+
+func reroll_shop() -> String:
+	if shop == null:
+		return "Магазин закрыт"
+	var price := shop.reroll_price()
+	if money < price:
+		return "Не хватает монет на переброс: нужно %d" % price
+	money -= price
+	shop.reroll()
+	return ""
+
+
+## Яйцо вылупляется: случайная фигура со случайным заклинанием встаёт в войско (или в запас).
+func hatch_egg() -> ArmyPiece:
+	if not has_egg:
+		return null
+	has_egg = false
+	var item := ShopState.random_piece_with_spell(PIECES.pieces, SHOP_POOL.spells, rng)
+	return add_to_army(item.piece, item.spell)
+
+
 ## Что мешает начать партию ("" — можно).
 func army_error() -> String:
 	if army.size() > army_limit():
@@ -223,7 +302,15 @@ func finish_battle(result: Dictionary) -> void:
 	# Погибшие возвращаются, кроме кристальных.
 	for ap in result.get("lost", []):
 		army.erase(ap)
+	var reward := Economy.reward(result.won, result.get("time_left", 0.0), result.get("time_limit", 0.0),
+			result.get("player_material", 0), result.get("enemy_material", 0))
+	result.reward = reward
+	money += reward.total
 	report_battle_result(result.won)
+	if result.won and not is_run_complete():
+		if blind == Blind.BOSS:
+			result.hatched = hatch_egg()
+		open_shop(current_enemy as BossData if blind == Blind.BOSS else null)
 
 
 func report_battle_result(won: bool) -> void:
@@ -246,6 +333,7 @@ func advance_blind() -> void:
 	if blind == Blind.BOSS:
 		ante += 1
 		blind = Blind.SMALL
+		has_egg = true  # новое анте — новое яйцо
 	else:
 		blind = (blind + 1) as Blind
 	current_enemy = null

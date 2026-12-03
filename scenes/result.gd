@@ -1,5 +1,5 @@
 extends Control
-## Экран результата партии. Разбивка награды — этап 7.
+## Экран результата партии: причина, материал, время, разбивка награды, вылупившееся яйцо.
 
 
 func _ready() -> void:
@@ -15,6 +15,17 @@ func _ready() -> void:
 		for ap in lost:
 			names.append(ap.title())
 		details += "\nНавсегда потеряны: " + ", ".join(names)
+	var reward: Dictionary = r.get("reward", {})
+	if not reward.is_empty() and reward.total > 0:
+		details += "\n\nНаграда:"
+		for line in reward.lines:
+			details += "\n  %s: +%d" % [line[0], line[1]]
+		details += "\n  Итого: +%d (теперь монет: %d)" % [reward.total, RunState.money]
+	var hatched: ArmyPiece = r.get("hatched")
+	if hatched != null:
+		details += "\n\nИз яйца вылупилась фигура: %s!" % hatched.title()
+		if not hatched.is_placed():
+			details += "\nОна в запасе — расставьте её или продайте лишнюю фигуру."
 	%RewardLabel.text = details
 
 	if debug:

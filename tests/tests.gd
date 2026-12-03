@@ -657,6 +657,123 @@ func test_run_crystal_lost() -> void:
 	check("после партии кристальная исчезла из войска, слон вернулся", not RunState.army.has(knight) and RunState.army.has(bishop))
 
 
+func test_economy_reward() -> void:
+	var r := Economy.reward(true, 100.0, 180.0, 15, 6)  # 55% времени, +9 материала
+	check("награда: 3 + 2 (≥50%% времени) + 3 (+9 материала)", r.total == 8 and r.lines.size() == 3, str(r))
+	r = Economy.reward(true, 50.0, 180.0, 10, 8)  # 28%, +2
+	check("награда: 3 + 1 (≥25%%), за +2 материала бонуса нет", r.total == 4, str(r))
+	r = Economy.reward(true, 10.0, 180.0, 40, 0)
+	check("бонус за материал максимум +3", r.total == 6, str(r))
+	r = Economy.reward(true, 10.0, 180.0, 0, 5)
+	check("отставание в материале — бонуса нет, награда 3", r.total == 3, str(r))
+	check("поражение — 0", Economy.reward(false, 170.0, 180.0, 20, 0).total == 0)
+	RunState.start_new_run()
+	RunState.finish_battle({won = true, time_left = 120.0, time_limit = 180.0, player_material = 9, enemy_material = 3, lost = []})
+	check("после победы деньги начислены и открыт магазин", RunState.money == 7 and RunState.shop != null and RunState.shop.items.size() == 3, str(RunState.money))
+
+
+func test_shop_generation() -> void:
+	RunState.start_new_run()
+	RunState.rng.seed = 12345
+	RunState.open_shop()
+	var counts := {}
+	for i in 600:
+		var it := RunState.shop.random_item()
+		counts[it.kind] = counts.get(it.kind, 0) + 1
+		if it.kind == ShopItem.Kind.PIECE_SPELL:
+			if Loadout.spell_error(it.piece, it.spell, null) != "":
+				check("фигура с заклинанием всегда допустима", false, it.title())
+				return
+	check("в магазине бывают все 4 вида товаров", counts.size() == 4, str(counts))
+	check("фигур больше, чем заклинаний, а заклинаний больше, чем карточек", counts[ShopItem.Kind.PIECE] > counts[ShopItem.Kind.SPELL] and counts[ShopItem.Kind.SPELL] > counts[ShopItem.Kind.STATUS], str(counts))
+	check("цена товара = общая стоимость", ShopItem.make_piece(KNIGHT, CRYSTAL).price() == 8 and ShopItem.make_status(HEIR).price() == 3 and ShopItem.make_spell(STONE).price() == 1)
+
+
+func test_shop_buy_and_reroll() -> void:
+	RunState.start_new_run()
+	RunState.money = 20
+	RunState.open_shop()
+	var shop := RunState.shop
+	shop.items[0] = ShopItem.make_piece(ROOK, KNIGHT_STEP)
+	shop.items[1] = ShopItem.make_spell(STONE)
+	shop.items[2] = ShopItem.make_status(PROVOCATEUR)
+	var before := RunState.army.size()
+	check("покупка фигуры с заклинанием за 8", RunState.buy(shop.items[0]) == "" and RunState.money == 12 and RunState.army.size() == before + 1 and RunState.army.back().spell == KNIGHT_STEP)
+	check("новая фигура встала на свободную клетку", RunState.army.back().is_placed())
+	check("купленное второй раз не купить", RunState.buy(shop.items[0]) != "" and RunState.money == 12)
+	check("заклинание — в руку", RunState.buy(shop.items[1]) == "" and RunState.spell_cards == [STONE])
+	check("статус — в руку", RunState.buy(shop.items[2]) == "" and RunState.status_cards == [PROVOCATEUR] and RunState.money == 8)
+	RunState.money = 2
+	shop.items[0] = ShopItem.make_piece(QUEEN)
+	check("без денег не купить", RunState.buy(shop.items[0]) != "" and RunState.money == 2)
+	RunState.money = 20
+	check("переброс: 3, затем 5, затем 7", RunState.reroll_shop() == "" and RunState.money == 17 and shop.reroll_price() == 5
+		and RunState.reroll_shop() == "" and RunState.money == 12 and shop.reroll_price() == 7)
+	RunState.open_shop()
+	check("в новом магазине переброс снова 3", RunState.shop.reroll_price() == 3)
+	RunState.money = 1
+	check("на переброс не хватает", RunState.reroll_shop() != "" and RunState.money == 1)
+
+
+func test_spell_cards() -> void:
+	RunState.start_new_run()
+	var bishop := RunState.piece_at_slot(Vector2i(4, 0))
+	var king := RunState.status_holder(CROWNED)
+	RunState.spell_cards.append(CRYSTAL)
+	check("кристальную нельзя на коронованного (карточка остаётся)", RunState.use_spell_card(king, CRYSTAL) != "" and RunState.spell_cards.size() == 1)
+	check("кристальная на слона, карточка израсходована", RunState.use_spell_card(bishop, CRYSTAL) == "" and bishop.spell == CRYSTAL and RunState.spell_cards.is_empty())
+	RunState.spell_cards.append(KNIGHT_STEP)
+	check("новое заклинание заменяет прежнее", RunState.use_card(bishop, {type = "card", spell = KNIGHT_STEP, status = null}) != "" and bishop.spell == KNIGHT_STEP and RunState.spell_cards.is_empty())
+	RunState.spell_cards.append(STONE)
+	RunState.status_cards.append(PROVOCATEUR)
+	RunState.use_status_card(bishop, PROVOCATEUR)
+	check("каменную нельзя на слона-провокатора (3+3)", RunState.use_spell_card(bishop, STONE) != "" and bishop.spell == KNIGHT_STEP)
+
+
+func test_incubator() -> void:
+	RunState.start_new_run()
+	check("яйцо выдаётся в начале забега", RunState.has_egg)
+	RunState.blind = RunState.Blind.BOSS
+	RunState.pick_enemy()
+	var before := RunState.army.size()
+	RunState.finish_battle({won = true, lost = []})
+	var hatched: ArmyPiece = RunState.last_result.get("hatched")
+	check("после победы над боссом яйцо вылупилось в войско", hatched != null and RunState.army.size() == before + 1 and RunState.army.has(hatched) and not RunState.has_egg)
+	check("вылупилась фигура с допустимым заклинанием", hatched != null and hatched.spell != null and Loadout.spell_error(hatched.data, hatched.spell, null) == "")
+	RunState.advance_blind()
+	check("новое анте — новое яйцо", RunState.ante == 2 and RunState.has_egg)
+	RunState.blind = RunState.Blind.SMALL
+	before = RunState.army.size()
+	RunState.finish_battle({won = true, lost = []})
+	check("после малого блайнда яйцо не вылупляется", RunState.army.size() == before and RunState.has_egg)
+	# Полное войско: вылупившаяся фигура уходит в запас.
+	RunState.start_new_run()
+	while RunState.army.size() < RunState.army_limit():
+		RunState.add_to_army(PAWN)
+	var ap := RunState.hatch_egg()
+	check("нет места — вылупившаяся фигура в запасе, нужно продать", not ap.is_placed() and RunState.army_error() != "")
+
+
+func test_boss_drop() -> void:
+	RunState.start_new_run()
+	var boss := BossData.new()
+	boss.drop_pieces = [ARCHER]
+	boss.drop_slots = 1
+	RunState.open_shop(boss)
+	var items := RunState.shop.items
+	check("дроп босса: слот 1 — его фигура", items[0].is_drop and items[0].piece == ARCHER and not items[1].is_drop)
+	RunState.money = 10
+	RunState.reroll_shop()
+	check("некупленный дроп остаётся после переброса", RunState.shop.items[0].is_drop)
+	boss.drop_slots = 2
+	boss.drop_all_slots_chance = 1.0
+	RunState.open_shop(boss)
+	check("дроп на все 3 слота (шанс Грю)", RunState.shop.items.all(func(it): return it.is_drop))
+	boss.drop_pieces = []
+	RunState.open_shop(boss)
+	check("босс без дропа — обычный магазин", not RunState.shop.items.any(func(it): return it.is_drop))
+
+
 func test_run_progression() -> void:
 	RunState.start_new_run()
 	var seen := []
