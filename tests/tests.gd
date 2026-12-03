@@ -612,9 +612,16 @@ func test_run_statuses_and_sell() -> void:
 
 func test_run_limit() -> void:
 	RunState.start_new_run()
-	for i in 7:
+	for i in 6:
 		RunState.add_to_army(PAWN)
-	check("13 фигур при лимите 12 — нельзя в бой", RunState.army.size() == 13 and RunState.army_error().begins_with("Слишком много"))
+	check("6 фигур добавлены на свободные клетки, ряды заполнены", RunState.army.size() == 12 and RunState.reserve().is_empty() and not RunState.has_free_slot() and RunState.army_error() == "")
+	check("запаса нет: в полные ряды фигуру не добавить", RunState.add_to_army(PAWN) == null and RunState.army.size() == 12)
+	RunState.money = 20
+	RunState.open_shop()
+	RunState.shop.items[0] = ShopItem.make_piece(KNIGHT)
+	check("в магазине фигуру не купить без свободной клетки (деньги целы)", RunState.buy(RunState.shop.items[0]) != "" and RunState.money == 20 and not RunState.shop.items[0].sold)
+	RunState.sell(RunState.piece_at_slot(Vector2i(0, 0)))
+	check("продали фигуру — теперь купить можно", RunState.buy(RunState.shop.items[0]) == "" and RunState.piece_at_slot(Vector2i(0, 0)).data == KNIGHT)
 
 
 func test_run_battle_setup() -> void:
@@ -753,20 +760,92 @@ func test_incubator() -> void:
 	var before := RunState.army.size()
 	RunState.finish_battle({won = true, lost = []})
 	var hatched: ArmyPiece = RunState.last_result.get("hatched")
-	check("после победы над боссом яйцо вылупилось в войско", hatched != null and RunState.army.size() == before + 1 and RunState.army.has(hatched) and not RunState.has_egg)
+	check("после победы над боссом яйцо вылупилось в войско на клетку", hatched != null and RunState.army.size() == before + 1 and RunState.army.has(hatched) and hatched.is_placed())
 	check("вылупилась фигура с допустимым заклинанием", hatched != null and hatched.spell != null and Loadout.spell_error(hatched.data, hatched.spell, null) == "")
-	RunState.advance_blind()
-	check("новое анте — новое яйцо", RunState.ante == 2 and RunState.has_egg)
-	RunState.blind = RunState.Blind.SMALL
+	check("после победы сразу следующий блайнд: анте 2, новое яйцо, противник выбран, магазин открыт",
+		RunState.ante == 2 and RunState.blind == RunState.Blind.SMALL and RunState.has_egg and RunState.current_enemy != null and RunState.shop != null)
+	check("на экране результата — название выигранного блайнда", RunState.last_result.stage_title == "Анте 1 / 3 — Босс", str(RunState.last_result.get("stage_title")))
 	before = RunState.army.size()
 	RunState.finish_battle({won = true, lost = []})
-	check("после малого блайнда яйцо не вылупляется", RunState.army.size() == before and RunState.has_egg)
-	# Полное войско: вылупившаяся фигура уходит в запас.
+	check("после малого блайнда яйцо не вылупляется", RunState.army.size() == before and RunState.has_egg and RunState.blind == RunState.Blind.BIG)
+	RunState.start_run_battle()
+	check("бой начался — магазин закрыт", RunState.shop == null)
+	RunState.ante = 3
+	RunState.blind = RunState.Blind.BIG
+	RunState.finish_battle({won = true, lost = []})
+	check("победа на большом блайнде анте 3 — забег ещё не пройден, дальше босс", not RunState.is_run_complete() and RunState.blind == RunState.Blind.BOSS and RunState.run_active)
+	RunState.finish_battle({won = true, lost = []})
+	check("победа над боссом анте 3 — забег пройден, магазина нет", RunState.is_run_complete() and not RunState.run_active and RunState.shop == null)
+	# Полные ряды: вылупившаяся фигура ждёт места, в бой нельзя, пока не продашь фигуру.
 	RunState.start_new_run()
-	while RunState.army.size() < RunState.army_limit():
+	while RunState.has_free_slot():
 		RunState.add_to_army(PAWN)
 	var ap := RunState.hatch_egg()
-	check("нет места — вылупившаяся фигура в запасе, нужно продать", not ap.is_placed() and RunState.army_error() != "")
+	check("нет места — вылупившаяся фигура ждёт, в бой нельзя", RunState.waiting_piece == ap and not RunState.army.has(ap) and RunState.army_error() != "")
+	RunState.sell(RunState.piece_at_slot(Vector2i(0, 1)))
+	check("продали фигуру — вылупившаяся встала на освободившуюся клетку", RunState.waiting_piece == null and RunState.army.has(ap) and ap.slot == Vector2i(0, 1) and RunState.army_error() == "", RunState.army_error())
+
+
+func test_heir_keeps_crown_after_battle() -> void:
+	RunState.start_new_run()
+	var king := RunState.status_holder(CROWNED)
+	var bishop := RunState.piece_at_slot(Vector2i(4, 0))
+	bishop.status = HEIR
+	RunState.pick_enemy()
+	RunState.start_run_battle()
+	var setup := RunState.battle
+	var b := setup.build_board()
+	var king_piece: PieceInstance = null
+	for id in setup.piece_refs:
+		if setup.piece_refs[id] == king:
+			king_piece = b.get_piece(id)
+	# Короля съедают — корона переходит к наследнику.
+	var near := king_piece.pos + Vector2i(0, -1)
+	if b.piece_at(near) != null:
+		b.remove_piece(b.piece_at(near))  # пешка перед королём «погибла»
+	var killer := b.add_piece(QUEEN, E, near)
+	b.side_to_move = E
+	var m := find_move(b, killer, king_piece.pos)
+	Rules.apply_move(b, m)
+	check("в бою наследник подхватил корону", not b.is_over() and b.has_crowned(P))
+	RunState.finish_battle({won = true, lost = setup.lost_refs(b), crowned = setup.crowned_ref(b)})
+	check("после партии погибший коронованный исчез из войска", not RunState.army.has(king))
+	check("наследник стал коронованным в войске", bishop.status == CROWNED and RunState.status_holder(HEIR) == null and RunState.army_error() == "", RunState.army_error())
+
+
+func test_vane_promotion_faces_away_from_edge() -> void:
+	var b := BoardState.new(6, 6)
+	var pawn := b.add_piece(PAWN, P, Vector2i(2, 1))
+	b.side_to_move = P
+	var m: Move = null
+	for mv in MoveGen.get_moves(b, pawn):
+		if mv.to == Vector2i(2, 0):
+			m = mv
+	m.promote_to = VANE
+	Rules.apply_move(b, m)
+	check("пешка → флюгер на последней горизонтали смотрит вниз (от края) и может ходить", pawn.data == VANE and pawn.facing == 2 and not MoveGen.get_moves(b, pawn).is_empty())
+	var eb := BoardState.new(6, 6)
+	var ep := eb.add_piece(PAWN, E, Vector2i(3, 4))
+	eb.side_to_move = E
+	for mv in MoveGen.get_moves(eb, ep):
+		if mv.to == Vector2i(3, 5):
+			mv.promote_to = VANE
+			Rules.apply_move(eb, mv)
+	check("у врага тоже: превращённый флюгер смотрит от края", ep.data == VANE and ep.facing == 2 and not MoveGen.get_moves(eb, ep).is_empty())
+
+
+func test_blot_pawn_step_back() -> void:
+	var b := BoardState.new(6, 6)
+	var bp := b.add_piece(BLOT_PAWN, P, Vector2i(2, 3))
+	check("блотная пешка может отступить на 1 клетку назад", targets(b, bp).has(Vector2i(2, 4)))
+	b.add_piece(PAWN, E, Vector2i(2, 4))
+	check("назад не бьёт", not targets(b, bp).has(Vector2i(2, 4)))
+	var b2 := BoardState.new(6, 6)
+	var bp2 := b2.add_piece(BLOT_PAWN, P, Vector2i(2, 5))
+	check("с первой горизонтали назад некуда, вперёд на 1 и 2", same(targets(b2, bp2), [Vector2i(2, 4), Vector2i(2, 3)]), str(targets(b2, bp2)))
+	var b3 := BoardState.new(6, 6)
+	var bp3 := b3.add_piece(BLOT_PAWN, P, Vector2i(2, 2))
+	check("назад только на 1 клетку (не на 2)", not targets(b3, bp3).has(Vector2i(2, 4)))
 
 
 func test_boss_drop() -> void:

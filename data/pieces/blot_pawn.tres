@@ -17,13 +17,18 @@ dir = Vector2i(1, 1)
 symmetry = 1
 mode = 2
 
+[sub_resource type="Resource" id="Resource_back1"]
+script = ExtResource("1_ds3eb")
+dir = Vector2i(0, -1)
+mode = 1
+
 [resource]
 script = ExtResource("3_f2ucl")
 id = &"blot_pawn"
 display_name = "Блотная пешка"
-description = "Как пешка, но всегда может пойти на 2 клетки вперёд."
+description = "Как пешка, но всегда может пойти на 2 клетки вперёд. Ещё может отступить на 1 клетку назад (только на пустую клетку, назад не бьёт)."
 cost = 2
-moves = Array[ExtResource("1_ds3eb")]([SubResource("Resource_54g81"), SubResource("Resource_twlua")])
+moves = Array[ExtResource("1_ds3eb")]([SubResource("Resource_54g81"), SubResource("Resource_twlua"), SubResource("Resource_back1")])
 promotion_default = ExtResource("2_t5fy5")
 texture_white = ExtResource("5_2x14x")
 texture_black = ExtResource("4_fvh4c")

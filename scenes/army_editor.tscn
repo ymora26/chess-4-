@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/army_editor.gd" id="1_script"]
-[ext_resource type="Script" path="res://ui/drop_zone.gd" id="2_drop"]
 [ext_resource type="PackedScene" path="res://ui/piece_info_panel.tscn" id="3_info"]
 [ext_resource type="Texture2D" path="res://art/eggs/egg.svg" id="4_egg"]
 
@@ -89,7 +88,9 @@ theme_override_constants/separation = 8
 
 [node name="RowsTitle" type="Label" parent="Layout/Main/Left"]
 layout_mode = 2
-text = "Ваши ряды (сверху — передний). Перетаскивайте фигуры; клик — информация."
+custom_minimum_size = Vector2(200, 0)
+text = "Ваши ряды (сверху — передний). Перетащите фигуру на клетку — на занятой они поменяются местами; клик — информация."
+autowrap_mode = 3
 
 [node name="CountLabel" type="Label" parent="Layout/Main/Left"]
 unique_name_in_owner = true
@@ -107,33 +108,11 @@ theme_override_constants/h_separation = 0
 theme_override_constants/v_separation = 0
 columns = 6
 
-[node name="ReserveTitle" type="Label" parent="Layout/Main/Left"]
-layout_mode = 2
-text = "Запас (сюда можно убрать фигуру):"
-
-[node name="ReserveZone" type="PanelContainer" parent="Layout/Main/Left"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 92)
-layout_mode = 2
-script = ExtResource("2_drop")
-
-[node name="ReserveBox" type="HFlowContainer" parent="Layout/Main/Left/ReserveZone"]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-
-[node name="ReserveHint" type="Label" parent="Layout/Main/Left/ReserveZone"]
-unique_name_in_owner = true
-modulate = Color(1, 1, 1, 0.4)
-layout_mode = 2
-mouse_filter = 2
-text = "пусто"
-horizontal_alignment = 1
-vertical_alignment = 1
-
 [node name="CardsTitle" type="Label" parent="Layout/Main/Left"]
 layout_mode = 2
-text = "Карточки (одноразовые): перетащите на фигуру. Только на фигуру без статуса/заклинания; статус уйдёт с прежней фигуры."
+custom_minimum_size = Vector2(200, 0)
+text = "Карточки (одноразовые): перетащите на фигуру без статуса / без заклинания. Статус уйдёт с прежней фигуры."
+autowrap_mode = 3
 
 [node name="CardsZone" type="PanelContainer" parent="Layout/Main/Left"]
 unique_name_in_owner = true
@@ -193,6 +172,12 @@ custom_minimum_size = Vector2(140, 48)
 layout_mode = 2
 text = "В меню"
 
+[node name="ShopButton" type="Button" parent="Layout/BottomBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 48)
+layout_mode = 2
+text = "← В магазин"
+
 [node name="FightButton" type="Button" parent="Layout/BottomBar"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 48)
@@ -202,4 +187,5 @@ text = "В бой"
 
 [connection signal="pressed" from="Layout/Main/Right/SellButton" to="." method="_on_sell_pressed"]
 [connection signal="pressed" from="Layout/BottomBar/MenuButton" to="." method="_on_menu_pressed"]
+[connection signal="pressed" from="Layout/BottomBar/ShopButton" to="." method="_on_shop_pressed"]
 [connection signal="pressed" from="Layout/BottomBar/FightButton" to="." method="_on_fight_pressed"]

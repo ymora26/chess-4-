@@ -36,11 +36,23 @@ func build_board() -> BoardState:
 	return board
 
 
-## Фигуры войска, которые погибли в партии и исчезают навсегда (кристальные).
+## Фигуры войска, которые погибли в партии и исчезают навсегда:
+## кристальные и коронованный (если корону подхватил наследник).
 func lost_refs(board: BoardState) -> Array:
 	var lost: Array = []
 	for id in piece_refs:
 		var ref = piece_refs[id]
-		if board.get_piece(id) == null and ref.spell != null and ref.spell.lost_on_death:
+		if board.get_piece(id) != null:
+			continue
+		if (ref.spell != null and ref.spell.lost_on_death) or (ref.status != null and ref.status.id == &"crowned"):
 			lost.append(ref)
 	return lost
+
+
+## Фигура войска, которая в конце партии коронована (наследник, подхвативший корону), или null.
+func crowned_ref(board: BoardState) -> Variant:
+	for id in piece_refs:
+		var piece := board.get_piece(id)
+		if piece != null and piece.side == BoardState.PLAYER and piece.is_crowned():
+			return piece_refs[id]
+	return null

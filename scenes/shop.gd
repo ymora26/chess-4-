@@ -1,6 +1,7 @@
 extends Control
 ## Магазин после победы: 3 товара, переброс, покупка, продажа фигур войска.
-## Купленные фигуры встают на свободную клетку (или в запас), карточки — в руку.
+## Купленные фигуры встают на свободную клетку (запаса нет), карточки — в руку.
+## Магазин — подготовка к следующему бою; между ним и редактором войска можно ходить сколько угодно.
 
 const ITEM_SCENE := preload("res://ui/shop_item_view.tscn")
 const SLOT_SCENE := preload("res://scenes/army_slot.tscn")
@@ -20,12 +21,17 @@ func _ready() -> void:
 		RunState.money = 15
 	if RunState.shop == null:
 		RunState.open_shop()
+	if RunState.current_enemy == null:
+		RunState.pick_enemy()
 	%MessageLabel.text = ""
 	_refresh()
 
 
 func _refresh() -> void:
-	%StageLabel.text = "После победы: " + RunState.stage_title()
+	var enemy := RunState.current_enemy
+	%StageLabel.text = "Следующий бой: %s — %s" % [RunState.stage_title(), enemy.display_name if enemy != null else "?"]
+	%ErrorLabel.text = "Из яйца вылупилась «%s» — ей нет места, продайте фигуру" % RunState.waiting_piece.title() \
+			if RunState.waiting_piece != null else ""
 	%MoneyLabel.text = "Монеты: %d" % RunState.money
 	%EggLabel.text = "Яйцо: вылупится после босса" if RunState.has_egg else "Новое яйцо — в следующем анте"
 
@@ -109,10 +115,9 @@ func _on_buy_pressed(view: ShopItemView) -> void:
 	if err != "":
 		_message(err)
 	elif it.kind == ShopItem.Kind.PIECE or it.kind == ShopItem.Kind.PIECE_SPELL:
-		var where := "в запас" if RunState.army.back().slot == ArmyPiece.RESERVE else "в войско"
-		_message("Куплено: %s — %s" % [it.title(), where])
+		_message("Куплено: %s — встала на свободную клетку" % it.title())
 	else:
-		_message("Куплено: %s — карточка в руке, используйте её в редакторе войска" % it.title())
+		_message("Куплено: %s — карточка в руке, перетащите её на фигуру" % it.title())
 	selected_item = null
 	_refresh.call_deferred()
 
@@ -153,7 +158,6 @@ func _on_sell_pressed() -> void:
 	_refresh()
 
 
+## В редактор войска. Вернуться в магазин можно оттуда — до начала боя магазин не закрывается.
 func _on_next_pressed() -> void:
-	RunState.shop = null
-	RunState.advance_blind()
 	Screens.go(self, Screens.ARMY_EDITOR)

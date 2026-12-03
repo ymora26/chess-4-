@@ -24,8 +24,8 @@ func _ready() -> void:
 	var hatched: ArmyPiece = r.get("hatched")
 	if hatched != null:
 		details += "\n\nИз яйца вылупилась фигура: %s!" % hatched.title()
-		if not hatched.is_placed():
-			details += "\nОна в запасе — расставьте её или продайте лишнюю фигуру."
+		if hatched == RunState.waiting_piece:
+			details += "\nВ ваших рядах нет места — продайте фигуру, и она встанет на освободившуюся клетку."
 	%RewardLabel.text = details
 
 	if debug:
@@ -39,7 +39,7 @@ func _ready() -> void:
 		%ContinueButton.visible = false
 	elif RunState.last_battle_won:
 		%TitleLabel.text = "Победа"
-		%InfoLabel.text = RunState.stage_title()
+		%InfoLabel.text = r.get("stage_title", RunState.stage_title())
 	else:
 		%TitleLabel.text = "Поражение"
 		%InfoLabel.text = "Забег окончен. " + RunState.stage_title()

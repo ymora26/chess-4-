@@ -184,6 +184,7 @@ func _finish(reason: String) -> void:
 		time_left = time_left,
 		time_limit = setup.time_limit,
 		lost = setup.lost_refs(board),
+		crowned = setup.crowned_ref(board),
 	}
 	%EndLabel.text = "%s\n%s" % ["Победа белых!" if won else "Победа чёрных!", result.reason_text]
 	%EndLabel.show()

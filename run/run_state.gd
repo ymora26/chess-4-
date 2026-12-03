@@ -34,6 +34,8 @@ var money: int = 0:
 		money = value
 		GameEvents.money_changed.emit(money)
 var last_battle_won: bool = false
+## Забег пройден (побеждён босс последнего анте).
+var run_won: bool = false
 var run_active: bool = false
 
 ## Войско игрока.
@@ -46,6 +48,8 @@ var spell_cards: Array[SpellData] = []
 var current_enemy: ArmyData
 ## Яйцо инкубатора: выдаётся в начале каждого анте, вылупляется после победы над боссом.
 var has_egg: bool = false
+## Вылупилась из яйца, но в рядах нет места: ждёт, пока игрок продаст фигуру (в бой нельзя).
+var waiting_piece: ArmyPiece
 ## Магазин после последней победы.
 var shop: ShopState
 ## Случайность забега (магазин, яйца). В тестах можно задать seed.
@@ -62,9 +66,11 @@ func start_new_run() -> void:
 	blind = Blind.SMALL
 	money = 0
 	last_battle_won = false
+	run_won = false
 	run_active = true
 	current_enemy = null
 	has_egg = true
+	waiting_piece = null
 	shop = null
 	rng.randomize()
 	battle = null
@@ -126,20 +132,38 @@ func free_slot() -> Vector2i:
 	return ArmyPiece.RESERVE
 
 
-## Добавить фигуру в войско (магазин, инкубатор). Встаёт на свободную клетку или в запас.
+## Есть ли свободная клетка в двух рядах.
+func has_free_slot() -> bool:
+	return free_slot() != ArmyPiece.RESERVE
+
+
+## Добавить фигуру в войско (магазин, инкубатор) на первую свободную клетку.
+## Запаса нет: если места нет — null (сначала нужно продать фигуру).
 func add_to_army(data: PieceData, spell: SpellData = null) -> ArmyPiece:
+	if not has_free_slot():
+		return null
 	var ap := ArmyPiece.new(data, free_slot(), spell)
 	army.append(ap)
 	return ap
 
 
 ## Продать фигуру. Коронованного продать нельзя. Статус пропадает вместе с фигурой.
+## Если вылупившаяся фигура ждёт места — она сразу встаёт на освободившуюся клетку.
 func sell(ap: ArmyPiece) -> String:
 	if ap.status == CROWNED:
 		return "Коронованного продать нельзя"
 	money += ap.sell_price()
 	army.erase(ap)
+	place_waiting_piece()
 	return ""
+
+
+## Поставить ждущую место вылупившуюся фигуру, если место появилось.
+func place_waiting_piece() -> void:
+	if waiting_piece != null and has_free_slot():
+		waiting_piece.slot = free_slot()
+		army.append(waiting_piece)
+		waiting_piece = null
 
 
 func status_holder(status: StatusData) -> ArmyPiece:
@@ -198,12 +222,15 @@ func open_shop(boss: BossData = null) -> void:
 	shop.apply_boss_drop(boss)
 
 
-## Купить товар. Фигура встаёт на свободную клетку или в запас, карточки — в руку.
+## Купить товар. Фигура встаёт на свободную клетку (если места нет — купить нельзя), карточки — в руку.
 func buy(item: ShopItem) -> String:
 	if item.sold:
 		return "Уже куплено"
 	if money < item.price():
 		return "Не хватает монет: нужно %d" % item.price()
+	var is_piece := item.kind == ShopItem.Kind.PIECE or item.kind == ShopItem.Kind.PIECE_SPELL
+	if is_piece and not has_free_slot():
+		return "Нет свободной клетки в ваших рядах — сначала продайте фигуру"
 	match item.kind:
 		ShopItem.Kind.SPELL:
 			spell_cards.append(item.spell)
@@ -227,17 +254,27 @@ func reroll_shop() -> String:
 	return ""
 
 
-## Яйцо вылупляется: случайная фигура со случайным заклинанием встаёт в войско (или в запас).
+## Яйцо вылупляется: случайная фигура со случайным заклинанием встаёт на свободную клетку.
+## Если места нет — она ждёт (waiting_piece), пока игрок не продаст фигуру.
 func hatch_egg() -> ArmyPiece:
 	if not has_egg:
 		return null
 	has_egg = false
+	return _hatch_piece()
+
+
+func _hatch_piece() -> ArmyPiece:
 	var item := ShopState.random_piece_with_spell(PIECES.pieces, SHOP_POOL.spells, rng)
-	return add_to_army(item.piece, item.spell)
+	if has_free_slot():
+		return add_to_army(item.piece, item.spell)
+	waiting_piece = ArmyPiece.new(item.piece, ArmyPiece.RESERVE, item.spell)
+	return waiting_piece
 
 
 ## Что мешает начать партию ("" — можно).
 func army_error() -> String:
+	if waiting_piece != null:
+		return "Из яйца вылупилась фигура «%s», но нет места — продайте фигуру" % waiting_piece.title()
 	if army.size() > army_limit():
 		return "Слишком много фигур: %d из %d — продайте лишние" % [army.size(), army_limit()]
 	var waiting := reserve().size()
@@ -268,6 +305,7 @@ func pick_enemy() -> void:
 func start_run_battle() -> void:
 	if current_enemy == null:
 		pick_enemy()
+	shop = null  # бой начался — магазин этого блайнда закрыт
 	var n := board_size()
 	var s := BattleSetup.new()
 	s.size = Vector2i(n, n)
@@ -297,22 +335,35 @@ func finish_battle(result: Dictionary) -> void:
 	if battle != null and battle.is_debug:
 		GameEvents.battle_finished.emit(result.won)
 		return
-	# Погибшие возвращаются, кроме кристальных.
+	shop = null
+	# Погибшие возвращаются, кроме кристальных и погибшего коронованного.
 	for ap in result.get("lost", []):
 		army.erase(ap)
+	# Наследник подхватил корону — после партии он коронованный (статус «Наследник» уходит).
+	var crowned: ArmyPiece = result.get("crowned")
+	if crowned != null and army.has(crowned):
+		crowned.status = CROWNED
 	var reward := Economy.reward(result.won, result.get("time_left", 0.0), result.get("time_limit", 0.0),
 			result.get("player_material", 0), result.get("enemy_material", 0))
 	result.reward = reward
 	money += reward.total
+	result.stage_title = stage_title()
 	report_battle_result(result.won)
 	if result.won and not is_run_complete():
-		if blind == Blind.BOSS:
-			result.hatched = hatch_egg()
-		open_shop(current_enemy as BossData if blind == Blind.BOSS else null)
+		# Сразу переходим к следующему блайнду: магазин и редактор — подготовка к нему,
+		# между ними можно ходить сколько угодно до начала боя.
+		var boss: BossData = current_enemy as BossData if blind == Blind.BOSS else null
+		var had_egg := has_egg
+		advance_blind()  # новое анте — новое яйцо
+		if boss != null and had_egg:
+			result.hatched = _hatch_piece()  # яйцо прошлого анте; на доске уже нового размера
+		pick_enemy()
+		open_shop(boss)
 
 
 func report_battle_result(won: bool) -> void:
 	last_battle_won = won
+	run_won = won and ante == ANTE_COUNT and blind == Blind.BOSS
 	GameEvents.battle_finished.emit(won)
 	if not won:
 		run_active = false
@@ -322,9 +373,9 @@ func report_battle_result(won: bool) -> void:
 		GameEvents.run_ended.emit(true)
 
 
-## Победа над боссом последнего анте.
+## Победа над боссом последнего анте (запоминается в момент победы: блайнд потом переключается).
 func is_run_complete() -> bool:
-	return last_battle_won and ante == ANTE_COUNT and blind == Blind.BOSS
+	return run_won
 
 
 func advance_blind() -> void:

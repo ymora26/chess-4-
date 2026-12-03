@@ -28,6 +28,9 @@ static func apply_move(board: BoardState, move: Move) -> void:
 			piece.facing = (piece.facing + 2) % 4
 	if move.is_promotion:
 		piece.data = move.promote_to if move.promote_to != null else piece.data.promotion_default
+		# Превратилась во флюгер на последней горизонтали — стрелка смотрит в край, разворачиваем.
+		if piece.data.rotating_direction and _faces_edge(board, piece):
+			piece.facing = (piece.facing + 2) % 4
 
 	_emit_move(board, move)
 	if victim != null:
@@ -80,10 +83,11 @@ static func winner_by_material(board: BoardState) -> int:
 	return BoardState.ENEMY
 
 
-## Смотрит ли поворотная фигура прямо в край доски (первая клетка по направлению — за доской).
+## Смотрит ли поворотная фигура прямо в край доски: все её собственные ходы по стрелке уходят за доску
+## (ходы от заклинаний, например конский шаг, не считаются).
 static func _faces_edge(board: BoardState, piece: PieceInstance) -> bool:
 	var fy := board.forward_y(piece.side)
-	for rule in piece.get_rules():
+	for rule in piece.data.moves:
 		for d in rule.get_dirs():
 			if board.in_bounds(piece.pos + MoveGen.to_board_dir(d, fy, piece.facing)):
 				return false

@@ -1,6 +1,6 @@
 extends Control
-## Редактор войска перед партией: расстановка в 2 своих ряда (перетаскиванием),
-## раздача карточек статусов, продажа лишних фигур.
+## Редактор войска перед партией: расстановка в 2 своих ряда (перетаскиванием, запаса нет),
+## карточки статусов и заклинаний, продажа фигур. Отсюда можно вернуться в магазин.
 
 const SLOT_SCENE := preload("res://scenes/army_slot.tscn")
 const CARD_SCENE := preload("res://ui/status_card.tscn")
@@ -11,7 +11,6 @@ const CARD_SCENE := preload("res://ui/status_card.tscn")
 var selected: ArmyPiece
 
 @onready var grid: GridContainer = %Grid
-@onready var reserve_box: HFlowContainer = %ReserveBox
 @onready var cards_box: HBoxContainer = %CardsBox
 @onready var info: PieceInfoPanel = %InfoPanel
 
@@ -21,7 +20,6 @@ func _ready() -> void:
 		RunState.start_new_run()
 	if RunState.current_enemy == null:
 		RunState.pick_enemy()
-	%ReserveZone.dropped.connect(_on_reserve_dropped)
 	%MessageLabel.text = ""
 	_refresh()
 
@@ -44,10 +42,7 @@ func _refresh() -> void:
 			var cell := Vector2i(x, row)
 			_add_slot(grid, cell, RunState.piece_at_slot(cell))
 
-	_clear(reserve_box)
-	for ap in RunState.reserve():
-		_add_slot(reserve_box, ArmyPiece.RESERVE, ap)
-	%ReserveHint.visible = RunState.reserve().is_empty()
+	%ShopButton.visible = RunState.shop != null
 
 	_clear(cards_box)
 	for st in RunState.status_cards:
@@ -108,12 +103,6 @@ func _on_slot_dropped(slot: ArmySlot, data: Dictionary) -> void:
 	_refresh.call_deferred()
 
 
-func _on_reserve_dropped(data: Dictionary) -> void:
-	_message("")
-	RunState.move_piece(data.piece, ArmyPiece.RESERVE)
-	_refresh.call_deferred()
-
-
 func _on_slot_clicked(slot: ArmySlot) -> void:
 	selected = slot.piece
 	_refresh.call_deferred()
@@ -134,6 +123,11 @@ func _on_fight_pressed() -> void:
 		return
 	RunState.start_run_battle()
 	Screens.go(self, Screens.BOARD)
+
+
+## Обратно в магазин (есть, пока бой не начат).
+func _on_shop_pressed() -> void:
+	Screens.go(self, Screens.SHOP)
 
 
 func _on_menu_pressed() -> void:

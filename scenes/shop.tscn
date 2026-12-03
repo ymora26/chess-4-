@@ -116,7 +116,7 @@ layout_mode = 2
 
 [node name="CardsTitle" type="Label" parent="Layout/Main/Left"]
 layout_mode = 2
-text = "Карточки в руке (используются в редакторе войска):"
+text = "Карточки в руке (перетащите на фигуру здесь или в редакторе войска):"
 
 [node name="CardsZone" type="PanelContainer" parent="Layout/Main/Left"]
 custom_minimum_size = Vector2(0, 90)
@@ -165,11 +165,16 @@ text = "сообщение"
 clip_text = true
 text_overrun_behavior = 3
 
+[node name="ErrorLabel" type="Label" parent="Layout/BottomBar"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.45, 0.45, 1)
+
 [node name="NextButton" type="Button" parent="Layout/BottomBar"]
 custom_minimum_size = Vector2(240, 48)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "Дальше"
+text = "К войску →"
 
 [connection signal="pressed" from="Layout/Main/Left/RerollButton" to="." method="_on_reroll_pressed"]
 [connection signal="pressed" from="Layout/Main/Right/SellButton" to="." method="_on_sell_pressed"]
