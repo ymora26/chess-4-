@@ -33,7 +33,7 @@ stretch_mode = 5
 layout_mode = 2
 size_flags_vertical = 0
 theme_override_font_sizes/font_size = 36
-text = "→"
+text = "»"
 
 [node name="PortraitBox" type="Control" parent="VBox/HatchBox"]
 custom_minimum_size = Vector2(112, 112)

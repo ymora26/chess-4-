@@ -96,7 +96,7 @@ layout_mode = 2
 size_flags_horizontal = 4
 toggle_mode = true
 flat = true
-text = "Тестовые партии ▾"
+text = "Тестовые партии…"
 
 [node name="DebugBox" type="VBoxContainer" parent="Center/VBox"]
 unique_name_in_owner = true
