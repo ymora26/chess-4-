@@ -30,6 +30,8 @@ var enemy_moves_done := 0
 ## Кубики Дндшников.
 var dice_rng := RandomNumberGenerator.new()
 var _dice_text := ""
+## Текущая подсказка обучения (первый бой забега).
+var _hint: HintPanel
 
 @onready var view: BoardView = %BoardView
 @onready var info: PieceInfoPanel = %InfoPanel
@@ -48,13 +50,18 @@ func _ready() -> void:
 	%EndLabel.hide()
 	%ThinkingLabel.hide()
 	%AIStatsLabel.text = ""
-	%DebugBar.visible = not setup.is_debug
+	# Кнопки отладки — только в отладочной сборке (в релизном экспорте их нет).
+	%DebugBar.visible = not setup.is_debug and OS.is_debug_build()
 	view.set_board(board)
 	view.cell_clicked.connect(_on_cell_clicked)
 	dice_rng.randomize()
 	_start_turn()
 	_update_hud()
 	GameEvents.battle_started.emit()
+	if not setup.is_debug and is_human(BoardState.PLAYER):
+		_hint_show("battle_select", "[b]Ваш ход![/b] Ваши фигуры — внизу. Нажмите на любую из них, чтобы увидеть, куда она может пойти.")
+		if RunState.blind == RunState.Blind.BOSS:
+			_hint_show("battle_boss", "[b]Бой с боссом![/b] У него особые фигуры и правила. Нажмите на его фигуры — справа будет описание. Особые правила босса — в строке под доской.")
 
 
 func _process(delta: float) -> void:
@@ -127,6 +134,7 @@ func _on_cell_clicked(cell: Vector2i) -> void:
 func _select(p: PieceInstance) -> void:
 	selected = p
 	selected_moves = MoveGen.get_moves(board, p)
+	Sfx.play("select", 0.05, -6.0)
 	# Групповой шаг: подсвечиваем, куда шагнут все миньоны (клик по любой из клеток — шаг всех).
 	# (Подсвечиваем и тогда, когда сам этот миньон стоит, а шагают другие.)
 	var group_ok := p.data.group_step and MoveGen.get_all_moves(board, p.side).any(func(m: Move) -> bool: return m.is_group)
@@ -141,6 +149,9 @@ func _select(p: PieceInstance) -> void:
 				selected_moves.append(g)
 	info.show_piece(p)
 	view.show_selection(p.pos, selected_moves, p.side == board.side_to_move and is_human(p.side))
+	if p.side == BoardState.PLAYER and is_human(p.side) and _hint != null and _hint.hint_id == "battle_select":
+		_hint.close()
+		_hint_show("battle_move", "[color=#6d6]Зелёные точки[/color] — куда фигура может пойти, [color=#e66]красные рамки[/color] — кого она может съесть. Нажмите на такую клетку, чтобы сходить.")
 
 
 func _deselect() -> void:
@@ -158,7 +169,9 @@ func _play(m: Move) -> void:
 	if m.is_promotion and is_human(mover.side):
 		promo.open(RunState.PIECES.pieces, mover.side)
 		m.promote_to = await promo.chosen
+	var pieces_before := board.pieces.size()
 	Rules.apply_move(board, m)
+	var captured := pieces_before - board.pieces.size()
 	var turn_passed := board.side_to_move != mover.side
 	if turn_passed and mover.side == BoardState.ENEMY:
 		enemy_moves_done += 1
@@ -171,10 +184,21 @@ func _play(m: Move) -> void:
 			_start_turn()
 		if Rules.check_no_moves(board):
 			reason = "no_moves"
+	if m.is_promotion:
+		Sfx.play("promote")
+	if captured > 0:
+		Sfx.play("capture", 0.08)
+		shake(22.0 if reason == "crowned" else 9.0)
+	elif not m.is_pass:
+		Sfx.play("move", 0.1)
 	await view.animate_move(m)
 	# После своего хода показываем свою фигуру; ход ИИ не сбивает то, что смотрит игрок.
 	if board.get_piece(m.piece_id) != null and is_human(mover.side):
 		info.show_piece(board.get_piece(m.piece_id))
+	if is_human(mover.side) and not setup.is_debug and (_hint == null or _hint.hint_id == "battle_move"):
+		if _hint != null:
+			_hint.close()
+		_hint_show("battle_goal", "[b]Цель:[/b] съесть фигуру врага [color=gold]с короной[/color]. Свою коронованную берегите! Таймер идёт только в ваш ход. Если время выйдет — побеждает тот, у кого больше материала (счёт вверху).")
 	busy = false
 	_update_hud()
 	if reason != "":
@@ -183,6 +207,15 @@ func _play(m: Move) -> void:
 	# Второй ход кристальной фигуры: сразу выделяем её.
 	if board.pending_id != -1 and is_human(board.side_to_move):
 		_select(board.get_piece(board.pending_id))
+
+
+## Показать подсказку обучения (если её ещё не видели). Одновременно — только одна.
+func _hint_show(id: String, text: String) -> void:
+	if _hint != null:
+		return
+	_hint = HintPanel.show_once(self, id, text, "left")
+	if _hint != null:
+		_hint.closed.connect(func() -> void: _hint = null)
 
 
 ## Начало хода стороны side_to_move: Дндшники этой стороны бросают кубик.
@@ -194,6 +227,7 @@ func _start_turn() -> void:
 	for p in rolled:
 		names.append(p.form.display_name)
 	_dice_text = "%s бросает кубик: %s" % [rolled[0].data.display_name, ", ".join(names)]
+	Sfx.play("dice")
 	print(_dice_text)
 
 
@@ -210,6 +244,8 @@ func _finish(reason: String) -> void:
 	if finished:
 		return
 	finished = true
+	if _hint != null:
+		_hint.queue_free()
 	if ai != null:
 		ai.cancel()
 		ai = null
@@ -230,10 +266,25 @@ func _finish(reason: String) -> void:
 	}
 	%EndLabel.text = "%s\n%s" % ["Победа белых!" if won else "Победа чёрных!", result.reason_text]
 	%EndLabel.show()
+	%EndLabel.pivot_offset = %EndLabel.size / 2.0
+	%EndLabel.scale = Vector2.ONE * 0.4
+	create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(%EndLabel, "scale", Vector2.ONE, 0.35)
+	Sfx.play("win" if won else "lose")
 	_update_hud()
 	await get_tree().create_timer(end_pause).timeout
 	RunState.finish_battle(result)
 	Screens.go(self, Screens.RESULT)
+
+
+## Тряска экрана (при взятии; сильнее — когда съеден коронованный).
+func shake(strength: float) -> void:
+	var layout: Control = $Layout
+	var home := Vector2(16, 12)  # offset_left/top из сцены
+	var t := create_tween()
+	for i in 6:
+		var k := 1.0 - i / 6.0
+		t.tween_property(layout, "position", home + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * strength * k, 0.03)
+	t.tween_property(layout, "position", home, 0.04)
 
 
 # --- Интерфейс ---------------------------------------------------------------

@@ -81,16 +81,20 @@ func clear_selection() -> void:
 ## Анимировать сделанный ход (модель уже изменена) и привести картинки в соответствие с моделью.
 func animate_move(move: Move) -> void:
 	last_move_cells = [move.from, move.to]
-	# Погибшие фигуры — растворяются.
+	# Погибшие фигуры — вспыхивают красным, раздуваются и растворяются.
 	for id in _views.keys():
 		if board.get_piece(id) == null:
 			var dead: PieceView = _views[id]
 			_views.erase(id)
-			var fade := create_tween()
-			fade.tween_property(dead, "modulate:a", 0.0, fade_time)
-			fade.tween_callback(dead.queue_free)
+			dead.pivot_offset = Vector2.ONE * cell_size / 2.0
+			dead.z_index = 1
+			var fade := create_tween().set_parallel()
+			fade.tween_property(dead, "modulate", Color(1.6, 0.35, 0.3, 0.0), fade_time * 2.0)
+			fade.tween_property(dead, "scale", Vector2.ONE * 1.35, fade_time * 2.0).set_ease(Tween.EASE_OUT)
+			fade.chain().tween_callback(dead.queue_free)
 	# Едут все фигуры, сменившие клетку (групповой шаг миньонов — сразу несколько).
 	var t: Tween = null
+	var moved: Array[PieceView] = []
 	for p in board.pieces:
 		var v: PieceView = _views.get(p.id)
 		if v == null or v.position == cell_to_pos(p.pos):
@@ -102,10 +106,17 @@ func animate_move(move: Move) -> void:
 			last_move_cells.append(p.pos)
 		move_child(v, get_child_count() - 1)  # над остальными
 		t.tween_property(v, "position", cell_to_pos(p.pos), move_time)
+		moved.append(v)
 	queue_redraw()
 	if t != null:
 		await t.finished
 	sync()
+	# Приземление: фигура чуть «пружинит».
+	for v in moved:
+		v.pivot_offset = Vector2.ONE * cell_size / 2.0
+		var bounce := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		v.scale = Vector2(1.12, 0.9)
+		bounce.tween_property(v, "scale", Vector2.ONE, 0.16)
 
 
 ## Привести все картинки фигур к модели без анимации.

@@ -54,12 +54,27 @@ layout_mode = 2
 text = "Причина, материал, время"
 horizontal_alignment = 1
 
+[node name="ArmyRow" type="HBoxContainer" parent="Center/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 4
+
 [node name="ContinueButton" type="Button" parent="Center/VBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(260, 52)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "В магазин"
+
+[node name="NewRunButton" type="Button" parent="Center/VBox"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(260, 52)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Новый забег"
 
 [node name="MenuButton" type="Button" parent="Center/VBox"]
 custom_minimum_size = Vector2(260, 52)
@@ -72,4 +87,5 @@ unique_name_in_owner = true
 visible = false
 
 [connection signal="pressed" from="Center/VBox/ContinueButton" to="." method="_on_continue_pressed"]
+[connection signal="pressed" from="Center/VBox/NewRunButton" to="." method="_on_new_run_pressed"]
 [connection signal="pressed" from="Center/VBox/MenuButton" to="." method="_on_menu_pressed"]

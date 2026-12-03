@@ -24,6 +24,7 @@ func _ready() -> void:
 	%ReserveZone.dropped.connect(_on_reserve_dropped)
 	%MessageLabel.text = ""
 	_refresh()
+	HintPanel.show_once(self, "editor", "[b]Ваше войско.[/b] Перетаскивайте фигуры по своим двум рядам. Фигура [color=gold]с короной[/color] — главная: съедят её — бой проигран. Нажмите на фигуру — увидите её описание. Вверху — кто ваш противник. Готовы — жмите [b]«В бой»[/b].")
 
 
 func _refresh() -> void:
@@ -111,8 +112,11 @@ func _on_slot_dropped(slot: ArmySlot, data: Dictionary) -> void:
 	if data.type == "piece":
 		RunState.move_piece(data.piece, slot.cell)
 		selected = data.piece
+		Sfx.play("move", 0.1)
 	elif data.type == "card" and slot.piece != null:
+		var cards_before := RunState.status_cards.size() + RunState.spell_cards.size()
 		_message(RunState.use_card(slot.piece, data))
+		Sfx.play("promote" if RunState.status_cards.size() + RunState.spell_cards.size() < cards_before else "error")
 		selected = slot.piece
 	_refresh.call_deferred()
 
@@ -127,6 +131,7 @@ func _on_sell_pressed() -> void:
 		return
 	var price := selected.sell_price()
 	var err := RunState.sell(selected)
+	Sfx.play("error" if err != "" else "sell")
 	_message(err if err != "" else "Продано за %d" % price)
 	selected = null
 	_refresh()
@@ -155,6 +160,7 @@ func _start_battle() -> void:
 func _on_reserve_dropped(data: Dictionary) -> void:
 	_message("")
 	RunState.move_piece(data.piece, ArmyPiece.RESERVE)
+	Sfx.play("move", 0.1)
 	_refresh.call_deferred()
 
 

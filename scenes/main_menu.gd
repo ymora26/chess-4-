@@ -1,9 +1,82 @@
 extends Control
+## Главное меню: новый забег, правила, звук, подсказки. Тестовые партии — под спойлером
+## (в редакторе Godot раскрыт сразу, в собранной игре свёрнут).
+
+const HOW_TO := """[b]Цель.[/b] Пройти 3 анте. В каждом три боя: малый блайнд, большой блайнд и босс. Доска растёт: 6×6, 7×7, 8×8.
+
+[b]Бой.[/b] Обычные шахматные ходы, но короля нет — у одной фигуры каждой стороны есть [color=gold]корона[/color]. Съел коронованную фигуру врага — победил.
+Таймер идёт только во время вашего хода. Если время вышло или ходов нет, побеждает тот, у кого больше [b]материала[/b] (сумма стоимостей фигур).
+Нажмите на фигуру: [color=#5c5]зелёные точки[/color] — куда она пойдёт, [color=#e55]красные рамки[/color] — кого съест. Можно нажимать и на фигуры врага — посмотреть, как они ходят. Справа — описание фигуры.
+
+[b]Войско.[/b] Перед боем расставьте фигуры в свои два нижних ряда (перетаскиванием). Погибшие в бою фигуры возвращаются, исчезают только кристальные и погибший коронованный.
+
+[b]Магазин.[/b] За победы дают монеты. На них покупайте фигуры, [b]заклинания[/b] (добавляют фигуре ход) и [b]статусы[/b] (особые свойства). Карточку перетаскивают на фигуру. Лишние фигуры можно продать за полцены.
+
+[b]Боссы.[/b] У каждого босса свои фигуры и правила — читайте описание перед боем. После победы над боссом в магазине бывают его фигуры, а из яйца вылупляется новая фигура."""
+
+const PIECE_ICONS := ["pawn", "knight", "bishop", "rook", "queen", "king"]
 
 
 func _ready() -> void:
 	# В вебе выход из игры не имеет смысла.
 	%QuitButton.visible = not OS.has_feature("web")
+	%Text.text = HOW_TO
+	%DebugToggle.button_pressed = OS.has_feature("editor")
+	%DebugBox.visible = %DebugToggle.button_pressed
+	_update_options()
+	_make_piece_row()
+
+
+## Ряд фигур под заголовком, они покачиваются по очереди.
+func _make_piece_row() -> void:
+	var i := 0
+	for p in RunState.PIECES.pieces:
+		if String(p.id) not in PIECE_ICONS:
+			continue
+		var holder := Control.new()
+		holder.custom_minimum_size = Vector2(56, 64)
+		var icon := TextureRect.new()
+		icon.texture = p.get_texture(BoardState.PLAYER if i % 2 == 0 else BoardState.ENEMY)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.size = Vector2(56, 56)
+		icon.position = Vector2(0, 4)
+		holder.add_child(icon)
+		%PieceRow.add_child(holder)
+		var t := create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+		t.tween_interval(i * 0.15)
+		t.tween_property(icon, "position:y", -4.0, 0.6)
+		t.tween_property(icon, "position:y", 4.0, 0.6)
+		i += 1
+
+
+func _update_options() -> void:
+	%SoundButton.text = "Звук: " + ("вкл" if GameSettings.sound_on else "выкл")
+	%HintsButton.text = "Подсказки: " + ("вкл" if GameSettings.hints_on else "выкл")
+
+
+func _on_how_to_pressed() -> void:
+	%HowToDialog.popup_centered()
+
+
+func _on_sound_pressed() -> void:
+	GameSettings.sound_on = not GameSettings.sound_on
+	GameSettings.save()
+	_update_options()
+
+
+## Включение подсказок показывает обучение заново с начала.
+func _on_hints_pressed() -> void:
+	if GameSettings.hints_on:
+		GameSettings.hints_on = false
+		GameSettings.save()
+	else:
+		GameSettings.reset_hints()
+	_update_options()
+
+
+func _on_debug_toggled(on: bool) -> void:
+	%DebugBox.visible = on
 
 
 func _on_new_run_pressed() -> void:

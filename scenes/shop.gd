@@ -25,6 +25,7 @@ func _ready() -> void:
 		RunState.pick_enemy()
 	%MessageLabel.text = ""
 	_refresh()
+	HintPanel.show_once(self, "shop", "[b]Магазин.[/b] За монеты покупайте фигуры, [b]заклинания[/b] (фигура получает новый ход) и [b]статусы[/b] (особые свойства). Купленную карточку перетащите на фигуру. «Переброс» меняет товары. Когда закончите — к войску и в бой.")
 
 
 func _refresh() -> void:
@@ -115,6 +116,7 @@ func _message(text: String) -> void:
 func _on_buy_pressed(view: ShopItemView) -> void:
 	var it := view.item
 	var err := RunState.buy(it)
+	Sfx.play("error" if err != "" else "buy")
 	if err != "":
 		_message(err)
 	elif it.kind == ShopItem.Kind.PIECE or it.kind == ShopItem.Kind.PIECE_SPELL:
@@ -142,13 +144,16 @@ func _on_slot_clicked(slot: ArmySlot) -> void:
 
 func _on_slot_dropped(slot: ArmySlot, data: Dictionary) -> void:
 	if data.type == "card" and slot.piece != null:
+		var cards_before := RunState.status_cards.size() + RunState.spell_cards.size()
 		_message(RunState.use_card(slot.piece, data))
+		Sfx.play("promote" if RunState.status_cards.size() + RunState.spell_cards.size() < cards_before else "error")
 		selected_piece = slot.piece
 		_refresh.call_deferred()
 
 
 func _on_reroll_pressed() -> void:
 	var err := RunState.reroll_shop()
+	Sfx.play("error" if err != "" else "reroll")
 	_message(err)
 	selected_item = null
 	_refresh()
@@ -159,6 +164,7 @@ func _on_sell_pressed() -> void:
 		return
 	var price := selected_piece.sell_price()
 	var err := RunState.sell(selected_piece)
+	Sfx.play("error" if err != "" else "sell")
 	_message(err if err != "" else "Продано за %d" % price)
 	selected_piece = null
 	_refresh()
