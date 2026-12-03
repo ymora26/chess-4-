@@ -8,8 +8,9 @@
 [ext_resource type="Resource" path="res://data/spells/knight_step.tres" id="6_kstep"]
 [ext_resource type="Resource" path="res://data/statuses/heir.tres" id="7_heir"]
 [ext_resource type="Resource" path="res://data/statuses/provocateur.tres" id="8_prov"]
+[ext_resource type="Resource" path="res://data/statuses/crowned.tres" id="9_crown"]
 
 [resource]
 script = ExtResource("1_pool")
 spells = Array[ExtResource("2_spell")]([ExtResource("4_crystal"), ExtResource("5_stone"), ExtResource("6_kstep")])
-statuses = Array[ExtResource("3_status")]([ExtResource("7_heir"), ExtResource("8_prov")])
+statuses = Array[ExtResource("3_status")]([ExtResource("7_heir"), ExtResource("8_prov"), ExtResource("9_crown")])

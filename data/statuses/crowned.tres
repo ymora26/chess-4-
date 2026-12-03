@@ -9,3 +9,4 @@ id = &"crowned"
 display_name = "Коронованный"
 description = "Если его съедят — поражение. По умолчанию у короля. Не может быть кристальным."
 icon = ExtResource("1_1rhw4")
+shop_price = 3

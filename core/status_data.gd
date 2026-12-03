@@ -7,5 +7,11 @@ extends Resource
 @export_multiline var description: String = ""
 ## Добавка к общей стоимости фигуры и цена карточки в магазине.
 @export var cost: int = 0
+## Цена карточки в магазине; -1 — равна cost (у короны cost 0, а карточка платная).
+@export var shop_price: int = -1
 @export var icon: Texture2D
 @export var effect: PieceEffect
+
+
+func card_price() -> int:
+	return shop_price if shop_price >= 0 else cost

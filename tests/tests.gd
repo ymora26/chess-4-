@@ -587,6 +587,13 @@ func test_run_statuses_and_sell() -> void:
 	check("вторая карточка переносит статус: у прежней фигуры пропадает", RunState.use_status_card(knight, HEIR) == "" and knight.status == HEIR and bishop.status == null and RunState.status_cards.is_empty())
 	RunState.status_cards.append(HEIR)
 	check("корону нельзя заменить другим статусом", RunState.use_status_card(king, HEIR) != "" and king.status == CROWNED and RunState.status_cards.size() == 1)
+	bishop.status = PROVOCATEUR
+	check("статусы не заменяют друг друга (провокатор → наследник нельзя)", RunState.use_status_card(bishop, HEIR) != "" and bishop.status == PROVOCATEUR and RunState.status_cards.size() == 1)
+	bishop.status = null
+	bishop.spell = KNIGHT_STEP
+	check("статус и заклинание на одной фигуре — можно", RunState.use_status_card(bishop, HEIR) == "" and bishop.status == HEIR and bishop.spell == KNIGHT_STEP)
+	bishop.status = null
+	bishop.spell = null
 	RunState.status_cards.clear()
 	check("коронованного нельзя продать", RunState.sell(king) != "" and RunState.army.has(king))
 	RunState.status_cards.append(CROWNED)
@@ -723,11 +730,19 @@ func test_spell_cards() -> void:
 	check("кристальную нельзя на коронованного (карточка остаётся)", RunState.use_spell_card(king, CRYSTAL) != "" and RunState.spell_cards.size() == 1)
 	check("кристальная на слона, карточка израсходована", RunState.use_spell_card(bishop, CRYSTAL) == "" and bishop.spell == CRYSTAL and RunState.spell_cards.is_empty())
 	RunState.spell_cards.append(KNIGHT_STEP)
-	check("новое заклинание заменяет прежнее", RunState.use_card(bishop, {type = "card", spell = KNIGHT_STEP, status = null}) != "" and bishop.spell == KNIGHT_STEP and RunState.spell_cards.is_empty())
+	check("заклинания не заменяют друг друга (карточка остаётся)", RunState.use_spell_card(bishop, KNIGHT_STEP) != "" and bishop.spell == CRYSTAL and RunState.spell_cards == [KNIGHT_STEP])
+	var knight := RunState.piece_at_slot(Vector2i(2, 0))
+	check("use_card с карточкой заклинания", RunState.use_card(knight, {type = "card", spell = KNIGHT_STEP, status = null}) != "" and knight.spell == KNIGHT_STEP and RunState.spell_cards.is_empty())
 	RunState.spell_cards.append(STONE)
 	RunState.status_cards.append(PROVOCATEUR)
-	RunState.use_status_card(bishop, PROVOCATEUR)
-	check("каменную нельзя на слона-провокатора (3+3)", RunState.use_spell_card(bishop, STONE) != "" and bishop.spell == KNIGHT_STEP)
+	var pawn := RunState.piece_at_slot(Vector2i(3, 1))
+	RunState.use_status_card(pawn, PROVOCATEUR)
+	check("каменную нельзя на пешку-провокатора (1+3 > 3)", RunState.use_spell_card(pawn, STONE) != "" and pawn.spell == null)
+	pawn.status = null
+	check("каменную на пешку без статуса — можно", RunState.use_spell_card(pawn, STONE) == "" and pawn.spell == STONE)
+	RunState.status_cards.append(CROWNED)
+	check("карточка короны в магазине стоит 3", ShopItem.make_status(CROWNED).price() == 3 and RunState.SHOP_POOL.statuses.has(CROWNED))
+	check("корона на фигуру с заклинанием (каменная пешка) — можно, король теряет корону", RunState.use_status_card(pawn, CROWNED) == "" and pawn.status == CROWNED and king.status == null and RunState.army_error() == "", RunState.army_error())
 
 
 func test_incubator() -> void:

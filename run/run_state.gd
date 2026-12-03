@@ -151,14 +151,12 @@ func status_holder(status: StatusData) -> ArmyPiece:
 
 ## Использовать карточку статуса на фигуре. Карточка одноразовая — исчезает.
 ## Если этот статус уже был у другой фигуры — у неё он пропадает (статус переносится).
-## Прежний статус выбранной фигуры заменяется (коронованного заменить нельзя).
+## Статусы не заменяют друг друга: у выбранной фигуры статуса быть не должно.
 func use_status_card(ap: ArmyPiece, status: StatusData) -> String:
 	if not status_cards.has(status):
 		return "Нет такой карточки"
-	if ap.status == status:
-		return "У этой фигуры уже есть «%s»" % status.display_name
-	if ap.status == CROWNED:
-		return "Нельзя заменить корону другим статусом"
+	if ap.status != null:
+		return "У фигуры уже есть статус «%s» — статусы не заменяют друг друга" % ap.status.display_name
 	var err := Loadout.status_error(ap.data, ap.spell, status)
 	if err != "":
 		return err
@@ -170,12 +168,12 @@ func use_status_card(ap: ArmyPiece, status: StatusData) -> String:
 	return ""
 
 
-## Использовать карточку заклинания на фигуре. Карточка одноразовая; прежнее заклинание фигуры заменяется.
+## Использовать карточку заклинания на фигуре. Карточка одноразовая; заклинания не заменяют друг друга.
 func use_spell_card(ap: ArmyPiece, spell: SpellData) -> String:
 	if not spell_cards.has(spell):
 		return "Нет такой карточки"
-	if ap.spell == spell:
-		return "У этой фигуры уже есть «%s»" % spell.display_name
+	if ap.spell != null:
+		return "У фигуры уже есть заклинание «%s» — заклинания не заменяют друг друга" % ap.spell.display_name
 	var err := Loadout.spell_error(ap.data, spell, ap.status)
 	if err != "":
 		return err

@@ -23,7 +23,7 @@ func setup_spell(sp: SpellData) -> void:
 	%Icon.texture = sp.icon
 	%NameLabel.text = "%s (+%d)" % [sp.display_name, sp.cost]
 	%HolderLabel.text = "заклинание"
-	tooltip_text = sp.description + "\nЗаменит прежнее заклинание фигуры."
+	tooltip_text = sp.description + "\nТолько на фигуру без заклинания."
 
 
 func _get_drag_data(_at: Vector2) -> Variant:

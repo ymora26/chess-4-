@@ -41,7 +41,7 @@ func price() -> int:
 		Kind.SPELL:
 			return spell.cost
 		Kind.STATUS:
-			return status.cost
+			return status.card_price()
 		_:
 			return piece.cost + (spell.cost if spell != null else 0)
 
@@ -61,9 +61,9 @@ func title() -> String:
 func description() -> String:
 	match kind:
 		Kind.SPELL:
-			return spell.description + "\nОдноразовая карточка: перетащите на фигуру в редакторе войска."
+			return spell.description + "\nОдноразовая карточка: перетащите на фигуру без заклинания."
 		Kind.STATUS:
-			return status.description + "\nОдноразовая карточка: перетащите на фигуру в редакторе войска."
+			return status.description + "\nОдноразовая карточка: перетащите на фигуру без статуса. Если статус уже у другой фигуры — он перейдёт на новую."
 		Kind.PIECE_SPELL:
 			return piece.description + "\n" + spell.display_name + ": " + spell.description
 		_:

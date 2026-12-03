@@ -133,7 +133,7 @@ vertical_alignment = 1
 
 [node name="CardsTitle" type="Label" parent="Layout/Main/Left"]
 layout_mode = 2
-text = "Карточки (одноразовые): перетащите на фигуру. Статус уйдёт с прежней фигуры, заклинание заменит прежнее."
+text = "Карточки (одноразовые): перетащите на фигуру. Только на фигуру без статуса/заклинания; статус уйдёт с прежней фигуры."
 
 [node name="CardsZone" type="PanelContainer" parent="Layout/Main/Left"]
 unique_name_in_owner = true
