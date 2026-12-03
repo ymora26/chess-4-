@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://core/move_rule.gd" id="1_n5u1o"]
 [ext_resource type="Script" path="res://core/piece_data.gd" id="2_xwehc"]
-[ext_resource type="Texture2D" path="res://art/pieces/knight_black.svg" id="3_dusvo"]
-[ext_resource type="Texture2D" path="res://art/pieces/knight_white.svg" id="4_wpsba"]
+[ext_resource type="Texture2D" path="res://art/pieces/knight_black.png" id="3_dusvo"]
+[ext_resource type="Texture2D" path="res://art/pieces/knight_white.png" id="4_wpsba"]
 
 [sub_resource type="Resource" id="Resource_mqkcj"]
 script = ExtResource("1_n5u1o")

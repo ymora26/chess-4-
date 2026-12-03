@@ -46,11 +46,11 @@ func _refresh() -> void:
 			var cell := Vector2i(x, row)
 			_add_slot(grid, cell, RunState.piece_at_slot(cell))
 
-	# Буфер: фигуры, а после них — пустые места, сколько ещё фигур можно получить (магазин, яйцо).
+	# Буфер: фигуры, а после них — свободные дополнительные места (сверх 2 рядов) для фигур из магазина и яйца.
 	_clear(%ReserveBox)
 	for ap in buffered:
 		_add_slot(%ReserveBox, ArmyPiece.RESERVE, ap)
-	for i in RunState.army_capacity() - RunState.army.size():
+	for i in maxi(0, mini(RunState.EXTRA_BUFFER_SLOTS - buffered.size(), RunState.army_capacity() - RunState.army.size())):
 		_add_slot(%ReserveBox, ArmyPiece.RESERVE, null)
 	%ReserveHint.visible = false
 

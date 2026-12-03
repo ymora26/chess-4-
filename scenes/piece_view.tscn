@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/piece_view.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://art/ui/vane_arrow.svg" id="2_arrow"]
 
 [node name="PieceView" type="Control"]
 layout_mode = 3
@@ -28,6 +29,16 @@ anchor_left = 0.62
 anchor_right = 1.0
 anchor_bottom = 0.38
 mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DirArrow" type="TextureRect" parent="."]
+visible = false
+layout_mode = 1
+anchor_right = 0.34
+anchor_bottom = 0.34
+mouse_filter = 2
+texture = ExtResource("2_arrow")
 expand_mode = 1
 stretch_mode = 5
 
