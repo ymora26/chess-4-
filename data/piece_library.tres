@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PieceLibrary" format=3]
+
+[ext_resource type="Script" path="res://core/piece_library.gd" id="1_lib"]
+[ext_resource type="Script" path="res://core/piece_data.gd" id="2_pd"]
+[ext_resource type="Resource" path="res://data/pieces/pawn.tres" id="3_pawn"]
+[ext_resource type="Resource" path="res://data/pieces/blot_pawn.tres" id="4_blot"]
+[ext_resource type="Resource" path="res://data/pieces/knight.tres" id="5_knight"]
+[ext_resource type="Resource" path="res://data/pieces/bishop.tres" id="6_bishop"]
+[ext_resource type="Resource" path="res://data/pieces/archer.tres" id="7_archer"]
+[ext_resource type="Resource" path="res://data/pieces/king.tres" id="8_king"]
+[ext_resource type="Resource" path="res://data/pieces/vane.tres" id="9_vane"]
+[ext_resource type="Resource" path="res://data/pieces/rook.tres" id="10_rook"]
+[ext_resource type="Resource" path="res://data/pieces/queen.tres" id="11_queen"]
+
+[resource]
+script = ExtResource("1_lib")
+pieces = Array[ExtResource("2_pd")]([ExtResource("3_pawn"), ExtResource("4_blot"), ExtResource("5_knight"), ExtResource("6_bishop"), ExtResource("7_archer"), ExtResource("8_king"), ExtResource("9_vane"), ExtResource("10_rook"), ExtResource("11_queen")])

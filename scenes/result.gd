@@ -3,7 +3,19 @@ extends Control
 
 
 func _ready() -> void:
-	if RunState.is_run_complete():
+	var r := RunState.last_result
+	var debug := RunState.battle != null and RunState.battle.is_debug
+	var details := ""
+	if not r.is_empty():
+		details = "%s\nМатериал: %d : %d\nОсталось времени: %s" % [
+			r.reason_text, r.player_material, r.enemy_material, _fmt_time(r.time_left)]
+	%RewardLabel.text = details
+
+	if debug:
+		%TitleLabel.text = "Победа белых" if r.get("won", false) else "Победа чёрных"
+		%InfoLabel.text = RunState.battle.title
+		%ContinueButton.text = "Ещё раз"
+	elif RunState.is_run_complete():
 		%TitleLabel.text = "Забег пройден!"
 		%InfoLabel.text = "Все три босса повержены."
 		%ContinueButton.visible = false
@@ -16,8 +28,16 @@ func _ready() -> void:
 		%ContinueButton.visible = false
 
 
+func _fmt_time(seconds: float) -> String:
+	var t := int(ceil(seconds))
+	return "%d:%02d" % [t / 60, t % 60]
+
+
 func _on_continue_pressed() -> void:
-	Screens.go(self, Screens.SHOP)
+	if RunState.battle != null and RunState.battle.is_debug:
+		Screens.go(self, Screens.BOARD)  # та же расстановка заново
+	else:
+		Screens.go(self, Screens.SHOP)
 
 
 func _on_menu_pressed() -> void:

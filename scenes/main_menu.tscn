@@ -52,5 +52,31 @@ layout_mode = 2
 size_flags_horizontal = 4
 text = "Выход"
 
+[node name="DebugTitle" type="Label" parent="Center/VBox"]
+modulate = Color(1, 1, 1, 0.6)
+layout_mode = 2
+text = "Тестовые партии (за обе стороны)"
+horizontal_alignment = 1
+
+[node name="DebugButtons" type="HBoxContainer" parent="Center/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Test6Button" type="Button" parent="Center/VBox/DebugButtons"]
+layout_mode = 2
+text = "Классика 6×6"
+
+[node name="Test8Button" type="Button" parent="Center/VBox/DebugButtons"]
+layout_mode = 2
+text = "Классика 8×8"
+
+[node name="TestAllButton" type="Button" parent="Center/VBox/DebugButtons"]
+layout_mode = 2
+text = "Все фигуры 8×8"
+
 [connection signal="pressed" from="Center/VBox/NewRunButton" to="." method="_on_new_run_pressed"]
+[connection signal="pressed" from="Center/VBox/DebugButtons/Test6Button" to="." method="_on_test_6_pressed"]
+[connection signal="pressed" from="Center/VBox/DebugButtons/Test8Button" to="." method="_on_test_8_pressed"]
+[connection signal="pressed" from="Center/VBox/DebugButtons/TestAllButton" to="." method="_on_test_all_pressed"]
 [connection signal="pressed" from="Center/VBox/QuitButton" to="." method="_on_quit_pressed"]

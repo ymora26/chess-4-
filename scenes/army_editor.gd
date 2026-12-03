@@ -8,6 +8,7 @@ func _ready() -> void:
 
 
 func _on_fight_pressed() -> void:
+	RunState.start_run_battle()
 	Screens.go(self, Screens.BOARD)
 
 

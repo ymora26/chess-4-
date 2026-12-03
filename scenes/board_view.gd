@@ -1,0 +1,162 @@
+class_name BoardView
+extends Control
+## Рисует BoardState любого размера и сообщает о кликах по клеткам.
+## Размер клеток подстраивается под размер этого узла (растяните его в сцене как нужно).
+
+signal cell_clicked(cell: Vector2i)
+
+const PIECE_VIEW_SCENE := preload("res://scenes/piece_view.tscn")
+
+@export_group("Клетки")
+@export var light_color := Color(0.93, 0.86, 0.72)
+@export var dark_color := Color(0.6, 0.44, 0.32)
+## Необязательные текстуры клеток (если заданы — рисуются вместо цвета).
+@export var light_texture: Texture2D
+@export var dark_texture: Texture2D
+
+@export_group("Подсветка")
+@export var selected_color := Color(1.0, 0.85, 0.1, 0.55)
+@export var move_color := Color(0.15, 0.75, 0.3, 0.6)
+@export var capture_color := Color(0.9, 0.15, 0.15, 0.6)
+## Ходы фигуры, которая сейчас не ходит (просмотр чужих ходов).
+@export var preview_color := Color(0.25, 0.45, 1.0, 0.4)
+@export var last_move_color := Color(1.0, 1.0, 0.3, 0.22)
+
+@export_group("Анимация")
+@export var move_time := 0.18
+@export var fade_time := 0.15
+
+var board: BoardState
+var cell_size: float = 64.0
+var origin: Vector2 = Vector2.ZERO
+var last_move_cells: Array[Vector2i] = []
+
+var _views: Dictionary = {}  # id фигуры -> PieceView
+var _selected_cell := Vector2i(-1, -1)
+var _targets: Array[Move] = []
+var _targets_active := true
+
+
+func _ready() -> void:
+	resized.connect(_layout)
+
+
+func set_board(b: BoardState) -> void:
+	board = b
+	for v in _views.values():
+		v.queue_free()
+	_views.clear()
+	last_move_cells.clear()
+	clear_selection()
+	for p in board.pieces:
+		var v: PieceView = PIECE_VIEW_SCENE.instantiate()
+		add_child(v)
+		_views[p.id] = v
+	_layout()
+
+
+func cell_to_pos(cell: Vector2i) -> Vector2:
+	return origin + Vector2(cell) * cell_size
+
+
+func pos_to_cell(pos: Vector2) -> Vector2i:
+	var c := ((pos - origin) / cell_size).floor()
+	return Vector2i(c)
+
+
+## active = фигура той стороны, чей ход (иначе ходы рисуются как просмотр).
+func show_selection(cell: Vector2i, moves: Array[Move], active: bool) -> void:
+	_selected_cell = cell
+	_targets = moves
+	_targets_active = active
+	queue_redraw()
+
+
+func clear_selection() -> void:
+	_selected_cell = Vector2i(-1, -1)
+	_targets = []
+	queue_redraw()
+
+
+## Анимировать сделанный ход (модель уже изменена) и привести картинки в соответствие с моделью.
+func animate_move(move: Move) -> void:
+	last_move_cells = [move.from, move.to]
+	queue_redraw()
+	# Погибшие фигуры — растворяются.
+	for id in _views.keys():
+		if board.get_piece(id) == null:
+			var dead: PieceView = _views[id]
+			_views.erase(id)
+			var fade := create_tween()
+			fade.tween_property(dead, "modulate:a", 0.0, fade_time)
+			fade.tween_callback(dead.queue_free)
+	var v: PieceView = _views.get(move.piece_id)
+	if v != null:
+		move_child(v, get_child_count() - 1)  # над остальными
+		var t := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		t.tween_property(v, "position", cell_to_pos(move.to), move_time)
+		await t.finished
+	sync()
+
+
+## Привести все картинки фигур к модели без анимации.
+func sync() -> void:
+	for p in board.pieces:
+		var v: PieceView = _views.get(p.id)
+		if v == null:
+			continue
+		v.refresh(p, cell_size)
+		v.position = cell_to_pos(p.pos)
+
+
+func _layout() -> void:
+	if board == null:
+		return
+	cell_size = floorf(minf(size.x / board.size.x, size.y / board.size.y))
+	cell_size = maxf(cell_size, 1.0)
+	origin = ((size - Vector2(board.size) * cell_size) / 2.0).floor()
+	sync()
+	queue_redraw()
+
+
+func _draw() -> void:
+	if board == null:
+		return
+	for y in board.size.y:
+		for x in board.size.x:
+			var c := Vector2i(x, y)
+			var rect := Rect2(cell_to_pos(c), Vector2(cell_size, cell_size))
+			var light := BoardState.cell_color(c) == 0
+			var tex := light_texture if light else dark_texture
+			if tex != null:
+				draw_texture_rect(tex, rect, false)
+			else:
+				draw_rect(rect, light_color if light else dark_color)
+	for c in last_move_cells:
+		_fill(c, last_move_color)
+	if _selected_cell.x >= 0:
+		_fill(_selected_cell, selected_color)
+	for m in _targets:
+		var color := preview_color
+		if _targets_active:
+			color = capture_color if m.is_capture() else move_color
+		if m.is_capture():
+			# Взятие — рамка по краю клетки.
+			var r := Rect2(cell_to_pos(m.to), Vector2(cell_size, cell_size)).grow(-cell_size * 0.04)
+			draw_rect(r, color, false, maxf(3.0, cell_size * 0.08))
+		else:
+			draw_circle(cell_to_pos(m.to) + Vector2(cell_size, cell_size) / 2.0, cell_size * 0.16, color)
+
+
+func _fill(c: Vector2i, color: Color) -> void:
+	draw_rect(Rect2(cell_to_pos(c), Vector2(cell_size, cell_size)), color)
+
+
+func _gui_input(event: InputEvent) -> void:
+	if board == null:
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var c := pos_to_cell(event.position)
+		if board.in_bounds(c):
+			cell_clicked.emit(c)
+			accept_event()

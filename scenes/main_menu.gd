@@ -13,3 +13,22 @@ func _on_new_run_pressed() -> void:
 
 func _on_quit_pressed() -> void:
 	get_tree().quit()
+
+
+# --- Тестовые партии (игра за обе стороны) ---
+
+func _start_debug(setup: BattleSetup) -> void:
+	RunState.start_debug_battle(setup)
+	Screens.go(self, Screens.BOARD)
+
+
+func _on_test_6_pressed() -> void:
+	_start_debug(BattleFactory.classic(6))
+
+
+func _on_test_8_pressed() -> void:
+	_start_debug(BattleFactory.classic(8))
+
+
+func _on_test_all_pressed() -> void:
+	_start_debug(BattleFactory.all_pieces())

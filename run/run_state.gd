@@ -1,16 +1,23 @@
 extends Node
 ## Состояние забега. Автозагрузка «RunState».
-## На этапе 1 — только анте/блайнд/деньги для переходов между экранами.
 ## Войско, яйцо инкубатора и т.д. появятся на этапе 6.
 
 enum Blind { SMALL, BIG, BOSS }
 
+## Все фигуры игры (выбор превращения, позже — магазин).
+const PIECES: PieceLibrary = preload("res://data/piece_library.tres")
 const ANTE_COUNT := 3
 const BLIND_NAMES := {
 	Blind.SMALL: "Малый блайнд",
 	Blind.BIG: "Большой блайнд",
 	Blind.BOSS: "Босс",
 }
+## Таймер партии в минутах: [анте][блайнд].
+const TIMER_MINUTES := [
+	[3, 4, 5],
+	[4, 5, 6],
+	[5, 6, 7],
+]
 
 var ante: int = 1
 var blind: Blind = Blind.SMALL
@@ -21,6 +28,11 @@ var money: int = 0:
 var last_battle_won: bool = false
 var run_active: bool = false
 
+## Текущая (или последняя) партия.
+var battle: BattleSetup
+## Итог последней партии: {won, winner, reason, player_material, enemy_material, time_left, time_limit}.
+var last_result: Dictionary = {}
+
 
 func start_new_run() -> void:
 	ante = 1
@@ -29,6 +41,27 @@ func start_new_run() -> void:
 	last_battle_won = false
 	run_active = true
 	GameEvents.run_started.emit()
+
+
+## Подготовить партию текущего блайнда забега.
+func start_run_battle() -> void:
+	battle = BattleFactory.starter_battle(board_size())
+	battle.title = stage_title()
+	battle.time_limit = time_limit_seconds()
+
+
+## Тестовая партия из меню.
+func start_debug_battle(setup: BattleSetup) -> void:
+	battle = setup
+
+
+## Партия закончилась (вызывает экран партии).
+func finish_battle(result: Dictionary) -> void:
+	last_result = result
+	if battle != null and battle.is_debug:
+		GameEvents.battle_finished.emit(result.won)
+		return
+	report_battle_result(result.won)
 
 
 func report_battle_result(won: bool) -> void:
@@ -53,6 +86,15 @@ func advance_blind() -> void:
 		blind = Blind.SMALL
 	else:
 		blind = (blind + 1) as Blind
+
+
+## Размер доски: анте 1 — 6, анте 2 — 7, анте 3 — 8.
+func board_size() -> int:
+	return 5 + ante
+
+
+func time_limit_seconds() -> float:
+	return TIMER_MINUTES[ante - 1][blind] * 60.0
 
 
 func blind_name() -> String:

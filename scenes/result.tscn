@@ -48,9 +48,9 @@ horizontal_alignment = 1
 
 [node name="RewardLabel" type="Label" parent="Center/VBox"]
 unique_name_in_owner = true
-modulate = Color(1, 1, 1, 0.5)
+modulate = Color(1, 1, 1, 0.75)
 layout_mode = 2
-text = "(разбивка награды — этап 7)"
+text = "Причина, материал, время"
 horizontal_alignment = 1
 
 [node name="ContinueButton" type="Button" parent="Center/VBox"]
