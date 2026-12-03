@@ -12,3 +12,9 @@ extends Resource
 ## Дополнительные ходы (конский шаг).
 @export var extra_moves: Array[MoveRule] = []
 @export var effect: PieceEffect
+
+@export_group("Ограничения")
+## Нельзя наложить на коронованного (кристальная).
+@export var forbid_crowned: bool = false
+## Только для фигур с общей стоимостью (без этого заклинания) не больше этого числа. -1 — без ограничения.
+@export var max_base_cost: int = -1

@@ -212,6 +212,8 @@ func _order(board: BoardState, moves: Array[Move]) -> void:
 				k = 1000.0 + victim.total_cost() * 10.0 - attacker.total_cost()
 		if m.is_promotion:
 			k += 500.0
+		if m.is_pass:
+			k = -1.0
 		keys[m] = k
 	moves.sort_custom(func(a: Move, b: Move) -> bool: return keys[a] > keys[b])
 

@@ -34,3 +34,7 @@ func _on_test_8_pressed() -> void:
 
 func _on_test_all_pressed() -> void:
 	_start_debug(BattleFactory.all_pieces())
+
+
+func _on_test_effects_pressed() -> void:
+	_start_debug(BattleFactory.effects_showcase())

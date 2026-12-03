@@ -149,6 +149,19 @@ func _play(m: Move) -> void:
 	_update_hud()
 	if reason != "":
 		_finish(reason)
+		return
+	# Второй ход кристальной фигуры: сразу выделяем её.
+	if board.pending_id != -1 and is_human(board.side_to_move):
+		_select(board.get_piece(board.pending_id))
+
+
+func _on_pass_pressed() -> void:
+	if busy or finished or board.pending_id == -1 or not is_human(board.side_to_move):
+		return
+	for m in MoveGen.get_all_moves(board, board.side_to_move):
+		if m.is_pass:
+			_play(m)
+			return
 
 
 func _finish(reason: String) -> void:
@@ -189,6 +202,9 @@ func _update_hud() -> void:
 		%TurnLabel.text = "Ход: %s (%s)" % [
 			"белые" if s == BoardState.PLAYER else "чёрные",
 			"человек" if is_human(s) else "ИИ, ум %d" % setup.ai_level(s)]
+		if board.pending_id != -1:
+			%TurnLabel.text = "%s: второй ход кристальной" % ("Белые" if s == BoardState.PLAYER else "Чёрные")
+	%PassButton.visible = not board.is_over() and board.pending_id != -1 and is_human(board.side_to_move)
 	%MaterialLabel.text = "Материал: %d : %d" % [board.material(BoardState.PLAYER), board.material(BoardState.ENEMY)]
 	_update_timer()
 

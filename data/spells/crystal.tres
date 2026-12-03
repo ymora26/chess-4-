@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SpellData" format=3]
+
+[ext_resource type="Script" path="res://core/effects/crystal_effect.gd" id="1_ci2a1"]
+[ext_resource type="Script" path="res://core/move_rule.gd" id="2_kw74s"]
+[ext_resource type="Texture2D" path="res://art/spells/crystal.svg" id="3_tgy55"]
+[ext_resource type="Script" path="res://core/spell_data.gd" id="4_2i8y0"]
+
+[sub_resource type="Resource" id="Resource_fmj5k"]
+script = ExtResource("1_ci2a1")
+
+[resource]
+script = ExtResource("4_2i8y0")
+id = &"crystal"
+display_name = "Кристальная"
+description = "Делает 2 хода за ход (второй — по желанию). Если погибнет — навсегда исчезает из войска. Нельзя наложить на коронованного."
+cost = 5
+icon = ExtResource("3_tgy55")
+effect = SubResource("Resource_fmj5k")
+forbid_crowned = true

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://core/effects/provocateur_effect.gd" id="1_n6t36"]
+[ext_resource type="Texture2D" path="res://art/statuses/provocateur.svg" id="2_lx42p"]
+[ext_resource type="Script" path="res://core/status_data.gd" id="3_7aytx"]
+
+[sub_resource type="Resource" id="Resource_bnjr3"]
+script = ExtResource("1_n6t36")
+
+[resource]
+script = ExtResource("3_7aytx")
+id = &"provocateur"
+display_name = "Провокатор"
+description = "Если вражеская фигура может его съесть, враг обязан сделать взятие провокатора."
+cost = 1
+icon = ExtResource("2_lx42p")
+effect = SubResource("Resource_bnjr3")

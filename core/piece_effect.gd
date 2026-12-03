@@ -29,3 +29,13 @@ func on_turn_start(_board: BoardState, _holder: PieceInstance, _side: int) -> vo
 ## Может ли attacker съесть victim (каменная и т.п.). По умолчанию — да.
 func allows_capture(_board: BoardState, _holder: PieceInstance, _attacker: PieceInstance, _victim: PieceInstance) -> bool:
 	return true
+
+
+## Сколько дополнительных ходов за ход даёт эффект фигуре-носителю (кристальная — 1).
+func extra_moves_per_turn(_holder: PieceInstance) -> int:
+	return 0
+
+
+## Если противник может съесть носителя — обязан ли он это сделать (провокатор).
+func is_forced_target(_board: BoardState, _holder: PieceInstance) -> bool:
+	return false

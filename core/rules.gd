@@ -8,6 +8,12 @@ class_name Rules
 static func apply_move(board: BoardState, move: Move) -> void:
 	var piece := board.get_piece(move.piece_id)
 	assert(piece != null, "нет фигуры с id %d" % move.piece_id)
+	if move.is_pass:
+		# Отказ от второго хода кристальной фигуры.
+		board.pending_id = -1
+		_end_turn(board)
+		return
+	var is_second_move := board.pending_id == piece.id
 	var victim := board.piece_at(move.to)
 
 	if victim != null:
@@ -31,10 +37,29 @@ static func apply_move(board: BoardState, move: Move) -> void:
 		if victim.is_crowned() and not board.has_crowned(victim.side):
 			board.winner = piece.side
 
+	# Кристальная: после первого хода — ещё один ход этой же фигурой (по желанию).
+	if not is_second_move and not board.is_over() and board.get_piece(piece.id) == piece \
+			and _extra_moves(piece) > 0:
+		board.pending_id = piece.id
+		board.turn += 1
+		return
+	board.pending_id = -1
+	_end_turn(board)
+
+
+static func _end_turn(board: BoardState) -> void:
 	board.turn += 1
 	board.side_to_move = BoardState.opponent(board.side_to_move)
 	if not board.is_over():
 		_emit_turn_start(board, board.side_to_move)
+
+
+static func _extra_moves(piece: PieceInstance) -> int:
+	var total := 0
+	if piece.has_effects():
+		for e in piece.get_effects():
+			total += e.extra_moves_per_turn(piece)
+	return total
 
 
 ## Если у стороны, чей ход, нет ходов — партия заканчивается по материалу.

@@ -11,6 +11,17 @@ var captured_id: int = -1
 var is_promotion: bool = false
 ## Во что превратиться. null — в фигуру по умолчанию (PieceData.promotion_default).
 var promote_to: PieceData = null
+## Отказ от второго хода кристальной фигуры («Завершить ход»).
+var is_pass: bool = false
+
+
+static func make_pass(piece: PieceInstance) -> Move:
+	var m := Move.new()
+	m.piece_id = piece.id
+	m.from = piece.pos
+	m.to = piece.pos
+	m.is_pass = true
+	return m
 
 
 func is_capture() -> bool:
@@ -18,4 +29,6 @@ func is_capture() -> bool:
 
 
 func _to_string() -> String:
+	if is_pass:
+		return "pass"
 	return "%s->%s%s" % [from, to, " x" if is_capture() else ""]

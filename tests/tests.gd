@@ -12,6 +12,11 @@ const VANE := preload("res://data/pieces/vane.tres")
 const ROOK := preload("res://data/pieces/rook.tres")
 const QUEEN := preload("res://data/pieces/queen.tres")
 const CROWNED := preload("res://data/statuses/crowned.tres")
+const HEIR := preload("res://data/statuses/heir.tres")
+const PROVOCATEUR := preload("res://data/statuses/provocateur.tres")
+const CRYSTAL := preload("res://data/spells/crystal.tres")
+const STONE := preload("res://data/spells/stone.tres")
+const KNIGHT_STEP := preload("res://data/spells/knight_step.tres")
 
 const P := BoardState.PLAYER
 const E := BoardState.ENEMY
@@ -401,6 +406,145 @@ func test_ai_speed_8x8_level90() -> void:
 	var s := ai_move(b, P, 90, true)
 	_out("      8×8, ум 90: %d позиций, %d мс, глубина %d" % [s.nodes, s.elapsed_ms, s.reached_depth])
 	check("ход ИИ на 8×8 при уме 90 не дольше ~2 с", s.elapsed_ms <= 2000 and s.result != null)
+
+
+# --- Заклинания и статусы ----------------------------------------------------
+
+func test_total_cost() -> void:
+	var b := BoardState.new(6, 6)
+	var p := b.add_piece(BISHOP, P, Vector2i(0, 0), STONE, PROVOCATEUR)
+	check("общая стоимость = фигура + заклинание + статус (3+1+1)", p.total_cost() == 5)
+
+
+func test_crystal_two_moves() -> void:
+	var b := BoardState.new(6, 6)
+	var k := b.add_piece(KNIGHT, P, Vector2i(1, 5), CRYSTAL)
+	var other := b.add_piece(ROOK, P, Vector2i(5, 5))
+	b.add_piece(KING, E, Vector2i(5, 0), null, CROWNED)
+	Rules.apply_move(b, find_move(b, k, Vector2i(2, 3)))
+	check("кристальная: после первого хода ход не переходит", b.side_to_move == P and b.pending_id == k.id)
+	check("кристальная: вторым ходом ходит только она", MoveGen.get_moves(b, other).is_empty() and not MoveGen.get_moves(b, k).is_empty())
+	var has_pass := false
+	for m in MoveGen.get_all_moves(b, P):
+		has_pass = has_pass or m.is_pass
+	check("кристальная: второй ход можно пропустить", has_pass)
+	Rules.apply_move(b, find_move(b, k, Vector2i(3, 1)))
+	check("кристальная: после второго хода ход переходит к врагу", b.side_to_move == E and b.pending_id == -1)
+	# Пропуск.
+	var b2 := BoardState.new(6, 6)
+	var k2 := b2.add_piece(KNIGHT, P, Vector2i(1, 5), CRYSTAL)
+	Rules.apply_move(b2, find_move(b2, k2, Vector2i(2, 3)))
+	Rules.apply_move(b2, Move.make_pass(k2))
+	check("кристальная: пропуск второго хода передаёт ход", b2.side_to_move == E and b2.pending_id == -1 and k2.pos == Vector2i(2, 3))
+
+
+func test_crystal_wins_on_first_move() -> void:
+	var b := BoardState.new(6, 6)
+	var r := b.add_piece(ROOK, P, Vector2i(0, 5), CRYSTAL)
+	b.add_piece(KING, E, Vector2i(0, 0), null, CROWNED)
+	Rules.apply_move(b, find_move(b, r, Vector2i(0, 0)))
+	check("кристальная съела коронованного первым ходом — победа, второго хода нет", b.winner == P and b.pending_id == -1)
+
+
+func test_stone() -> void:
+	var b := BoardState.new(6, 6)
+	var sb := b.add_piece(BISHOP, E, Vector2i(2, 2), STONE)  # общая 4
+	var kn := b.add_piece(KNIGHT, P, Vector2i(1, 4))        # 3 — не может
+	var rk := b.add_piece(ROOK, P, Vector2i(2, 5))          # 5 — может
+	var bs := b.add_piece(BISHOP, P, Vector2i(4, 4), STONE) # 4 — может (не меньше)
+	check("каменного слона (4) не съест конь (3)", not targets(b, kn).has(Vector2i(2, 2)))
+	check("каменного слона съест ладья (5)", targets(b, rk).has(Vector2i(2, 2)))
+	check("каменного слона съест каменный слон (4)", targets(b, bs).has(Vector2i(2, 2)))
+	var b2 := BoardState.new(6, 6)
+	b2.add_piece(PAWN, E, Vector2i(2, 2), STONE)  # 2
+	var pw := b2.add_piece(PAWN, P, Vector2i(1, 3))
+	check("каменную пешку (2) не съест пешка (1)", not targets(b2, pw).has(Vector2i(2, 2)))
+
+
+func test_knight_step() -> void:
+	var b := BoardState.new(8, 8)
+	var r := b.add_piece(ROOK, P, Vector2i(4, 4), KNIGHT_STEP)
+	var ts := targets(b, r)
+	check("конский шаг: ладья ходит и как ладья, и как конь", ts.size() == 14 + 8 and ts.has(Vector2i(5, 2)) and ts.has(Vector2i(4, 0)))
+
+
+func test_heir() -> void:
+	var b := BoardState.new(6, 6)
+	var r := b.add_piece(ROOK, P, Vector2i(0, 5))
+	b.add_piece(KING, E, Vector2i(0, 0), null, CROWNED)
+	var h := b.add_piece(QUEEN, E, Vector2i(5, 1), null, HEIR)
+	b.add_piece(KING, P, Vector2i(5, 5), null, CROWNED)
+	play(b, r, Vector2i(0, 0))
+	check("наследник: после гибели коронованного партия продолжается", b.winner == BoardState.NONE)
+	check("наследник: корона перешла к наследнику", h.is_crowned())
+	var r2 := b.get_piece(r.id)
+	play(b, r2, Vector2i(0, 1))
+	play(b, r2, Vector2i(5, 1))
+	check("наследник: взятие нового коронованного — победа", b.winner == P)
+
+
+func test_provocateur() -> void:
+	var b := BoardState.new(6, 6)
+	var r := b.add_piece(ROOK, E, Vector2i(0, 0))
+	b.add_piece(QUEEN, P, Vector2i(0, 4))                 # ферзь под боем ладьи
+	b.add_piece(PAWN, P, Vector2i(3, 0), null, PROVOCATEUR) # провокатор под боем ладьи
+	b.add_piece(KING, E, Vector2i(5, 0), null, CROWNED)
+	b.side_to_move = E
+	var all := MoveGen.get_all_moves(b, E)
+	var ok := all.size() == 1 and all[0].to == Vector2i(3, 0)
+	check("провокатор: враг обязан съесть провокатора, а не ферзя", ok, str(all))
+	var b2 := BoardState.new(6, 6)
+	b2.add_piece(ROOK, E, Vector2i(0, 0))
+	b2.add_piece(PAWN, P, Vector2i(0, 4), null, PROVOCATEUR)
+	b2.add_piece(KNIGHT, E, Vector2i(5, 5))
+	b2.add_piece(PAWN, P, Vector2i(4, 3), null, PROVOCATEUR)  # второй «провокатор» (для теста)
+	var all2 := MoveGen.get_all_moves(b2, E)
+	check("провокатор: если таких взятий несколько — можно любое", all2.size() == 2, str(all2))
+	var b3 := BoardState.new(6, 6)
+	b3.add_piece(KNIGHT, E, Vector2i(0, 0))
+	b3.add_piece(PAWN, P, Vector2i(5, 5), null, PROVOCATEUR)
+	check("провокатор вне досягаемости ничего не ограничивает", MoveGen.get_all_moves(b3, E).size() == 2)
+
+
+func test_loadout_rules() -> void:
+	check("кристальную нельзя на коронованного", Loadout.spell_error(KING, CRYSTAL, CROWNED) != "")
+	check("кристальную можно на обычного коня", Loadout.spell_error(KNIGHT, CRYSTAL, null) == "")
+	check("каменную нельзя на ладью (5 > 3)", Loadout.spell_error(ROOK, STONE, null) != "")
+	check("каменную можно на слона (3)", Loadout.spell_error(BISHOP, STONE, null) == "")
+	check("каменную нельзя на слона-провокатора (3+1 > 3)", Loadout.spell_error(BISHOP, STONE, PROVOCATEUR) != "")
+	check("каменную можно на коронованного короля (3+0)", Loadout.spell_error(KING, STONE, CROWNED) == "")
+	check("статусы: коронованный + наследник + провокатор — можно", Loadout.army_status_error([CROWNED, HEIR, PROVOCATEUR, null]) == "")
+	check("статусы: один статус дважды — нельзя", Loadout.army_status_error([CROWNED, HEIR, HEIR]) != "")
+	check("статусы: без коронованного — нельзя", Loadout.army_status_error([HEIR]) != "")
+
+
+func test_ai_crystal_combo() -> void:
+	# Кристальная ладья врага за два хода добирается до коронованного.
+	var b := BoardState.new(6, 6)
+	b.add_piece(ROOK, E, Vector2i(0, 0), CRYSTAL)
+	b.add_piece(KING, E, Vector2i(3, 0), null, CROWNED)
+	b.add_piece(KING, P, Vector2i(5, 5), null, CROWNED)
+	b.side_to_move = E
+	var s := ai_move(b, E, 90, true)
+	var after := b.clone()
+	Rules.apply_move(after, s.result)
+	var wins := false
+	for m in MoveGen.get_all_moves(after, E):
+		if m.is_capture() and after.get_piece(m.captured_id).is_crowned():
+			wins = true
+	check("ИИ видит комбинацию кристальной фигуры из двух ходов", after.side_to_move == E and wins, "ход %s" % s.result)
+
+
+func test_ai_respects_provocateur_and_stone() -> void:
+	var b := BoardState.new(6, 6)
+	b.add_piece(KNIGHT, E, Vector2i(2, 2))
+	b.add_piece(QUEEN, P, Vector2i(3, 4), STONE)  # ферзь с каменной (стоимость 10 > 3 — для теста модели)
+	b.add_piece(PAWN, P, Vector2i(0, 3), null, PROVOCATEUR)
+	b.add_piece(KING, E, Vector2i(5, 0), null, CROWNED)
+	b.add_piece(KING, P, Vector2i(5, 5), null, CROWNED)
+	b.side_to_move = E
+	var s := ai_move(b, E, 90, true)
+	check("ИИ соблюдает провокатора (и каменную)", s.result.to == Vector2i(0, 3), "ход %s" % s.result)
 
 
 func test_turn_switches() -> void:

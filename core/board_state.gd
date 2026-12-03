@@ -19,8 +19,11 @@ var by_id: Dictionary = {}
 var side_to_move: int = PLAYER
 ## Победитель или NONE, пока партия идёт.
 var winner: int = NONE
-## Номер полухода (растёт после каждого хода).
+## Номер полухода (растёт после каждого хода, включая второй ход кристальной).
 var turn: int = 0
+## id кристальной фигуры, которая может сделать второй ход (-1 — нет).
+## Пока он не -1, сторона side_to_move ходит только этой фигурой или пропускает.
+var pending_id: int = -1
 var _next_id: int = 1
 
 
@@ -121,6 +124,7 @@ func clone() -> BoardState:
 	b.side_to_move = side_to_move
 	b.winner = winner
 	b.turn = turn
+	b.pending_id = pending_id
 	b._next_id = _next_id
 	for p in pieces:
 		var c := p.clone()

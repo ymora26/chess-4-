@@ -1,14 +1,70 @@
 class_name MoveGen
 ## Генерация ходов. Одна и та же функция и для подсветки игроку, и для ИИ.
+## Учитывает все правила: второй ход кристальной, обязательное взятие провокатора, каменную.
 
 const _UNLIMITED := 1000
 
 
-## Все ходы фигуры piece на доске board.
-static func get_moves(board: BoardState, piece: PieceInstance) -> Array[Move]:
+## Все разрешённые ходы стороны side (с ходом-пропуском, если сейчас второй ход кристальной).
+static func get_all_moves(board: BoardState, side: int) -> Array[Move]:
 	var moves: Array[Move] = []
 	if board.is_over():
 		return moves
+	var pending: PieceInstance = null
+	if board.pending_id != -1 and side == board.side_to_move:
+		pending = board.get_piece(board.pending_id)
+	if pending != null:
+		moves = _piece_moves(board, pending)
+	else:
+		for piece in board.pieces:
+			if piece.side == side:
+				moves.append_array(_piece_moves(board, piece))
+	moves = _apply_forced(board, moves)
+	if pending != null:
+		moves.append(Move.make_pass(pending))
+	return moves
+
+
+## Разрешённые ходы одной фигуры (для подсветки). Ход-пропуск сюда не входит.
+static func get_moves(board: BoardState, piece: PieceInstance) -> Array[Move]:
+	var result: Array[Move] = []
+	for m in get_all_moves(board, piece.side):
+		if m.piece_id == piece.id and not m.is_pass:
+			result.append(m)
+	return result
+
+
+static func has_any_move(board: BoardState, side: int) -> bool:
+	return not get_all_moves(board, side).is_empty()
+
+
+## Может ли attacker съесть victim с учётом эффектов (каменная и т.п.).
+static func can_capture(board: BoardState, attacker: PieceInstance, victim: PieceInstance) -> bool:
+	if victim.has_effects():
+		for e in victim.get_effects():
+			if not e.allows_capture(board, victim, attacker, victim):
+				return false
+	if attacker.has_effects():
+		for e in attacker.get_effects():
+			if not e.allows_capture(board, attacker, attacker, victim):
+				return false
+	return true
+
+
+## Направление из координат владельца (y+ = вперёд) в координаты доски,
+## плюс поворот флюгера на facing × 90° по часовой (как видно на экране).
+static func to_board_dir(d: Vector2i, forward_y: int, facing: int) -> Vector2i:
+	var b := Vector2i(d.x, d.y * forward_y)
+	for i in facing:
+		b = Vector2i(-b.y, b.x)
+	return b
+
+
+# --- Внутреннее --------------------------------------------------------------
+
+## Ходы фигуры по её правилам (без правил уровня стороны вроде провокатора).
+static func _piece_moves(board: BoardState, piece: PieceInstance) -> Array[Move]:
+	var moves: Array[Move] = []
 	var fy := board.forward_y(piece.side)
 	var seen := {}  # клетки, куда ход уже добавлен (правила могут пересекаться)
 	for rule in piece.get_rules():
@@ -39,40 +95,20 @@ static func get_moves(board: BoardState, piece: PieceInstance) -> Array[Move]:
 	return moves
 
 
-## Все ходы стороны side.
-static func get_all_moves(board: BoardState, side: int) -> Array[Move]:
-	var moves: Array[Move] = []
-	for piece in board.pieces:
-		if piece.side == side:
-			moves.append_array(get_moves(board, piece))
-	return moves
-
-
-static func has_any_move(board: BoardState, side: int) -> bool:
-	for piece in board.pieces:
-		if piece.side == side and not get_moves(board, piece).is_empty():
-			return true
-	return false
-
-
-## Может ли attacker съесть victim с учётом эффектов (каменная и т.п.).
-static func can_capture(board: BoardState, attacker: PieceInstance, victim: PieceInstance) -> bool:
-	for e in victim.get_effects():
-		if not e.allows_capture(board, victim, attacker, victim):
-			return false
-	for e in attacker.get_effects():
-		if not e.allows_capture(board, attacker, attacker, victim):
-			return false
-	return true
-
-
-## Направление из координат владельца (y+ = вперёд) в координаты доски,
-## плюс поворот флюгера на facing × 90° по часовой (как видно на экране).
-static func to_board_dir(d: Vector2i, forward_y: int, facing: int) -> Vector2i:
-	var b := Vector2i(d.x, d.y * forward_y)
-	for i in facing:
-		b = Vector2i(-b.y, b.x)
-	return b
+## Обязательные взятия (провокатор): если есть взятия «обязательных целей» — остаются только они.
+static func _apply_forced(board: BoardState, moves: Array[Move]) -> Array[Move]:
+	var forced: Array[Move] = []
+	for m in moves:
+		if not m.is_capture():
+			continue
+		var victim := board.get_piece(m.captured_id)
+		if not victim.has_effects():
+			continue
+		for e in victim.get_effects():
+			if e.is_forced_target(board, victim):
+				forced.append(m)
+				break
+	return forced if not forced.is_empty() else moves
 
 
 static func _make_move(board: BoardState, piece: PieceInstance, to: Vector2i, victim: PieceInstance) -> Move:

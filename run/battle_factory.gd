@@ -43,6 +43,36 @@ static func all_pieces() -> BattleSetup:
 	return s
 
 
+## Классика 8×8, где у обеих сторон есть все заклинания и статусы.
+static func effects_showcase() -> BattleSetup:
+	var s := classic(8)
+	s.title = "Тест: заклинания и статусы 8×8"
+	var crystal: SpellData = load("res://data/spells/crystal.tres")
+	var stone: SpellData = load("res://data/spells/stone.tres")
+	var knight_step: SpellData = load("res://data/spells/knight_step.tres")
+	var heir: StatusData = load("res://data/statuses/heir.tres")
+	var provocateur: StatusData = load("res://data/statuses/provocateur.tres")
+	_set_extras(s, 0, 7, knight_step, null)  # ладья с конским шагом
+	_set_extras(s, 1, 7, crystal, null)      # кристальный конь
+	_set_extras(s, 2, 7, stone, null)        # каменный слон
+	_set_extras(s, 3, 7, null, heir)         # ферзь-наследник
+	_set_extras(s, 4, 6, null, provocateur)  # пешка-провокатор перед королём
+	_set_extras(s, 7, 6, stone, null)        # каменная пешка
+	return s
+
+
+## Дать заклинание/статус фигуре игрока на (x, y) и зеркальной фигуре врага.
+static func _set_extras(s: BattleSetup, x: int, y: int, spell: SpellData, status: StatusData) -> void:
+	var mirror_y := s.size.y - 1 - y
+	for p in s.placements:
+		if p.pos == Vector2i(x, y) and p.side == BoardState.PLAYER \
+				or p.pos == Vector2i(x, mirror_y) and p.side == BoardState.ENEMY:
+			if spell != null:
+				p.spell = spell
+			if status != null:
+				p.status = status
+
+
 ## Временная партия забега: стартовое войско (конь, король, слон, 3 пешки) против такого же.
 static func starter_battle(n: int) -> BattleSetup:
 	var s := BattleSetup.new()
