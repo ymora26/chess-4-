@@ -413,7 +413,7 @@ func test_ai_speed_8x8_level90() -> void:
 func test_total_cost() -> void:
 	var b := BoardState.new(6, 6)
 	var p := b.add_piece(BISHOP, P, Vector2i(0, 0), STONE, PROVOCATEUR)
-	check("общая стоимость = фигура + заклинание + статус (3+1+1)", p.total_cost() == 5)
+	check("общая стоимость = фигура + заклинание + статус (3+1+3)", p.total_cost() == 7)
 
 
 func test_crystal_two_moves() -> void:
@@ -496,10 +496,11 @@ func test_provocateur() -> void:
 	var b2 := BoardState.new(6, 6)
 	b2.add_piece(ROOK, E, Vector2i(0, 0))
 	b2.add_piece(PAWN, P, Vector2i(0, 4), null, PROVOCATEUR)
-	b2.add_piece(KNIGHT, E, Vector2i(5, 5))
-	b2.add_piece(PAWN, P, Vector2i(4, 3), null, PROVOCATEUR)  # второй «провокатор» (для теста)
+	b2.add_piece(KNIGHT, E, Vector2i(1, 2))  # тоже достаёт провокатора
+	b2.add_piece(QUEEN, P, Vector2i(5, 0))   # ферзя ладья тоже может съесть, но нельзя
 	var all2 := MoveGen.get_all_moves(b2, E)
-	check("провокатор: если таких взятий несколько — можно любое", all2.size() == 2, str(all2))
+	var both := all2.size() == 2 and all2.all(func(m: Move) -> bool: return m.to == Vector2i(0, 4))
+	check("провокатор: если его могут съесть несколько фигур — любой из них", both, str(all2))
 	var b3 := BoardState.new(6, 6)
 	b3.add_piece(KNIGHT, E, Vector2i(0, 0))
 	b3.add_piece(PAWN, P, Vector2i(5, 5), null, PROVOCATEUR)
@@ -511,7 +512,7 @@ func test_loadout_rules() -> void:
 	check("кристальную можно на обычного коня", Loadout.spell_error(KNIGHT, CRYSTAL, null) == "")
 	check("каменную нельзя на ладью (5 > 3)", Loadout.spell_error(ROOK, STONE, null) != "")
 	check("каменную можно на слона (3)", Loadout.spell_error(BISHOP, STONE, null) == "")
-	check("каменную нельзя на слона-провокатора (3+1 > 3)", Loadout.spell_error(BISHOP, STONE, PROVOCATEUR) != "")
+	check("каменную нельзя на слона-провокатора (3+3 > 3)", Loadout.spell_error(BISHOP, STONE, PROVOCATEUR) != "")
 	check("каменную можно на коронованного короля (3+0)", Loadout.spell_error(KING, STONE, CROWNED) == "")
 	check("статусы: коронованный + наследник + провокатор — можно", Loadout.army_status_error([CROWNED, HEIR, PROVOCATEUR, null]) == "")
 	check("статусы: один статус дважды — нельзя", Loadout.army_status_error([CROWNED, HEIR, HEIR]) != "")
