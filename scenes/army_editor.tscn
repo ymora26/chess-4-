@@ -115,7 +115,9 @@ layout_mode = 2
 [node name="BufferTitle" type="Label" parent="Layout/Main/Left/BufferBar"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Буфер для перестановки (в бой нельзя, пока здесь есть фигуры):"
+custom_minimum_size = Vector2(200, 0)
+text = "Буфер: место для перестановки и для лишних фигур (из магазина, яйца). Не расставленные к бою — исчезнут."
+autowrap_mode = 3
 
 [node name="AllToBufferButton" type="Button" parent="Layout/Main/Left/BufferBar"]
 layout_mode = 2
@@ -218,6 +220,15 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "В бой"
 
+[node name="ConfirmFight" type="ConfirmationDialog" parent="."]
+unique_name_in_owner = true
+title = "Фигуры в буфере"
+ok_button_text = "В бой"
+cancel_button_text = "Вернуться"
+dialog_autowrap = true
+size = Vector2i(460, 200)
+
+[connection signal="confirmed" from="ConfirmFight" to="." method="_start_battle"]
 [connection signal="pressed" from="Layout/Main/Right/SellButton" to="." method="_on_sell_pressed"]
 [connection signal="pressed" from="Layout/BottomBar/MenuButton" to="." method="_on_menu_pressed"]
 [connection signal="pressed" from="Layout/BottomBar/ShopButton" to="." method="_on_shop_pressed"]

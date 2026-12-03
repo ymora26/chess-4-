@@ -26,6 +26,9 @@ const TIMER_MINUTES := [
 ]
 ## Сколько рядов доски занимает войско.
 const ARMY_ROWS := 2
+## Дополнительные места буфера сверх 2 рядов: туда попадают фигуры из магазина и яйца,
+## когда ряды заняты. Не расставленные к началу боя фигуры исчезают.
+const EXTRA_BUFFER_SLOTS := 3
 
 var ante: int = 1
 var blind: Blind = Blind.SMALL
@@ -132,15 +135,23 @@ func free_slot() -> Vector2i:
 	return ArmyPiece.RESERVE
 
 
-## Есть ли место для новой фигуры: войско меньше лимита (2 ряда).
-## Фигуры в буфере место тоже занимают — их клетки не отдаются новым фигурам.
-## Если место есть, свободная клетка в рядах всегда найдётся.
+## Сколько фигур всего может быть у игрока: 2 ряда + дополнительные места буфера.
+func army_capacity() -> int:
+	return army_limit() + EXTRA_BUFFER_SLOTS
+
+
+## Есть ли место для новой фигуры (на свободной клетке или на дополнительном месте буфера).
 func has_free_slot() -> bool:
-	return army.size() < army_limit()
+	return army.size() < army_capacity()
 
 
-## Добавить фигуру в войско (магазин, инкубатор) на первую свободную клетку.
-## Запаса нет: если места нет — null (сначала нужно продать фигуру).
+## Фигуры, которые не поместятся на доску: столько исчезнет в начале боя, даже если всё расставить.
+func overflow_count() -> int:
+	return maxi(0, army.size() - army_limit())
+
+
+## Добавить фигуру в войско (магазин, инкубатор): на первую свободную клетку, а если клетки заняты —
+## на дополнительное место буфера (не расставленная к бою — исчезнет). Если места нет совсем — null.
 func add_to_army(data: PieceData, spell: SpellData = null) -> ArmyPiece:
 	if not has_free_slot():
 		return null
@@ -224,7 +235,8 @@ func open_shop(boss: BossData = null) -> void:
 	shop.apply_boss_drop(boss)
 
 
-## Купить товар. Фигура встаёт на свободную клетку (если места нет — купить нельзя), карточки — в руку.
+## Купить товар. Фигура встаёт на свободную клетку или на дополнительное место буфера
+## (если и там места нет — купить нельзя), карточки — в руку.
 func buy(item: ShopItem) -> String:
 	if item.sold:
 		return "Уже куплено"
@@ -232,7 +244,7 @@ func buy(item: ShopItem) -> String:
 		return "Не хватает монет: нужно %d" % item.price()
 	var is_piece := item.kind == ShopItem.Kind.PIECE or item.kind == ShopItem.Kind.PIECE_SPELL
 	if is_piece and not has_free_slot():
-		return "Нет свободной клетки в ваших рядах — сначала продайте фигуру"
+		return "Нет места ни в рядах, ни в буфере — сначала продайте фигуру"
 	match item.kind:
 		ShopItem.Kind.SPELL:
 			spell_cards.append(item.spell)
@@ -256,8 +268,9 @@ func reroll_shop() -> String:
 	return ""
 
 
-## Яйцо вылупляется: случайная фигура со случайным заклинанием встаёт на свободную клетку.
-## Если места нет — она ждёт (waiting_piece), пока игрок не продаст фигуру.
+## Яйцо вылупляется: случайная фигура со случайным заклинанием встаёт на свободную клетку
+## или на дополнительное место буфера. Если места нет совсем — она ждёт (waiting_piece),
+## пока игрок не продаст фигуру.
 func hatch_egg() -> ArmyPiece:
 	if not has_egg:
 		return null
@@ -277,13 +290,14 @@ func _hatch_piece() -> ArmyPiece:
 func army_error() -> String:
 	if waiting_piece != null:
 		return "Из яйца вылупилась фигура «%s», но нет места — продайте фигуру" % waiting_piece.title()
-	if army.size() > army_limit():
-		return "Слишком много фигур: %d из %d — продайте лишние" % [army.size(), army_limit()]
-	var waiting := reserve().size()
-	if waiting > 0:
-		return "Расставьте все фигуры (в буфере: %d)" % waiting
+	var crowned := status_holder(CROWNED)
+	if crowned != null and not crowned.is_placed():
+		return "Коронованный должен стоять на доске"
+	# Фигуры в буфере в бой не идут (и исчезнут) — проверяем только расставленные.
 	var statuses: Array = []
 	for ap in army:
+		if not ap.is_placed():
+			continue
 		statuses.append(ap.status)
 		var err := Loadout.spell_error(ap.data, ap.spell, ap.status)
 		if err != "":
@@ -308,6 +322,10 @@ func start_run_battle() -> void:
 	if current_enemy == null:
 		pick_enemy()
 	shop = null  # бой начался — магазин этого блайнда закрыт
+	# Не расставленные фигуры (в буфере) исчезают.
+	var discarded := reserve()
+	for ap in discarded:
+		army.erase(ap)
 	var n := board_size()
 	var s := BattleSetup.new()
 	s.size = Vector2i(n, n)

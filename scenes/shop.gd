@@ -52,10 +52,13 @@ func _refresh() -> void:
 		slot.custom_minimum_size = Vector2(slot_size, slot_size)
 		%ArmyBox.add_child(slot)
 		slot.setup(ArmyPiece.RESERVE, ap, ap == selected_piece)
+		if not ap.is_placed():
+			slot.modulate.a = 0.55  # в буфере — исчезнет, если не расставить
+			slot.tooltip_text += "\nВ буфере: расставьте в редакторе, иначе исчезнет в начале боя"
 		slot.clicked.connect(_on_slot_clicked)
 		slot.dropped.connect(_on_slot_dropped)
-	%ArmyTitle.text = "Ваше войско: %d / %d (клик — подробнее и продажа; сюда можно бросить карточку)" % [
-		RunState.army.size(), RunState.army_limit()]
+	%ArmyTitle.text = "Ваше войско: %d (на доске до %d, ещё до %d в буфере; бледные — в буфере). Клик — подробнее и продажа" % [
+		RunState.army.size(), RunState.army_limit(), RunState.EXTRA_BUFFER_SLOTS]
 
 	_clear(%CardsBox)
 	for st in RunState.status_cards:
@@ -115,7 +118,10 @@ func _on_buy_pressed(view: ShopItemView) -> void:
 	if err != "":
 		_message(err)
 	elif it.kind == ShopItem.Kind.PIECE or it.kind == ShopItem.Kind.PIECE_SPELL:
-		_message("Куплено: %s — встала на свободную клетку" % it.title())
+		if RunState.army.back().is_placed():
+			_message("Куплено: %s — встала на свободную клетку" % it.title())
+		else:
+			_message("Куплено: %s — ряды заняты, она в буфере: расставьте её, иначе исчезнет в начале боя" % it.title())
 	else:
 		_message("Куплено: %s — карточка в руке, перетащите её на фигуру" % it.title())
 	selected_item = null

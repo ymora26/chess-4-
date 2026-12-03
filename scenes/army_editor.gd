@@ -1,6 +1,6 @@
 extends Control
-## Редактор войска перед партией: расстановка в 2 своих ряда (перетаскиванием; буфер — временное место
-## для перестановки, в бой с фигурами в буфере нельзя),
+## Редактор войска перед партией: расстановка в 2 своих ряда (перетаскиванием; буфер — место
+## для перестановки и для лишних фигур из магазина/яйца; не расставленные к бою исчезают),
 ## карточки статусов и заклинаний, продажа фигур. Отсюда можно вернуться в магазин.
 
 const SLOT_SCENE := preload("res://scenes/army_slot.tscn")
@@ -32,8 +32,10 @@ func _refresh() -> void:
 	var enemy := RunState.current_enemy
 	if enemy != null:
 		%EnemyLabel.text = "Противник: %s — материал %d, ум ИИ %d" % [enemy.display_name, enemy.material(), enemy.ai_level]
-	%CountLabel.text = "Фигур: %d / %d (лимит — 2 ряда доски %d×%d)" % [
-		RunState.army.size(), RunState.army_limit(), RunState.board_size(), RunState.board_size()]
+	var buffered := RunState.reserve()
+	%CountLabel.text = "На доске: %d / %d (2 ряда доски %d×%d) · в буфере: %d · всего фигур может быть %d" % [
+		RunState.army.size() - buffered.size(), RunState.army_limit(), RunState.board_size(), RunState.board_size(),
+		buffered.size(), RunState.army_capacity()]
 
 	# Свои ряды: передний (ряд 1) сверху, задний (ряд 0) снизу — как на доске.
 	_clear(grid)
@@ -44,10 +46,13 @@ func _refresh() -> void:
 			var cell := Vector2i(x, row)
 			_add_slot(grid, cell, RunState.piece_at_slot(cell))
 
+	# Буфер: фигуры, а после них — пустые места, сколько ещё фигур можно получить (магазин, яйцо).
 	_clear(%ReserveBox)
-	for ap in RunState.reserve():
+	for ap in buffered:
 		_add_slot(%ReserveBox, ArmyPiece.RESERVE, ap)
-	%ReserveHint.visible = RunState.reserve().is_empty()
+	for i in RunState.army_capacity() - RunState.army.size():
+		_add_slot(%ReserveBox, ArmyPiece.RESERVE, null)
+	%ReserveHint.visible = false
 
 	%ShopButton.visible = RunState.shop != null
 
@@ -75,6 +80,8 @@ func _refresh() -> void:
 
 	var err := RunState.army_error()
 	%ErrorLabel.text = err
+	if err == "" and not buffered.is_empty():
+		%ErrorLabel.text = "В буфере %d фиг. — не расставленные исчезнут в начале боя" % buffered.size()
 	%FightButton.disabled = err != ""
 
 
@@ -128,6 +135,18 @@ func _on_sell_pressed() -> void:
 func _on_fight_pressed() -> void:
 	if RunState.army_error() != "":
 		return
+	var buffered := RunState.reserve()
+	if not buffered.is_empty():
+		var names: PackedStringArray = []
+		for ap in buffered:
+			names.append(ap.title())
+		%ConfirmFight.dialog_text = "Эти фигуры не расставлены и исчезнут навсегда:\n%s\n\nНачать бой?" % ", ".join(names)
+		%ConfirmFight.popup_centered()
+		return
+	_start_battle()
+
+
+func _start_battle() -> void:
 	RunState.start_run_battle()
 	Screens.go(self, Screens.BOARD)
 

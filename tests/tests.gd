@@ -567,10 +567,10 @@ func test_run_move_and_swap() -> void:
 	var knight := RunState.piece_at_slot(Vector2i(2, 0))
 	RunState.move_piece(king, Vector2i(2, 0))
 	check("перестановка на занятую клетку меняет фигуры местами", king.slot == Vector2i(2, 0) and knight.slot == Vector2i(3, 0))
-	RunState.move_piece(knight, ArmyPiece.RESERVE)
-	check("фигура в запасе — в бой нельзя", RunState.army_error() != "")
-	RunState.move_piece(knight, Vector2i(0, 0))
-	check("расставили — снова можно", RunState.army_error() == "")
+	RunState.move_piece(king, ArmyPiece.RESERVE)
+	check("коронованный в буфере — в бой нельзя", RunState.army_error() != "")
+	RunState.move_piece(king, Vector2i(0, 0))
+	check("поставили на доску — снова можно", RunState.army_error() == "")
 
 
 func test_run_statuses_and_sell() -> void:
@@ -614,22 +614,29 @@ func test_run_limit() -> void:
 	RunState.start_new_run()
 	for i in 6:
 		RunState.add_to_army(PAWN)
-	check("6 фигур добавлены на свободные клетки, ряды заполнены", RunState.army.size() == 12 and RunState.reserve().is_empty() and not RunState.has_free_slot() and RunState.army_error() == "")
-	check("запаса нет: в полные ряды фигуру не добавить", RunState.add_to_army(PAWN) == null and RunState.army.size() == 12)
+	check("6 фигур добавлены на свободные клетки, ряды заполнены", RunState.army.size() == 12 and RunState.reserve().is_empty() and RunState.free_slot() == ArmyPiece.RESERVE and RunState.army_error() == "")
+	var extra := RunState.add_to_army(KNIGHT)
+	check("ряды заняты — новая фигура на доп. место буфера", extra != null and not extra.is_placed() and RunState.overflow_count() == 1)
+	check("с фигурой в буфере в бой можно (она исчезнет)", RunState.army_error() == "")
+	RunState.add_to_army(PAWN)
+	RunState.add_to_army(PAWN)
+	check("доп. мест в буфере 3: всего 15, больше нельзя", RunState.army.size() == 15 and not RunState.has_free_slot() and RunState.add_to_army(PAWN) == null)
 	RunState.money = 20
 	RunState.open_shop()
-	RunState.shop.items[0] = ShopItem.make_piece(KNIGHT)
-	check("в магазине фигуру не купить без свободной клетки (деньги целы)", RunState.buy(RunState.shop.items[0]) != "" and RunState.money == 20 and not RunState.shop.items[0].sold)
-	RunState.sell(RunState.piece_at_slot(Vector2i(0, 0)))
-	check("продали фигуру — теперь купить можно", RunState.buy(RunState.shop.items[0]) == "" and RunState.piece_at_slot(Vector2i(0, 0)).data == KNIGHT)
-	# Буфер: фигура убрана с клетки, но место в войске занимает — новую на её клетку не купить.
-	var moved := RunState.piece_at_slot(Vector2i(1, 0))
-	RunState.move_piece(moved, ArmyPiece.RESERVE)
-	RunState.shop.items[1] = ShopItem.make_piece(BISHOP)
-	check("фигура в буфере: клетка пустая, но купить фигуру нельзя (лимит)", RunState.piece_at_slot(Vector2i(1, 0)) == null and RunState.buy(RunState.shop.items[1]) != "")
-	check("с фигурой в буфере в бой нельзя", RunState.army_error().begins_with("Расставьте"))
-	RunState.move_piece(moved, Vector2i(1, 0))
-	check("вернули из буфера — снова можно в бой", RunState.army_error() == "")
+	RunState.shop.items[0] = ShopItem.make_piece(ROOK)
+	check("в магазине фигуру не купить без места (деньги целы)", RunState.buy(RunState.shop.items[0]) != "" and RunState.money == 20 and not RunState.shop.items[0].sold)
+	RunState.sell(RunState.reserve()[0])
+	check("продали фигуру — теперь купить можно, ладья в буфере", RunState.buy(RunState.shop.items[0]) == "" and RunState.army.back().data == ROOK and not RunState.army.back().is_placed())
+	# Фигуру из буфера можно поставить вместо фигуры на доске (та уходит в буфер).
+	var rook: ArmyPiece = RunState.army.back()
+	var pawn_on_board := RunState.piece_at_slot(Vector2i(0, 1))
+	RunState.move_piece(rook, Vector2i(0, 1))
+	check("ладья из буфера на доску, пешка — в буфер", rook.slot == Vector2i(0, 1) and not pawn_on_board.is_placed())
+	RunState.pick_enemy()
+	var discarded := RunState.reserve()
+	RunState.start_run_battle()
+	check("в начале боя не расставленные фигуры исчезают", RunState.army.size() == 12 and RunState.reserve().is_empty() and not RunState.army.has(discarded[0]) and RunState.army.has(rook))
+	check("на доску пошли только расставленные", RunState.battle.placements.filter(func(p): return p.side == P).size() == 12)
 
 
 func test_run_battle_setup() -> void:
@@ -784,7 +791,13 @@ func test_incubator() -> void:
 	check("победа на большом блайнде анте 3 — забег ещё не пройден, дальше босс", not RunState.is_run_complete() and RunState.blind == RunState.Blind.BOSS and RunState.run_active)
 	RunState.finish_battle({won = true, lost = []})
 	check("победа над боссом анте 3 — забег пройден, магазина нет", RunState.is_run_complete() and not RunState.run_active and RunState.shop == null)
-	# Полные ряды: вылупившаяся фигура ждёт места, в бой нельзя, пока не продашь фигуру.
+	# Ряды заняты, но в буфере есть место — вылупившаяся фигура в буфере.
+	RunState.start_new_run()
+	while RunState.free_slot() != ArmyPiece.RESERVE:
+		RunState.add_to_army(PAWN)
+	var in_buffer := RunState.hatch_egg()
+	check("ряды заняты — вылупившаяся фигура в буфере", in_buffer != null and RunState.army.has(in_buffer) and not in_buffer.is_placed())
+	# Нет места и в буфере: вылупившаяся фигура ждёт, в бой нельзя, пока не продашь фигуру.
 	RunState.start_new_run()
 	while RunState.has_free_slot():
 		RunState.add_to_army(PAWN)
