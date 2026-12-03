@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/army_editor.gd" id="1_script"]
+[ext_resource type="Script" path="res://ui/drop_zone.gd" id="2_drop"]
 [ext_resource type="PackedScene" path="res://ui/piece_info_panel.tscn" id="3_info"]
 [ext_resource type="Texture2D" path="res://art/eggs/egg.svg" id="4_egg"]
 
@@ -108,6 +109,38 @@ theme_override_constants/h_separation = 0
 theme_override_constants/v_separation = 0
 columns = 6
 
+[node name="BufferBar" type="HBoxContainer" parent="Layout/Main/Left"]
+layout_mode = 2
+
+[node name="BufferTitle" type="Label" parent="Layout/Main/Left/BufferBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Буфер для перестановки (в бой нельзя, пока здесь есть фигуры):"
+
+[node name="AllToBufferButton" type="Button" parent="Layout/Main/Left/BufferBar"]
+layout_mode = 2
+text = "Всё в буфер"
+
+[node name="ReserveZone" type="PanelContainer" parent="Layout/Main/Left"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+script = ExtResource("2_drop")
+
+[node name="ReserveBox" type="HFlowContainer" parent="Layout/Main/Left/ReserveZone"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ReserveHint" type="Label" parent="Layout/Main/Left/ReserveZone"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.4)
+layout_mode = 2
+mouse_filter = 2
+text = "пусто — перетащите сюда фигуру, чтобы освободить клетку"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="CardsTitle" type="Label" parent="Layout/Main/Left"]
 layout_mode = 2
 custom_minimum_size = Vector2(200, 0)
@@ -188,4 +221,5 @@ text = "В бой"
 [connection signal="pressed" from="Layout/Main/Right/SellButton" to="." method="_on_sell_pressed"]
 [connection signal="pressed" from="Layout/BottomBar/MenuButton" to="." method="_on_menu_pressed"]
 [connection signal="pressed" from="Layout/BottomBar/ShopButton" to="." method="_on_shop_pressed"]
+[connection signal="pressed" from="Layout/Main/Left/BufferBar/AllToBufferButton" to="." method="_on_all_to_buffer_pressed"]
 [connection signal="pressed" from="Layout/BottomBar/FightButton" to="." method="_on_fight_pressed"]

@@ -132,9 +132,11 @@ func free_slot() -> Vector2i:
 	return ArmyPiece.RESERVE
 
 
-## Есть ли свободная клетка в двух рядах.
+## Есть ли место для новой фигуры: войско меньше лимита (2 ряда).
+## Фигуры в буфере место тоже занимают — их клетки не отдаются новым фигурам.
+## Если место есть, свободная клетка в рядах всегда найдётся.
 func has_free_slot() -> bool:
-	return free_slot() != ArmyPiece.RESERVE
+	return army.size() < army_limit()
 
 
 ## Добавить фигуру в войско (магазин, инкубатор) на первую свободную клетку.
@@ -279,7 +281,7 @@ func army_error() -> String:
 		return "Слишком много фигур: %d из %d — продайте лишние" % [army.size(), army_limit()]
 	var waiting := reserve().size()
 	if waiting > 0:
-		return "Расставьте все фигуры (в запасе: %d)" % waiting
+		return "Расставьте все фигуры (в буфере: %d)" % waiting
 	var statuses: Array = []
 	for ap in army:
 		statuses.append(ap.status)

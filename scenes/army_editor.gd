@@ -1,5 +1,6 @@
 extends Control
-## Редактор войска перед партией: расстановка в 2 своих ряда (перетаскиванием, запаса нет),
+## Редактор войска перед партией: расстановка в 2 своих ряда (перетаскиванием; буфер — временное место
+## для перестановки, в бой с фигурами в буфере нельзя),
 ## карточки статусов и заклинаний, продажа фигур. Отсюда можно вернуться в магазин.
 
 const SLOT_SCENE := preload("res://scenes/army_slot.tscn")
@@ -20,6 +21,7 @@ func _ready() -> void:
 		RunState.start_new_run()
 	if RunState.current_enemy == null:
 		RunState.pick_enemy()
+	%ReserveZone.dropped.connect(_on_reserve_dropped)
 	%MessageLabel.text = ""
 	_refresh()
 
@@ -42,6 +44,11 @@ func _refresh() -> void:
 			var cell := Vector2i(x, row)
 			_add_slot(grid, cell, RunState.piece_at_slot(cell))
 
+	_clear(%ReserveBox)
+	for ap in RunState.reserve():
+		_add_slot(%ReserveBox, ArmyPiece.RESERVE, ap)
+	%ReserveHint.visible = RunState.reserve().is_empty()
+
 	%ShopButton.visible = RunState.shop != null
 
 	_clear(cards_box)
@@ -60,7 +67,7 @@ func _refresh() -> void:
 		info.show_piece(selected.to_instance())
 		%SellButton.show()
 		%SellButton.disabled = selected.status == RunState.CROWNED
-		%SellButton.text = "Продать за %d" % selected.sell_price()
+		%SellButton.text = "Коронованного продать нельзя" if %SellButton.disabled else "Продать за %d" % selected.sell_price()
 	else:
 		selected = null
 		info.clear()
@@ -123,6 +130,20 @@ func _on_fight_pressed() -> void:
 		return
 	RunState.start_run_battle()
 	Screens.go(self, Screens.BOARD)
+
+
+## Фигуру — в буфер (временно, чтобы освободить клетку).
+func _on_reserve_dropped(data: Dictionary) -> void:
+	_message("")
+	RunState.move_piece(data.piece, ArmyPiece.RESERVE)
+	_refresh.call_deferred()
+
+
+func _on_all_to_buffer_pressed() -> void:
+	for ap in RunState.army:
+		RunState.move_piece(ap, ArmyPiece.RESERVE)
+	_message("Все фигуры в буфере — расставьте их заново")
+	_refresh()
 
 
 ## Обратно в магазин (есть, пока бой не начат).

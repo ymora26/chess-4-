@@ -622,6 +622,14 @@ func test_run_limit() -> void:
 	check("в магазине фигуру не купить без свободной клетки (деньги целы)", RunState.buy(RunState.shop.items[0]) != "" and RunState.money == 20 and not RunState.shop.items[0].sold)
 	RunState.sell(RunState.piece_at_slot(Vector2i(0, 0)))
 	check("продали фигуру — теперь купить можно", RunState.buy(RunState.shop.items[0]) == "" and RunState.piece_at_slot(Vector2i(0, 0)).data == KNIGHT)
+	# Буфер: фигура убрана с клетки, но место в войске занимает — новую на её клетку не купить.
+	var moved := RunState.piece_at_slot(Vector2i(1, 0))
+	RunState.move_piece(moved, ArmyPiece.RESERVE)
+	RunState.shop.items[1] = ShopItem.make_piece(BISHOP)
+	check("фигура в буфере: клетка пустая, но купить фигуру нельзя (лимит)", RunState.piece_at_slot(Vector2i(1, 0)) == null and RunState.buy(RunState.shop.items[1]) != "")
+	check("с фигурой в буфере в бой нельзя", RunState.army_error().begins_with("Расставьте"))
+	RunState.move_piece(moved, Vector2i(1, 0))
+	check("вернули из буфера — снова можно в бой", RunState.army_error() == "")
 
 
 func test_run_battle_setup() -> void:
