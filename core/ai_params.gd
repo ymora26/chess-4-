@@ -7,6 +7,8 @@ var level: int = 50
 var depth: int = 2
 ## Шанс сделать случайный ход (0..1).
 var random_chance: float = 0.0
+## Шанс не заметить, что можно съесть коронованного (0..1). Только у слабого ИИ (ум < 50).
+var miss_win_chance: float = 0.0
 ## Шум в оценке позиции: случайно ± noise очков.
 var noise: float = 0.0
 ## Лимит времени на ход, секунды. По истечении — лучший найденный ход.
@@ -27,6 +29,7 @@ static func from_level(value: int) -> AIParams:
 	else:
 		p.depth = 3
 	p.random_chance = maxf(0.0, 0.40 - p.level * 0.004)
+	p.miss_win_chance = maxf(0.0, 0.40 - p.level * 0.008)
 	p.noise = (100 - p.level) / 20.0
 	p.time_limit = 0.3 + p.level * 0.015
 	p.guard_bonus = 0.5 if p.level >= 60 else 0.0

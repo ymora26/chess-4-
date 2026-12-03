@@ -115,6 +115,17 @@ func test_blot_pawn_double_step_anytime() -> void:
 
 # --- Дополнительные тесты ----------------------------------------------------
 
+func test_vane_flips_at_edge() -> void:
+	var b := BoardState.new(6, 6)
+	var v := b.add_piece(VANE, P, Vector2i(5, 5))
+	play(b, v, Vector2i(5, 2))  # поворот вправо → упёрся в правый край → смотрит влево
+	check("флюгер у края, смотрящий в край, разворачивается (смотрит влево)", v.facing == 3 and targets(b, v).has(Vector2i(0, 2)) and targets(b, v).size() == 5, str(targets(b, v)))
+	var b2 := BoardState.new(6, 6)
+	var e := b2.add_piece(VANE, E, Vector2i(0, 0))
+	play(b2, e, Vector2i(0, 3))  # враг: вниз → поворот влево (на экране) → край → смотрит вправо
+	check("вражеский флюгер у края тоже разворачивается", targets(b2, e).has(Vector2i(5, 3)) and targets(b2, e).size() == 5, str(targets(b2, e)))
+
+
 func test_vane_not_turned_by_other_pieces() -> void:
 	var b := BoardState.new(6, 6)
 	var v := b.add_piece(VANE, P, Vector2i(0, 5))
@@ -295,22 +306,41 @@ func test_ai_params_scale() -> void:
 	check("лимит времени на уме 90 = 1,65 с", is_equal_approx(p90.time_limit, 1.65))
 
 
+func _crowned_hanging_board() -> BoardState:
+	var b := BoardState.new(6, 6)
+	b.add_piece(KING, P, Vector2i(2, 5), null, CROWNED)
+	b.add_piece(ROOK, E, Vector2i(2, 0))
+	b.add_piece(KING, E, Vector2i(5, 0), null, CROWNED)
+	b.add_piece(QUEEN, P, Vector2i(0, 3))
+	b.side_to_move = E
+	return b
+
+
+## Сколько раз из n ИИ съел коронованного.
+func _crowned_taken(level: int, n: int) -> int:
+	var taken := 0
+	for i in n:
+		var b := _crowned_hanging_board()
+		var s := AISearch.new(b, E, AIParams.from_level(level), i + 1)
+		s.begin()
+		s.run_to_end()
+		if s.result != null and s.result.to == Vector2i(2, 5):
+			taken += 1
+	return taken
+
+
 func test_ai_takes_crowned() -> void:
 	var ok := true
-	for level in [1, 20, 50, 90, 100]:
-		for i in 5:
-			var b := BoardState.new(6, 6)
-			b.add_piece(KING, P, Vector2i(2, 5), null, CROWNED)
-			b.add_piece(ROOK, E, Vector2i(2, 0))
-			b.add_piece(KING, E, Vector2i(5, 0), null, CROWNED)
-			b.add_piece(QUEEN, P, Vector2i(0, 3))
-			b.side_to_move = E
-			var s := AISearch.new(b, E, AIParams.from_level(level))
-			s.begin()
-			s.run_to_end()
-			if s.result == null or s.result.to != Vector2i(2, 5):
-				ok = false
-	check("коронованный под боем → ИИ его съедает (ум 1–100)", ok)
+	for level in [50, 70, 90, 100]:
+		if _crowned_taken(level, 20) != 20:
+			ok = false
+	check("коронованный под боем → ИИ его съедает (ум 50–100 всегда)", ok)
+	var t1 := _crowned_taken(1, 200)
+	_out("      ум 1: съел коронованного в %d из 200" % t1)
+	check("слабый ИИ (ум 1) иногда проморгает победу (~40%)", t1 >= 90 and t1 <= 150)
+	var t30 := _crowned_taken(30, 200)
+	_out("      ум 30: съел коронованного в %d из 200" % t30)
+	check("ум 30 промаргивает реже (~16%)", t30 > t1 and t30 < 200)
 
 
 func test_ai90_does_not_hang_queen() -> void:

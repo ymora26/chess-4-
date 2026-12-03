@@ -17,6 +17,9 @@ static func apply_move(board: BoardState, move: Move) -> void:
 	piece.has_moved = true
 	if piece.data.rotating_direction:
 		piece.facing = (piece.facing + 1) % 4
+		# Уткнулся стрелкой в край доски — разворачивается на 180°.
+		if _faces_edge(board, piece):
+			piece.facing = (piece.facing + 2) % 4
 	if move.is_promotion:
 		piece.data = move.promote_to if move.promote_to != null else piece.data.promotion_default
 
@@ -50,6 +53,16 @@ static func winner_by_material(board: BoardState) -> int:
 	if board.material(BoardState.PLAYER) > board.material(BoardState.ENEMY):
 		return BoardState.PLAYER
 	return BoardState.ENEMY
+
+
+## Смотрит ли поворотная фигура прямо в край доски (первая клетка по направлению — за доской).
+static func _faces_edge(board: BoardState, piece: PieceInstance) -> bool:
+	var fy := board.forward_y(piece.side)
+	for rule in piece.get_rules():
+		for d in rule.get_dirs():
+			if board.in_bounds(piece.pos + MoveGen.to_board_dir(d, fy, piece.facing)):
+				return false
+	return true
 
 
 # --- События -----------------------------------------------------------------

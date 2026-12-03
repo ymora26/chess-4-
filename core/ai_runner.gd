@@ -41,8 +41,13 @@ func cancel() -> void:
 
 func stats_text() -> String:
 	var s := search
+	var text := ""
 	if s.reason != "search":
-		return "ИИ (ум %d): %s" % [s.params.level, {"random": "случайный ход", "crowned": "берёт коронованного", "only": "единственный ход", "none": "нет ходов", "cancelled": "прерван"}.get(s.reason, s.reason)]
-	return "ИИ (ум %d): %d позиций, %d мс, глубина %d/%d%s" % [
-		s.params.level, s.nodes, s.elapsed_ms, s.reached_depth, s.params.depth,
-		"" if uses_thread else ", без потока"]
+		text = "ИИ (ум %d): %s" % [s.params.level, {"random": "случайный ход", "crowned": "берёт коронованного", "only": "единственный ход", "none": "нет ходов", "cancelled": "прерван"}.get(s.reason, s.reason)]
+	else:
+		text = "ИИ (ум %d): %d позиций, %d мс, глубина %d/%d%s" % [
+			s.params.level, s.nodes, s.elapsed_ms, s.reached_depth, s.params.depth,
+			"" if uses_thread else ", без потока"]
+	if s.missed_win:
+		text += " — проморгал победу!"
+	return text

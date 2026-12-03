@@ -27,6 +27,8 @@ var nodes := 0
 var elapsed_ms := 0
 var reached_depth := 0
 var reason := ""  # как выбран ход: search / random / crowned / only
+## Слабый ИИ «проморгал» взятие коронованного в этот ход.
+var missed_win := false
 
 var _started_ms := 0
 var _deadline_ms := 0
@@ -60,10 +62,19 @@ func begin() -> void:
 	if _root_moves.size() == 1:
 		_finish(_root_moves[0], "only")
 		return
-	# Коронованный под боем — съесть его всегда (на любом уме).
+	# Коронованный под боем: слабый ИИ может этого не заметить (тогда в этот ход
+	# таких взятий для него нет), остальные съедают сразу.
+	var wins: Array[Move] = []
 	for m in _root_moves:
 		if _captures_crowned(root, m):
-			_finish(m, "crowned")
+			wins.append(m)
+	if not wins.is_empty():
+		if wins.size() < _root_moves.size() and rng.randf() < params.miss_win_chance:
+			missed_win = true
+			for m in wins:
+				_root_moves.erase(m)
+		else:
+			_finish(wins[0], "crowned")
 			return
 	if rng.randf() < params.random_chance:
 		_finish(_root_moves[rng.randi() % _root_moves.size()], "random")
