@@ -102,5 +102,5 @@ drop_slots_max = 0
 display_name = "Ксардас"
 ante = 3
 blind = 2
-ai_level = 70
+ai_level = 100
 entries = Array[ExtResource("2_isttl")]([SubResource("Resource_xbmm3"), SubResource("Resource_6polh"), SubResource("Resource_awatf"), SubResource("Resource_2jc1i"), SubResource("Resource_o0tvy"), SubResource("Resource_hy1yh"), SubResource("Resource_cm0g2"), SubResource("Resource_c31q2"), SubResource("Resource_s0177"), SubResource("Resource_nt8nx"), SubResource("Resource_7a6xq"), SubResource("Resource_swbf2"), SubResource("Resource_yl26e"), SubResource("Resource_i61fh"), SubResource("Resource_evwhn"), SubResource("Resource_pfqmd")])
