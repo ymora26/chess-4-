@@ -1,11 +1,15 @@
 extends Node
 ## Состояние забега. Автозагрузка «RunState».
-## Войско, яйцо инкубатора и т.д. появятся на этапе 6.
+## Войско игрока, карточки статусов, деньги, анте/блайнд, текущий противник.
 
 enum Blind { SMALL, BIG, BOSS }
 
 ## Все фигуры игры (выбор превращения, позже — магазин).
 const PIECES: PieceLibrary = preload("res://data/piece_library.tres")
+## Все войска врагов.
+const ARMIES: ArmyLibrary = preload("res://data/army_library.tres")
+const CROWNED: StatusData = preload("res://data/statuses/crowned.tres")
+
 const ANTE_COUNT := 3
 const BLIND_NAMES := {
 	Blind.SMALL: "Малый блайнд",
@@ -18,12 +22,8 @@ const TIMER_MINUTES := [
 	[4, 5, 6],
 	[5, 6, 7],
 ]
-## Ум ИИ врага: [анте][блайнд]. Временный — на этапе 6 берётся из ArmyData.
-const AI_LEVELS := [
-	[10, 20, 35],
-	[30, 45, 60],
-	[55, 70, 90],
-]
+## Сколько рядов доски занимает войско.
+const ARMY_ROWS := 2
 
 var ante: int = 1
 var blind: Blind = Blind.SMALL
@@ -34,9 +34,18 @@ var money: int = 0:
 var last_battle_won: bool = false
 var run_active: bool = false
 
+## Войско игрока.
+var army: Array[ArmyPiece] = []
+## Карточки статусов, которые есть у игрока (каждая — максимум на одной фигуре).
+var status_cards: Array[StatusData] = []
+## Противник текущего блайнда (выбирается при входе в редактор войска).
+var current_enemy: ArmyData
+## Яйцо инкубатора (этап 7).
+var egg: Variant = null
+
 ## Текущая (или последняя) партия.
 var battle: BattleSetup
-## Итог последней партии: {won, winner, reason, player_material, enemy_material, time_left, time_limit}.
+## Итог последней партии: {won, winner, reason, reason_text, player_material, enemy_material, time_left, time_limit, lost}.
 var last_result: Dictionary = {}
 
 
@@ -46,15 +55,163 @@ func start_new_run() -> void:
 	money = 0
 	last_battle_won = false
 	run_active = true
+	current_enemy = null
+	egg = null
+	battle = null
+	last_result = {}
+	_make_starting_army()
 	GameEvents.run_started.emit()
 
 
-## Подготовить партию текущего блайнда забега.
+## Старт: король (коронованный), слон, конь, 3 пешки — по центру своих рядов.
+func _make_starting_army() -> void:
+	army.clear()
+	status_cards = [CROWNED]
+	var c := board_size() / 2
+	army.append(ArmyPiece.new(PIECES.get_by_id(&"knight"), Vector2i(c - 1, 0)))
+	army.append(ArmyPiece.new(PIECES.get_by_id(&"king"), Vector2i(c, 0), null, CROWNED))
+	army.append(ArmyPiece.new(PIECES.get_by_id(&"bishop"), Vector2i(c + 1, 0)))
+	for x in [c - 1, c, c + 1]:
+		army.append(ArmyPiece.new(PIECES.get_by_id(&"pawn"), Vector2i(x, 1)))
+
+
+# --- Войско ------------------------------------------------------------------
+
+## Лимит войска = 2 ряда доски.
+func army_limit() -> int:
+	return ARMY_ROWS * board_size()
+
+
+func piece_at_slot(slot: Vector2i) -> ArmyPiece:
+	for ap in army:
+		if ap.slot == slot:
+			return ap
+	return null
+
+
+func reserve() -> Array[ArmyPiece]:
+	var result: Array[ArmyPiece] = []
+	for ap in army:
+		if not ap.is_placed():
+			result.append(ap)
+	return result
+
+
+## Переставить фигуру на клетку (или в запас). Если клетка занята — фигуры меняются местами.
+func move_piece(ap: ArmyPiece, slot: Vector2i) -> void:
+	if slot != ArmyPiece.RESERVE:
+		var other := piece_at_slot(slot)
+		if other != null and other != ap:
+			other.slot = ap.slot
+	ap.slot = slot
+
+
+## Первая свободная клетка (сначала задний ряд) или RESERVE.
+func free_slot() -> Vector2i:
+	for row in ARMY_ROWS:
+		for x in board_size():
+			if piece_at_slot(Vector2i(x, row)) == null:
+				return Vector2i(x, row)
+	return ArmyPiece.RESERVE
+
+
+## Добавить фигуру в войско (магазин, инкубатор). Встаёт на свободную клетку или в запас.
+func add_to_army(data: PieceData, spell: SpellData = null) -> ArmyPiece:
+	var ap := ArmyPiece.new(data, free_slot(), spell)
+	army.append(ap)
+	return ap
+
+
+## Продать фигуру. Коронованного продать нельзя. Карточка статуса остаётся у игрока.
+func sell(ap: ArmyPiece) -> String:
+	if ap.status == CROWNED:
+		return "Коронованного продать нельзя"
+	money += ap.sell_price()
+	army.erase(ap)
+	return ""
+
+
+func status_holder(status: StatusData) -> ArmyPiece:
+	for ap in army:
+		if ap.status == status:
+			return ap
+	return null
+
+
+## Дать карточку статуса фигуре. С прошлой фигуры этот статус снимается.
+func assign_status(ap: ArmyPiece, status: StatusData) -> String:
+	if ap.status == status:
+		return ""
+	if ap.status == CROWNED:
+		return "Сначала перенесите корону на другую фигуру"
+	var err := Loadout.status_error(ap.data, ap.spell, status)
+	if err != "":
+		return err
+	var prev := status_holder(status)
+	if prev != null:
+		prev.status = null
+	ap.status = status
+	return ""
+
+
+## Снять карточку статуса (вернуть в колоду). Корону снять нельзя — только перенести.
+func unassign_status(status: StatusData) -> String:
+	if status == CROWNED:
+		return "Корону нельзя снять — перенесите её на другую фигуру"
+	var holder := status_holder(status)
+	if holder != null:
+		holder.status = null
+	return ""
+
+
+## Что мешает начать партию ("" — можно).
+func army_error() -> String:
+	if army.size() > army_limit():
+		return "Слишком много фигур: %d из %d — продайте лишние" % [army.size(), army_limit()]
+	var waiting := reserve().size()
+	if waiting > 0:
+		return "Расставьте все фигуры (в запасе: %d)" % waiting
+	var statuses: Array = []
+	for ap in army:
+		statuses.append(ap.status)
+		var err := Loadout.spell_error(ap.data, ap.spell, ap.status)
+		if err != "":
+			return "%s: %s" % [ap.data.display_name, err]
+	return Loadout.army_status_error(statuses)
+
+
+# --- Партии ------------------------------------------------------------------
+
+## Выбрать противника текущего блайнда (случайный из вариантов).
+func pick_enemy() -> void:
+	var options := ARMIES.candidates(ante, blind)
+	if options.is_empty():
+		push_error("Нет войск для анте %d, блайнд %d" % [ante, blind])
+		current_enemy = null
+		return
+	current_enemy = options.pick_random()
+
+
+## Подготовить партию текущего блайнда забега: войско игрока против current_enemy.
 func start_run_battle() -> void:
-	battle = BattleFactory.starter_battle(board_size())
-	battle.title = stage_title()
-	battle.time_limit = time_limit_seconds()
-	battle.enemy_ai_level = AI_LEVELS[ante - 1][blind]
+	if current_enemy == null:
+		pick_enemy()
+	var n := board_size()
+	var s := BattleSetup.new()
+	s.size = Vector2i(n, n)
+	s.title = "%s — %s" % [stage_title(), current_enemy.display_name]
+	s.time_limit = time_limit_seconds()
+	s.player_ai_level = 0
+	s.enemy_ai_level = current_enemy.ai_level
+	for ap in army:
+		if ap.is_placed() and ap.slot.x < n:
+			s.add(BoardState.PLAYER, ap.data, Vector2i(ap.slot.x, n - 1 - ap.slot.y), ap.spell, ap.status, ap)
+	for e in current_enemy.entries:
+		if e.cell.x >= n or e.cell.y >= ARMY_ROWS:
+			push_warning("%s: клетка %s не помещается на доску %d×%d" % [current_enemy.display_name, e.cell, n, n])
+			continue
+		s.add(BoardState.ENEMY, e.piece, Vector2i(e.cell.x, e.cell.y), e.spell, e.status)
+	battle = s
 
 
 ## Тестовая партия из меню.
@@ -68,6 +225,9 @@ func finish_battle(result: Dictionary) -> void:
 	if battle != null and battle.is_debug:
 		GameEvents.battle_finished.emit(result.won)
 		return
+	# Погибшие возвращаются, кроме кристальных.
+	for ap in result.get("lost", []):
+		army.erase(ap)
 	report_battle_result(result.won)
 
 
@@ -93,6 +253,7 @@ func advance_blind() -> void:
 		blind = Blind.SMALL
 	else:
 		blind = (blind + 1) as Blind
+	current_enemy = null
 
 
 ## Размер доски: анте 1 — 6, анте 2 — 7, анте 3 — 8.

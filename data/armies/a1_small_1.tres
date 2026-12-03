@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ArmyData" format=3]
+
+[ext_resource type="Script" path="res://core/army_entry.gd" id="1_7stni"]
+[ext_resource type="Resource" path="res://data/pieces/king.tres" id="2_mq8n1"]
+[ext_resource type="Resource" path="res://data/statuses/crowned.tres" id="3_tqun5"]
+[ext_resource type="Resource" path="res://data/pieces/rook.tres" id="4_vtadg"]
+[ext_resource type="Resource" path="res://data/pieces/pawn.tres" id="5_ri6xr"]
+[ext_resource type="Script" path="res://core/army_data.gd" id="6_m6u2k"]
+
+[sub_resource type="Resource" id="Resource_ci4fv"]
+script = ExtResource("1_7stni")
+piece = ExtResource("2_mq8n1")
+cell = Vector2i(3, 0)
+status = ExtResource("3_tqun5")
+
+[sub_resource type="Resource" id="Resource_1srqn"]
+script = ExtResource("1_7stni")
+piece = ExtResource("4_vtadg")
+cell = Vector2i(2, 0)
+
+[sub_resource type="Resource" id="Resource_4oks5"]
+script = ExtResource("1_7stni")
+piece = ExtResource("5_ri6xr")
+cell = Vector2i(2, 1)
+
+[sub_resource type="Resource" id="Resource_3c62e"]
+script = ExtResource("1_7stni")
+piece = ExtResource("5_ri6xr")
+cell = Vector2i(3, 1)
+
+[sub_resource type="Resource" id="Resource_7j2fv"]
+script = ExtResource("1_7stni")
+piece = ExtResource("5_ri6xr")
+cell = Vector2i(4, 1)
+
+[resource]
+script = ExtResource("6_m6u2k")
+display_name = "Пешечный патруль"
+ai_level = 10
+entries = Array[ExtResource("1_7stni")]([SubResource("Resource_ci4fv"), SubResource("Resource_1srqn"), SubResource("Resource_4oks5"), SubResource("Resource_3c62e"), SubResource("Resource_7j2fv")])

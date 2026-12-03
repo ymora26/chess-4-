@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="ArmyData" format=3]
+
+[ext_resource type="Script" path="res://core/army_entry.gd" id="1_s7h50"]
+[ext_resource type="Resource" path="res://data/pieces/king.tres" id="2_eke6k"]
+[ext_resource type="Resource" path="res://data/statuses/crowned.tres" id="3_ewffj"]
+[ext_resource type="Resource" path="res://data/pieces/rook.tres" id="4_ly6qi"]
+[ext_resource type="Resource" path="res://data/pieces/knight.tres" id="5_8p21s"]
+[ext_resource type="Resource" path="res://data/pieces/bishop.tres" id="6_pj4o5"]
+[ext_resource type="Resource" path="res://data/pieces/pawn.tres" id="7_k6u02"]
+[ext_resource type="Script" path="res://core/army_data.gd" id="8_ujj5e"]
+
+[sub_resource type="Resource" id="Resource_gvbk6"]
+script = ExtResource("1_s7h50")
+piece = ExtResource("2_eke6k")
+cell = Vector2i(3, 0)
+status = ExtResource("3_ewffj")
+
+[sub_resource type="Resource" id="Resource_044tl"]
+script = ExtResource("1_s7h50")
+piece = ExtResource("4_ly6qi")
+
+[sub_resource type="Resource" id="Resource_u4o2k"]
+script = ExtResource("1_s7h50")
+piece = ExtResource("5_8p21s")
+cell = Vector2i(2, 0)
+
+[sub_resource type="Resource" id="Resource_t6qce"]
+script = ExtResource("1_s7h50")
+piece = ExtResource("6_pj4o5")
+cell = Vector2i(4, 0)
+
+[sub_resource type="Resource" id="Resource_5xjqu"]
+script = ExtResource("1_s7h50")
+piece = ExtResource("7_k6u02")
+cell = Vector2i(1, 1)
+
+[sub_resource type="Resource" id="Resource_cfc1u"]
+script = ExtResource("1_s7h50")
+piece = ExtResource("7_k6u02")
+cell = Vector2i(2, 1)
+
+[sub_resource type="Resource" id="Resource_ldkjt"]
+script = ExtResource("1_s7h50")
+piece = ExtResource("7_k6u02")
+cell = Vector2i(3, 1)
+
+[sub_resource type="Resource" id="Resource_0h63n"]
+script = ExtResource("1_s7h50")
+piece = ExtResource("7_k6u02")
+cell = Vector2i(4, 1)
+
+[resource]
+script = ExtResource("8_ujj5e")
+display_name = "Гарнизон"
+ante = 2
+ai_level = 30
+entries = Array[ExtResource("1_s7h50")]([SubResource("Resource_gvbk6"), SubResource("Resource_044tl"), SubResource("Resource_u4o2k"), SubResource("Resource_t6qce"), SubResource("Resource_5xjqu"), SubResource("Resource_cfc1u"), SubResource("Resource_ldkjt"), SubResource("Resource_0h63n")])

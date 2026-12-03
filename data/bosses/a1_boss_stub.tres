@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="BossData" format=3]
+
+[ext_resource type="Script" path="res://core/piece_data.gd" id="1_14fhs"]
+[ext_resource type="Script" path="res://core/army_entry.gd" id="2_spe5u"]
+[ext_resource type="Resource" path="res://data/pieces/king.tres" id="3_gvvyx"]
+[ext_resource type="Resource" path="res://data/statuses/crowned.tres" id="4_0p2bk"]
+[ext_resource type="Resource" path="res://data/pieces/rook.tres" id="5_13xm0"]
+[ext_resource type="Resource" path="res://data/pieces/knight.tres" id="6_db0wy"]
+[ext_resource type="Resource" path="res://data/pieces/bishop.tres" id="7_puoxa"]
+[ext_resource type="Resource" path="res://data/pieces/pawn.tres" id="8_06bl2"]
+[ext_resource type="Script" path="res://core/boss_data.gd" id="9_qwxfq"]
+
+[sub_resource type="Resource" id="Resource_pbcp3"]
+script = ExtResource("2_spe5u")
+piece = ExtResource("3_gvvyx")
+cell = Vector2i(3, 0)
+status = ExtResource("4_0p2bk")
+
+[sub_resource type="Resource" id="Resource_p5eoh"]
+script = ExtResource("2_spe5u")
+piece = ExtResource("5_13xm0")
+cell = Vector2i(5, 0)
+
+[sub_resource type="Resource" id="Resource_impml"]
+script = ExtResource("2_spe5u")
+piece = ExtResource("6_db0wy")
+cell = Vector2i(2, 0)
+
+[sub_resource type="Resource" id="Resource_nedf6"]
+script = ExtResource("2_spe5u")
+piece = ExtResource("7_puoxa")
+cell = Vector2i(4, 0)
+
+[sub_resource type="Resource" id="Resource_sjt4t"]
+script = ExtResource("2_spe5u")
+piece = ExtResource("8_06bl2")
+cell = Vector2i(2, 1)
+
+[sub_resource type="Resource" id="Resource_no3y7"]
+script = ExtResource("2_spe5u")
+piece = ExtResource("8_06bl2")
+cell = Vector2i(3, 1)
+
+[sub_resource type="Resource" id="Resource_8jy6w"]
+script = ExtResource("2_spe5u")
+piece = ExtResource("8_06bl2")
+cell = Vector2i(4, 1)
+
+[resource]
+script = ExtResource("9_qwxfq")
+description = "Заглушка босса — настоящий босс появится на этапе 8."
+drop_slots = 0
+display_name = "Босс анте 1 (заглушка)"
+blind = 2
+ai_level = 35
+entries = Array[ExtResource("2_spe5u")]([SubResource("Resource_pbcp3"), SubResource("Resource_p5eoh"), SubResource("Resource_impml"), SubResource("Resource_nedf6"), SubResource("Resource_sjt4t"), SubResource("Resource_no3y7"), SubResource("Resource_8jy6w")])

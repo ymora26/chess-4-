@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="ArmyData" format=3]
+
+[ext_resource type="Script" path="res://core/army_entry.gd" id="1_aguqw"]
+[ext_resource type="Resource" path="res://data/pieces/king.tres" id="2_shrsb"]
+[ext_resource type="Resource" path="res://data/statuses/crowned.tres" id="3_67gdu"]
+[ext_resource type="Resource" path="res://data/pieces/queen.tres" id="4_wuk4a"]
+[ext_resource type="Resource" path="res://data/pieces/bishop.tres" id="5_to756"]
+[ext_resource type="Resource" path="res://data/pieces/pawn.tres" id="6_pu7ue"]
+[ext_resource type="Script" path="res://core/army_data.gd" id="7_v104p"]
+
+[sub_resource type="Resource" id="Resource_1ito2"]
+script = ExtResource("1_aguqw")
+piece = ExtResource("2_shrsb")
+cell = Vector2i(3, 0)
+status = ExtResource("3_67gdu")
+
+[sub_resource type="Resource" id="Resource_kkuw3"]
+script = ExtResource("1_aguqw")
+piece = ExtResource("4_wuk4a")
+cell = Vector2i(4, 0)
+
+[sub_resource type="Resource" id="Resource_lfppr"]
+script = ExtResource("1_aguqw")
+piece = ExtResource("5_to756")
+cell = Vector2i(2, 0)
+
+[sub_resource type="Resource" id="Resource_ebodo"]
+script = ExtResource("1_aguqw")
+piece = ExtResource("6_pu7ue")
+cell = Vector2i(2, 1)
+
+[sub_resource type="Resource" id="Resource_6vl5u"]
+script = ExtResource("1_aguqw")
+piece = ExtResource("6_pu7ue")
+cell = Vector2i(3, 1)
+
+[sub_resource type="Resource" id="Resource_yagey"]
+script = ExtResource("1_aguqw")
+piece = ExtResource("6_pu7ue")
+cell = Vector2i(4, 1)
+
+[resource]
+script = ExtResource("7_v104p")
+display_name = "Ферзевая свита"
+ante = 2
+ai_level = 30
+entries = Array[ExtResource("1_aguqw")]([SubResource("Resource_1ito2"), SubResource("Resource_kkuw3"), SubResource("Resource_lfppr"), SubResource("Resource_ebodo"), SubResource("Resource_6vl5u"), SubResource("Resource_yagey")])

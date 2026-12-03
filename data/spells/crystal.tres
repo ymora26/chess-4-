@@ -17,3 +17,4 @@ cost = 5
 icon = ExtResource("3_tgy55")
 effect = SubResource("Resource_fmj5k")
 forbid_crowned = true
+lost_on_death = true

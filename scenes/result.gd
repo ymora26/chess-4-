@@ -9,6 +9,12 @@ func _ready() -> void:
 	if not r.is_empty():
 		details = "%s\nМатериал: %d : %d\nОсталось времени: %s" % [
 			r.reason_text, r.player_material, r.enemy_material, _fmt_time(r.time_left)]
+	var lost: Array = r.get("lost", [])
+	if not lost.is_empty() and not RunState.battle.is_debug:
+		var names: PackedStringArray = []
+		for ap in lost:
+			names.append(ap.title())
+		details += "\nНавсегда потеряны: " + ", ".join(names)
 	%RewardLabel.text = details
 
 	if debug:

@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="ArmyData" format=3]
+
+[ext_resource type="Script" path="res://core/army_entry.gd" id="1_t1b6t"]
+[ext_resource type="Resource" path="res://data/pieces/king.tres" id="2_y5ji1"]
+[ext_resource type="Resource" path="res://data/statuses/crowned.tres" id="3_jjg1h"]
+[ext_resource type="Resource" path="res://data/pieces/queen.tres" id="4_ravcc"]
+[ext_resource type="Resource" path="res://data/pieces/rook.tres" id="5_cmebu"]
+[ext_resource type="Resource" path="res://data/pieces/knight.tres" id="6_805no"]
+[ext_resource type="Resource" path="res://data/pieces/bishop.tres" id="7_nklcm"]
+[ext_resource type="Resource" path="res://data/pieces/pawn.tres" id="8_ogxy5"]
+[ext_resource type="Script" path="res://core/army_data.gd" id="9_d6pd4"]
+
+[sub_resource type="Resource" id="Resource_lvadk"]
+script = ExtResource("1_t1b6t")
+piece = ExtResource("2_y5ji1")
+cell = Vector2i(4, 0)
+status = ExtResource("3_jjg1h")
+
+[sub_resource type="Resource" id="Resource_hf06t"]
+script = ExtResource("1_t1b6t")
+piece = ExtResource("4_ravcc")
+cell = Vector2i(3, 0)
+
+[sub_resource type="Resource" id="Resource_pyd1l"]
+script = ExtResource("1_t1b6t")
+piece = ExtResource("5_cmebu")
+
+[sub_resource type="Resource" id="Resource_ipm8i"]
+script = ExtResource("1_t1b6t")
+piece = ExtResource("6_805no")
+cell = Vector2i(1, 0)
+
+[sub_resource type="Resource" id="Resource_erwta"]
+script = ExtResource("1_t1b6t")
+piece = ExtResource("7_nklcm")
+cell = Vector2i(2, 0)
+
+[sub_resource type="Resource" id="Resource_jht6g"]
+script = ExtResource("1_t1b6t")
+piece = ExtResource("8_ogxy5")
+cell = Vector2i(2, 1)
+
+[sub_resource type="Resource" id="Resource_s1soh"]
+script = ExtResource("1_t1b6t")
+piece = ExtResource("8_ogxy5")
+cell = Vector2i(3, 1)
+
+[sub_resource type="Resource" id="Resource_aybgs"]
+script = ExtResource("1_t1b6t")
+piece = ExtResource("8_ogxy5")
+cell = Vector2i(4, 1)
+
+[sub_resource type="Resource" id="Resource_co24j"]
+script = ExtResource("1_t1b6t")
+piece = ExtResource("8_ogxy5")
+cell = Vector2i(5, 1)
+
+[resource]
+script = ExtResource("9_d6pd4")
+display_name = "Полк"
+ante = 3
+ai_level = 55
+entries = Array[ExtResource("1_t1b6t")]([SubResource("Resource_lvadk"), SubResource("Resource_hf06t"), SubResource("Resource_pyd1l"), SubResource("Resource_ipm8i"), SubResource("Resource_erwta"), SubResource("Resource_jht6g"), SubResource("Resource_s1soh"), SubResource("Resource_aybgs"), SubResource("Resource_co24j")])

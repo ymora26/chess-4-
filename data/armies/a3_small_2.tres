@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="ArmyData" format=3]
+
+[ext_resource type="Script" path="res://core/army_entry.gd" id="1_j4s4k"]
+[ext_resource type="Resource" path="res://data/pieces/king.tres" id="2_1c8jg"]
+[ext_resource type="Resource" path="res://data/statuses/crowned.tres" id="3_ukxmu"]
+[ext_resource type="Resource" path="res://data/pieces/rook.tres" id="4_svpxt"]
+[ext_resource type="Resource" path="res://data/pieces/knight.tres" id="5_krt44"]
+[ext_resource type="Resource" path="res://data/pieces/bishop.tres" id="6_rtrtf"]
+[ext_resource type="Resource" path="res://data/pieces/pawn.tres" id="7_arqrs"]
+[ext_resource type="Script" path="res://core/army_data.gd" id="8_qn3wl"]
+
+[sub_resource type="Resource" id="Resource_5pgfd"]
+script = ExtResource("1_j4s4k")
+piece = ExtResource("2_1c8jg")
+cell = Vector2i(4, 0)
+status = ExtResource("3_ukxmu")
+
+[sub_resource type="Resource" id="Resource_fqd6e"]
+script = ExtResource("1_j4s4k")
+piece = ExtResource("4_svpxt")
+
+[sub_resource type="Resource" id="Resource_cg2x2"]
+script = ExtResource("1_j4s4k")
+piece = ExtResource("4_svpxt")
+cell = Vector2i(7, 0)
+
+[sub_resource type="Resource" id="Resource_eqb33"]
+script = ExtResource("1_j4s4k")
+piece = ExtResource("5_krt44")
+cell = Vector2i(1, 0)
+
+[sub_resource type="Resource" id="Resource_chq1x"]
+script = ExtResource("1_j4s4k")
+piece = ExtResource("5_krt44")
+cell = Vector2i(6, 0)
+
+[sub_resource type="Resource" id="Resource_461fn"]
+script = ExtResource("1_j4s4k")
+piece = ExtResource("6_rtrtf")
+cell = Vector2i(2, 0)
+
+[sub_resource type="Resource" id="Resource_h6kvd"]
+script = ExtResource("1_j4s4k")
+piece = ExtResource("6_rtrtf")
+cell = Vector2i(5, 0)
+
+[sub_resource type="Resource" id="Resource_7ox0d"]
+script = ExtResource("1_j4s4k")
+piece = ExtResource("7_arqrs")
+cell = Vector2i(3, 1)
+
+[sub_resource type="Resource" id="Resource_3c5bq"]
+script = ExtResource("1_j4s4k")
+piece = ExtResource("7_arqrs")
+cell = Vector2i(4, 1)
+
+[resource]
+script = ExtResource("8_qn3wl")
+display_name = "Без королевы"
+ante = 3
+ai_level = 55
+entries = Array[ExtResource("1_j4s4k")]([SubResource("Resource_5pgfd"), SubResource("Resource_fqd6e"), SubResource("Resource_cg2x2"), SubResource("Resource_eqb33"), SubResource("Resource_chq1x"), SubResource("Resource_461fn"), SubResource("Resource_h6kvd"), SubResource("Resource_7ox0d"), SubResource("Resource_3c5bq")])

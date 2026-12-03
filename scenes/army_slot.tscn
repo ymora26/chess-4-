@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/army_slot.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/piece_view.tscn" id="2_view"]
+
+[node name="ArmySlot" type="PanelContainer"]
+custom_minimum_size = Vector2(80, 80)
+script = ExtResource("1_script")
+
+[node name="PieceView" parent="." instance=ExtResource("2_view")]
+layout_mode = 2

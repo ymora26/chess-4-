@@ -12,6 +12,8 @@ extends Resource
 ## Дополнительные ходы (конский шаг).
 @export var extra_moves: Array[MoveRule] = []
 @export var effect: PieceEffect
+## Если фигура погибнет — навсегда исчезает из войска (кристальная).
+@export var lost_on_death: bool = false
 
 @export_group("Ограничения")
 ## Нельзя наложить на коронованного (кристальная).

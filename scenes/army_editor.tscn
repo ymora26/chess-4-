@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/army_editor.gd" id="1_script"]
+[ext_resource type="Script" path="res://ui/drop_zone.gd" id="2_drop"]
+[ext_resource type="PackedScene" path="res://ui/piece_info_panel.tscn" id="3_info"]
 
 [node name="ArmyEditor" type="Control"]
 layout_mode = 3
@@ -20,54 +22,163 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.12, 0.15, 0.13, 1)
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Layout" type="VBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 12.0
+offset_right = -16.0
+offset_bottom = -12.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/separation = 8
 
-[node name="VBox" type="VBoxContainer" parent="Center"]
+[node name="TopBar" type="HBoxContainer" parent="Layout"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Title" type="Label" parent="Layout/TopBar"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Редактор войска"
+
+[node name="StageLabel" type="Label" parent="Layout/TopBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text = "Анте 1 / 3 — Малый блайнд"
+
+[node name="MoneyLabel" type="Label" parent="Layout/TopBar"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Монеты: 0"
+
+[node name="EnemyLabel" type="Label" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.75, 0.6, 1)
+text = "Противник: ..."
+
+[node name="Main" type="HBoxContainer" parent="Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="Left" type="VBoxContainer" parent="Layout/Main"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="RowsTitle" type="Label" parent="Layout/Main/Left"]
+layout_mode = 2
+text = "Ваши ряды (сверху — передний). Перетаскивайте фигуры; клик — информация."
+
+[node name="CountLabel" type="Label" parent="Layout/Main/Left"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.7)
+layout_mode = 2
+text = "Фигур: 6 / 12"
+
+[node name="GridCenter" type="CenterContainer" parent="Layout/Main/Left"]
+layout_mode = 2
+
+[node name="Grid" type="GridContainer" parent="Layout/Main/Left/GridCenter"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 0
+theme_override_constants/v_separation = 0
+columns = 6
+
+[node name="ReserveTitle" type="Label" parent="Layout/Main/Left"]
+layout_mode = 2
+text = "Запас (сюда можно убрать фигуру):"
+
+[node name="ReserveZone" type="PanelContainer" parent="Layout/Main/Left"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 92)
+layout_mode = 2
+script = ExtResource("2_drop")
+
+[node name="ReserveBox" type="HFlowContainer" parent="Layout/Main/Left/ReserveZone"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ReserveHint" type="Label" parent="Layout/Main/Left/ReserveZone"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.4)
+layout_mode = 2
+mouse_filter = 2
+text = "пусто"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CardsTitle" type="Label" parent="Layout/Main/Left"]
+layout_mode = 2
+text = "Карточки статусов: перетащите на фигуру; сюда — снять статус (корону можно только перенести)."
+
+[node name="CardsZone" type="PanelContainer" parent="Layout/Main/Left"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+script = ExtResource("2_drop")
+accepts = PackedStringArray("card")
+
+[node name="CardsBox" type="HBoxContainer" parent="Layout/Main/Left/CardsZone"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Right" type="VBoxContainer" parent="Layout/Main"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="InfoPanel" parent="Layout/Main/Right" instance=ExtResource("3_info")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="SellButton" type="Button" parent="Layout/Main/Right"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Продать за 1"
+
+[node name="BottomBar" type="HBoxContainer" parent="Layout"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Title" type="Label" parent="Center/VBox"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 40
-text = "Редактор войска"
-horizontal_alignment = 1
-
-[node name="StageLabel" type="Label" parent="Center/VBox"]
+[node name="MessageLabel" type="Label" parent="Layout/BottomBar"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "Анте 1 / 3 — Малый блайнд"
-horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
+text = "сообщение"
 
-[node name="MoneyLabel" type="Label" parent="Center/VBox"]
+[node name="ErrorLabel" type="Label" parent="Layout/BottomBar"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Монеты: 0"
-horizontal_alignment = 1
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.45, 0.45, 1)
+text = "ошибка"
+horizontal_alignment = 2
 
-[node name="Placeholder" type="Label" parent="Center/VBox"]
-modulate = Color(1, 1, 1, 0.5)
+[node name="MenuButton" type="Button" parent="Layout/BottomBar"]
+custom_minimum_size = Vector2(140, 48)
 layout_mode = 2
-text = "(здесь будет расстановка фигур — этап 6)"
-horizontal_alignment = 1
-
-[node name="FightButton" type="Button" parent="Center/VBox"]
-custom_minimum_size = Vector2(260, 52)
-layout_mode = 2
-size_flags_horizontal = 4
-text = "В бой"
-
-[node name="MenuButton" type="Button" parent="Center/VBox"]
-custom_minimum_size = Vector2(260, 52)
-layout_mode = 2
-size_flags_horizontal = 4
 text = "В меню"
 
-[connection signal="pressed" from="Center/VBox/FightButton" to="." method="_on_fight_pressed"]
-[connection signal="pressed" from="Center/VBox/MenuButton" to="." method="_on_menu_pressed"]
+[node name="FightButton" type="Button" parent="Layout/BottomBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "В бой"
+
+[connection signal="pressed" from="Layout/Main/Right/SellButton" to="." method="_on_sell_pressed"]
+[connection signal="pressed" from="Layout/BottomBar/MenuButton" to="." method="_on_menu_pressed"]
+[connection signal="pressed" from="Layout/BottomBar/FightButton" to="." method="_on_fight_pressed"]

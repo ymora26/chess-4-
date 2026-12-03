@@ -548,6 +548,124 @@ func test_ai_respects_provocateur_and_stone() -> void:
 	check("ИИ соблюдает провокатора (и каменную)", s.result.to == Vector2i(0, 3), "ход %s" % s.result)
 
 
+# --- Забег и войско ----------------------------------------------------------
+
+func test_run_starting_army() -> void:
+	RunState.start_new_run()
+	var ids := []
+	for ap in RunState.army:
+		ids.append(String(ap.data.id))
+	ids.sort()
+	check("старт: король, слон, конь, 3 пешки", ids == ["bishop", "king", "knight", "pawn", "pawn", "pawn"], str(ids))
+	check("старт: король коронованный, войско готово к бою", RunState.status_holder(CROWNED).data == KING and RunState.army_error() == "", RunState.army_error())
+	check("лимит войска анте 1 = 12", RunState.army_limit() == 12)
+
+
+func test_run_move_and_swap() -> void:
+	RunState.start_new_run()
+	var king := RunState.status_holder(CROWNED)
+	var knight := RunState.piece_at_slot(Vector2i(2, 0))
+	RunState.move_piece(king, Vector2i(2, 0))
+	check("перестановка на занятую клетку меняет фигуры местами", king.slot == Vector2i(2, 0) and knight.slot == Vector2i(3, 0))
+	RunState.move_piece(knight, ArmyPiece.RESERVE)
+	check("фигура в запасе — в бой нельзя", RunState.army_error() != "")
+	RunState.move_piece(knight, Vector2i(0, 0))
+	check("расставили — снова можно", RunState.army_error() == "")
+
+
+func test_run_statuses_and_sell() -> void:
+	RunState.start_new_run()
+	RunState.status_cards.append(HEIR)
+	var bishop := RunState.piece_at_slot(Vector2i(4, 0))
+	var knight := RunState.piece_at_slot(Vector2i(2, 0))
+	check("наследник на слона", RunState.assign_status(bishop, HEIR) == "" and bishop.status == HEIR)
+	RunState.assign_status(knight, HEIR)
+	check("тот же статус на другую фигуру — с прошлой снимается", knight.status == HEIR and bishop.status == null)
+	check("корону нельзя снять", RunState.unassign_status(CROWNED) != "")
+	var king := RunState.status_holder(CROWNED)
+	check("корону нельзя заменить другим статусом", RunState.assign_status(king, HEIR) != "")
+	check("корону можно перенести", RunState.assign_status(bishop, CROWNED) == "" and king.status == null and bishop.is_placed())
+	check("коронованного нельзя продать", RunState.sell(bishop) != "")
+	knight.spell = CRYSTAL
+	check("корону нельзя на кристальную", RunState.assign_status(knight, CROWNED) != "")
+	var money := RunState.money
+	var price := knight.sell_price()  # (3 + 5) / 2 = 4, статус не считается
+	RunState.sell(knight)
+	check("продажа: 50%% общей стоимости без статуса, вниз (конь+кристальная = 4)", price == 4 and RunState.money == money + 4 and not RunState.army.has(knight))
+	check("после продажи карточка статуса осталась у игрока", RunState.status_cards.has(HEIR) and RunState.status_holder(HEIR) == null)
+	var pawn := RunState.piece_at_slot(Vector2i(3, 1))
+	check("пешку продать минимум за 1", pawn.sell_price() == 1)
+
+
+func test_run_limit() -> void:
+	RunState.start_new_run()
+	for i in 7:
+		RunState.add_to_army(PAWN)
+	check("13 фигур при лимите 12 — нельзя в бой", RunState.army.size() == 13 and RunState.army_error().begins_with("Слишком много"))
+
+
+func test_run_battle_setup() -> void:
+	RunState.start_new_run()
+	RunState.pick_enemy()
+	RunState.start_run_battle()
+	var b := RunState.battle.build_board()
+	check("партия анте 1: доска 6×6, у игрока 6 фигур", b.size == Vector2i(6, 6) and b.pieces_of(P).size() == 6)
+	check("материал врага малого блайнда анте 1 = 8", b.material(E) == 8)
+	check("король игрока стоит внизу", RunState.status_holder(CROWNED) != null and b.piece_at(Vector2i(3, 5)).is_crowned())
+	check("ум врага из войска", RunState.battle.enemy_ai_level == RunState.current_enemy.ai_level)
+
+
+func test_run_all_blinds_have_armies() -> void:
+	var ok := true
+	var bad := ""
+	for ante in [1, 2, 3]:
+		for blind in [0, 1, 2]:
+			var list := RunState.ARMIES.candidates(ante, blind)
+			if list.is_empty():
+				ok = false
+				bad += "%d/%d " % [ante, blind]
+			for a in list:
+				for e in a.entries:
+					if e.cell.x >= 5 + ante or e.cell.y > 1:
+						ok = false
+						bad += a.display_name + " "
+	check("у каждого блайнда есть войско, и оно помещается на доску", ok, bad)
+
+
+func test_run_crystal_lost() -> void:
+	RunState.start_new_run()
+	var knight := RunState.piece_at_slot(Vector2i(2, 0))
+	knight.spell = CRYSTAL
+	var bishop := RunState.piece_at_slot(Vector2i(4, 0))
+	RunState.pick_enemy()
+	RunState.start_run_battle()
+	var setup := RunState.battle
+	var b := setup.build_board()
+	# Убираем с доски кристального коня и слона (как будто их съели).
+	for id in setup.piece_refs.keys():
+		if setup.piece_refs[id] == knight or setup.piece_refs[id] == bishop:
+			b.remove_piece(b.get_piece(id))
+	var lost := setup.lost_refs(b)
+	check("погибшая кристальная — в списке потерь, обычная — нет", lost == [knight])
+	RunState.finish_battle({won = true, lost = lost})
+	check("после партии кристальная исчезла из войска, слон вернулся", not RunState.army.has(knight) and RunState.army.has(bishop))
+
+
+func test_run_progression() -> void:
+	RunState.start_new_run()
+	var seen := []
+	for i in 9:
+		seen.append("%d:%d:%d" % [RunState.ante, RunState.blind, RunState.board_size()])
+		RunState.report_battle_result(true)
+		if RunState.is_run_complete():
+			break
+		RunState.advance_blind()
+	check("9 партий: анте 1–3 × малый/большой/босс, доски 6/7/8, затем победа", seen.size() == 9 and seen[0] == "1:0:6" and seen[3] == "2:0:7" and seen[8] == "3:2:8" and RunState.is_run_complete(), str(seen))
+	RunState.start_new_run()
+	RunState.report_battle_result(false)
+	check("проигрыш — конец забега", not RunState.run_active)
+
+
 func test_turn_switches() -> void:
 	var b := BoardState.new(6, 6)
 	var r := b.add_piece(ROOK, P, Vector2i(0, 5))

@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="ArmyData" format=3]
+
+[ext_resource type="Script" path="res://core/army_entry.gd" id="1_8skor"]
+[ext_resource type="Resource" path="res://data/pieces/king.tres" id="2_fmu7f"]
+[ext_resource type="Resource" path="res://data/statuses/crowned.tres" id="3_g26nw"]
+[ext_resource type="Resource" path="res://data/pieces/knight.tres" id="4_01iln"]
+[ext_resource type="Resource" path="res://data/pieces/bishop.tres" id="5_b8mv7"]
+[ext_resource type="Resource" path="res://data/pieces/pawn.tres" id="6_ir85h"]
+[ext_resource type="Script" path="res://core/army_data.gd" id="7_3crdd"]
+
+[sub_resource type="Resource" id="Resource_wqntb"]
+script = ExtResource("1_8skor")
+piece = ExtResource("2_fmu7f")
+cell = Vector2i(3, 0)
+status = ExtResource("3_g26nw")
+
+[sub_resource type="Resource" id="Resource_ga8qp"]
+script = ExtResource("1_8skor")
+piece = ExtResource("4_01iln")
+cell = Vector2i(2, 0)
+
+[sub_resource type="Resource" id="Resource_y4lj1"]
+script = ExtResource("1_8skor")
+piece = ExtResource("5_b8mv7")
+cell = Vector2i(4, 0)
+
+[sub_resource type="Resource" id="Resource_yjunc"]
+script = ExtResource("1_8skor")
+piece = ExtResource("6_ir85h")
+cell = Vector2i(2, 1)
+
+[sub_resource type="Resource" id="Resource_1qkuc"]
+script = ExtResource("1_8skor")
+piece = ExtResource("6_ir85h")
+cell = Vector2i(4, 1)
+
+[resource]
+script = ExtResource("7_3crdd")
+display_name = "Лёгкая разведка"
+ai_level = 10
+entries = Array[ExtResource("1_8skor")]([SubResource("Resource_wqntb"), SubResource("Resource_ga8qp"), SubResource("Resource_y4lj1"), SubResource("Resource_yjunc"), SubResource("Resource_1qkuc")])
