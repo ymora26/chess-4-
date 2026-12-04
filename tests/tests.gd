@@ -1489,3 +1489,31 @@ func test_no_promotion_to_pawns() -> void:
 	m.promote_to = PAWN
 	Rules.apply_move(b2, m)
 	check("выбор пешки при превращении не проходит — ферзь", e.data == QUEEN)
+
+
+func test_move_limits() -> void:
+	var l := MoveLimits.new()
+	var hit := false
+	for i in MoveLimits.NO_CAPTURE_MOVES * 2 - 1:
+		hit = l.on_turn_end(P if i % 2 == 0 else E, false) or hit
+	check("без взятий: 19,5 хода — ещё играем", not hit and l.quiet_moves() == MoveLimits.NO_CAPTURE_MOVES - 1)
+	check("без взятий: 20-й ход — лимит", l.on_turn_end(E, false))
+	var l2 := MoveLimits.new()
+	for i in 30:
+		l2.on_turn_end(P, false)
+		l2.on_turn_end(E, i % 5 == 0)  # взятия сбрасывают счётчик
+	check("взятие сбрасывает счётчик ходов без взятий", not l2.reached() and l2.quiet_turns < 10)
+	var l3 := MoveLimits.new()
+	l3.start_overtime()
+	var ended_at := -1
+	for i in 40:
+		if l3.on_turn_end(P, true):
+			ended_at = i + 1
+			break
+		l3.on_turn_end(E, true)
+	check("овертайм: ровно 15 ходов игрока, потом решает материал", ended_at == MoveLimits.OVERTIME_MOVES, str(ended_at))
+	var l4 := MoveLimits.new()
+	l4.start_overtime()
+	for i in 10:
+		l4.on_turn_end(E, true)
+	check("в овертайме считаются только ходы игрока", l4.overtime_left == MoveLimits.OVERTIME_MOVES)

@@ -4,7 +4,7 @@ extends Control
 
 const REASON_TEXT := {
 	"crowned": "Съеден коронованный",
-	"time": "Время вышло — победа по материалу",
+	"limit": "Лимит ходов — победа по материалу",
 	"no_moves": "Нет ходов — победа по материалу",
 	"debug": "Отладка",
 	"exit": "Вы покинули бой",
@@ -33,6 +33,10 @@ var dice_rng := RandomNumberGenerator.new()
 var _dice_text := ""
 ## Текущая подсказка обучения (первый бой забега).
 var _hint: HintPanel
+## Овертайм после таймера и лимит ходов без взятий.
+var limits := MoveLimits.new()
+## Было ли взятие за текущий ход стороны (у кристальной ход из двух частей).
+var _turn_captured := false
 
 @onready var view: BoardView = %BoardView
 @onready var info: PieceInfoPanel = %InfoPanel
@@ -85,9 +89,10 @@ func _process(delta: float) -> void:
 		time_left -= delta
 		if time_left <= 0.0:
 			time_left = 0.0
-			board.winner = Rules.winner_by_material(board)
-			_finish("time")
-			return
+			# Время вышло: бой продолжается (без бонуса за время), но ходов осталось OVERTIME_MOVES.
+			if not limits.overtime:
+				limits.start_overtime()
+				_update_hud()
 	_update_timer()
 	_process_ai()
 
@@ -222,6 +227,14 @@ func _play(m: Move) -> void:
 			_start_turn()
 		if Rules.check_no_moves(board):
 			reason = "no_moves"
+	# Лимиты (овертайм после таймера, ходы без взятий) — считаются по завершённым ходам сторон.
+	_turn_captured = _turn_captured or captured > 0
+	if turn_passed:
+		var limit_hit := limits.on_turn_end(mover.side, _turn_captured)
+		_turn_captured = false
+		if limit_hit and reason == "":
+			board.winner = Rules.winner_by_material(board)
+			reason = "limit"
 	if m.is_promotion:
 		Sfx.play("promote")
 	if captured > 0:
@@ -236,7 +249,7 @@ func _play(m: Move) -> void:
 	if is_human(mover.side) and not setup.is_debug and (_hint == null or _hint.hint_id == "battle_move"):
 		if _hint != null:
 			_hint.close()
-		_hint_show("battle_goal", "[b]Цель:[/b] съесть фигуру врага [color=gold]с короной[/color]. Свою коронованную берегите! Таймер идёт только в ваш ход. Если время выйдет — побеждает тот, у кого больше материала (счёт — на свитке справа).")
+		_hint_show("battle_goal", "[b]Цель:[/b] съесть фигуру врага [color=gold]с короной[/color]. Свою коронованную берегите! Таймер идёт только в ваш ход. Успеете — получите бонус монет. Время вышло — у вас ещё %d ходов, потом побеждает тот, у кого больше материала (счёт — на свитке справа)." % MoveLimits.OVERTIME_MOVES)
 	busy = false
 	_update_hud()
 	if reason != "":
@@ -383,10 +396,22 @@ func _boss_text() -> String:
 	if setup.perfect_every > 0 and not board.is_over():
 		var left := setup.moves_until_perfect(enemy_moves_done + 1)
 		parts.append("Следующий ход врага — идеальный!" if left == 0 else "Идеальный ход врага через: %d" % left)
+	if not board.is_over():
+		if limits.overtime:
+			parts.append("Время вышло — бонуса за время не будет")
+		# Счётчик ходов без взятий — когда до лимита осталось меньше половины.
+		var quiet := limits.quiet_moves()
+		if quiet >= MoveLimits.NO_CAPTURE_MOVES / 2:
+			parts.append("Без взятий: %d из %d ходов" % [quiet, MoveLimits.NO_CAPTURE_MOVES])
 	return "   ".join(parts)
 
 
 func _update_timer() -> void:
+	# Овертайм: вместо часов — сколько ходов осталось.
+	if limits.overtime:
+		%TimerLabel.text = "Ходов: %d" % maxi(0, limits.overtime_left)
+		%TimerLabel.add_theme_color_override("font_color", Color(0.75, 0.08, 0.05))
+		return
 	var t := int(ceil(time_left))
 	%TimerLabel.text = "%d:%02d" % [t / 60, t % 60]
 	if time_left < 10.0:
