@@ -38,7 +38,7 @@ static func apply_move(board: BoardState, move: Move) -> void:
 	# Ардан: после своего хода ходит следующей фигурой (пешка ↔ ферзь).
 	piece.advance_form()
 	if move.is_promotion:
-		piece.data = move.promote_to if move.promote_to != null else piece.data.promotion_default
+		piece.data = promotion_target(piece, move.promote_to)
 		# Превратилась во флюгер на последней горизонтали — стрелка смотрит в край, разворачиваем.
 		if piece.data.rotating_direction and _faces_edge(board, piece):
 			piece.facing = (piece.facing + 2) % 4
@@ -74,7 +74,7 @@ static func _apply_group(board: BoardState, move: Move) -> void:
 		board.move_piece(p, step[1])
 		p.has_moved = true
 		if p.data.can_promote() and p.pos.y == board.last_rank(side):
-			p.data = p.data.promotion_default
+			p.data = promotion_target(p)
 		if extra == null and p.data.group_step and _extra_moves(p) > 0:
 			extra = p
 	_emit_move(board, move)
@@ -205,3 +205,40 @@ static func _emit_turn_start(board: BoardState, side: int) -> void:
 	for holder in _holders(board):
 		for e in holder.get_effects():
 			e.on_turn_start(board, holder, side)
+
+
+# --- Превращение пешки ---------------------------------------------------------
+# Заклинание остаётся на фигуре и после превращения, поэтому стать можно только той фигурой,
+# на которую это заклинание можно наложить (каменная — общая стоимость до 3, кристальная — до 4).
+
+## Если выбранная (или фигура по умолчанию) не подходит — первая подходящая из этого ряда.
+const PROMOTION_FALLBACK := [&"queen", &"rook", &"bishop", &"knight"]
+
+
+## Может ли фигура piece (с её заклинанием и статусом) превратиться в data.
+static func can_promote_to(piece: PieceInstance, data: PieceData) -> bool:
+	return data != null and Loadout.spell_error(data, piece.spell, piece.status) == ""
+
+
+## Фигуры из списка, в которые piece может превратиться (для окна выбора).
+static func promotion_options(piece: PieceInstance, pieces: Array[PieceData]) -> Array[PieceData]:
+	var result: Array[PieceData] = []
+	for d in pieces:
+		if can_promote_to(piece, d):
+			result.append(d)
+	return result
+
+
+## Во что превратится piece: выбранная wanted, иначе фигура по умолчанию, иначе первая подходящая
+## из PROMOTION_FALLBACK. Если не подходит ничего — остаётся собой.
+static func promotion_target(piece: PieceInstance, wanted: PieceData = null) -> PieceData:
+	if can_promote_to(piece, wanted):
+		return wanted
+	if can_promote_to(piece, piece.data.promotion_default):
+		return piece.data.promotion_default
+	var library: PieceLibrary = load("res://data/piece_library.tres")
+	for id in PROMOTION_FALLBACK:
+		var d := library.get_by_id(id)
+		if can_promote_to(piece, d):
+			return d
+	return piece.data

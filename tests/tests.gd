@@ -1452,3 +1452,26 @@ func test_save_and_load_run() -> void:
 	check("поражение удаляет сохранение", had and not RunState.has_save())
 	RunState.autosave_enabled = false
 	RunState.delete_save()
+
+
+func test_stone_pawn_promotes_only_to_allowed() -> void:
+	var b := BoardState.new(6, 6)
+	var p := b.add_piece(PAWN, P, Vector2i(1, 1), STONE)
+	var opts := Rules.promotion_options(p, RunState.PIECES.pieces)
+	var too_costly := opts.filter(func(d): return d.cost > 3)
+	check("каменной пешке в окне превращения — только фигуры до 3", too_costly.is_empty() and opts.has(BISHOP) and opts.has(KNIGHT) and not opts.has(QUEEN))
+	play(b, p, Vector2i(1, 0))
+	check("каменная пешка без выбора — не в ферзя, а в первую подходящую (слон), камень остаётся", p.data == BISHOP and p.spell == STONE, str(p.data.id))
+	var b2 := BoardState.new(6, 6)
+	var e := b2.add_piece(PAWN, E, Vector2i(1, 4), STONE)
+	b2.side_to_move = E
+	var m := find_move(b2, e, Vector2i(1, 5))
+	m.promote_to = QUEEN
+	Rules.apply_move(b2, m)
+	check("выбор ферзя для каменной пешки не проходит", e.data != QUEEN and e.data.cost <= 3)
+	var b3 := BoardState.new(6, 6)
+	var c := b3.add_piece(PAWN, P, Vector2i(1, 1), CRYSTAL)
+	check("кристальной пешке ладья и ферзь недоступны", not Rules.can_promote_to(c, ROOK) and not Rules.can_promote_to(c, QUEEN) and Rules.can_promote_to(c, BISHOP))
+	var b4 := BoardState.new(6, 6)
+	var plain := b4.add_piece(PAWN, P, Vector2i(1, 1), KNIGHT_STEP)
+	check("пешке с конским шагом можно в ферзя", Rules.can_promote_to(plain, QUEEN))

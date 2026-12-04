@@ -205,7 +205,7 @@ func _play(m: Move) -> void:
 	_deselect()
 	var mover := board.get_piece(m.piece_id)
 	if m.is_promotion and is_human(mover.side):
-		promo.open(RunState.PIECES.pieces, mover.side)
+		promo.open(Rules.promotion_options(mover, RunState.PIECES.pieces), mover.side)
 		m.promote_to = await promo.chosen
 	var pieces_before := board.pieces.size()
 	Rules.apply_move(board, m)
