@@ -795,6 +795,8 @@ func test_shop_generation() -> void:
 				return
 	check("в магазине бывают все 4 вида товаров", counts.size() == 4, str(counts))
 	check("фигур больше, чем заклинаний, а заклинаний больше, чем карточек", counts[ShopItem.Kind.PIECE] > counts[ShopItem.Kind.SPELL] and counts[ShopItem.Kind.SPELL] > counts[ShopItem.Kind.STATUS], str(counts))
+	var with_spell: float = float(counts[ShopItem.Kind.PIECE_SPELL]) / (counts[ShopItem.Kind.PIECE] + counts[ShopItem.Kind.PIECE_SPELL])
+	check("заклинание примерно у каждой 4–5-й фигуры магазина (15–28%)", with_spell > 0.15 and with_spell < 0.28, str(with_spell))
 	check("цена товара = общая стоимость", ShopItem.make_piece(KNIGHT, CRYSTAL).price() == 8 and ShopItem.make_status(HEIR).price() == 3 and ShopItem.make_spell(STONE).price() == 1)
 
 

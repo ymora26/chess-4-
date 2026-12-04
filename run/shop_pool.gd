@@ -12,9 +12,10 @@ extends Resource
 @export var slot_count: int = 3
 ## Шанс, что слот будет карточкой статуса (иначе — по весам ниже).
 @export_range(0.0, 1.0) var status_chance: float = 0.15
-@export var piece_weight: float = 50.0
+## Фигура с заклинанием — примерно каждая 4–5-я фигура в магазине: 15 / (55 + 15) ≈ 21%.
+@export var piece_weight: float = 55.0
 @export var spell_weight: float = 30.0
-@export var piece_spell_weight: float = 20.0
+@export var piece_spell_weight: float = 15.0
 
 @export_group("Переброс")
 @export var reroll_base: int = 3
