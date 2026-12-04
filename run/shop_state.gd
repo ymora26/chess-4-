@@ -32,12 +32,19 @@ func reroll() -> void:
 
 ## Дроп босса: уникальные фигуры заменяют первые слоты (сколько — случайно от min до max).
 func apply_boss_drop(boss: BossData) -> void:
-	if boss == null or boss.drop_pieces.is_empty() or boss.drop_slots_max <= 0:
+	if boss == null or boss.drop_slots_max <= 0:
+		return
+	if boss.drop_spells:
+		if pool.spells.is_empty():
+			return
+	elif boss.drop_pieces.is_empty():
 		return
 	var n := rng.randi_range(boss.drop_slots_min, maxi(boss.drop_slots_min, boss.drop_slots_max))
 	for i in mini(n, items.size()):
 		var item: ShopItem
-		if boss.drop_with_spell:
+		if boss.drop_spells:
+			item = ShopItem.make_spell(pick(pool.spells))
+		elif boss.drop_with_spell:
 			item = random_piece_with_spell(boss.drop_pieces, pool.spells, rng)
 		else:
 			item = ShopItem.make_piece(pick(boss.drop_pieces))

@@ -1221,6 +1221,14 @@ func test_extra_boss_armies() -> void:
 		RunState.open_shop(CREEPER_BOSS)
 		seen[RunState.shop.items[0].piece] = true
 	check("после Крипера в слоте 1 бывает каждая из трёх фигур", seen.size() == 3)
+	var all_spells := true
+	var kinds := {}
+	for i in 100:
+		RunState.open_shop(GARIK_BOSS)
+		all_spells = all_spells and RunState.shop.items.size() == 3 and RunState.shop.items.all(func(it): return it.is_drop and it.kind == ShopItem.Kind.SPELL and it.spell != null)
+		for it in RunState.shop.items:
+			kinds[it.spell] = true
+	check("после Гарика все 3 слота — случайные заклинания", all_spells and kinds.size() == RunState.SHOP_POOL.spells.size(), str(kinds.size()))
 	# Гарик в настоящем забеге: доска строится, фигуры занимают по 4 клетки.
 	RunState.start_new_run()
 	RunState.current_enemy = GARIK_BOSS
