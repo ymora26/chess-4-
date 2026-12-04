@@ -40,7 +40,7 @@
 | art/pieces/golem_ice.svg | 256×256 | Ледяной голем (Ксардас) | заглушка |
 | art/pieces/golem_fire.svg | 256×256 | Огненный голем (Ксардас) | заглушка |
 | art/pieces/golem_stone.svg | 256×256 | Каменный голем (Ксардас) | заглушка |
-| garik_king/knight/bishop_white/black.png | 512×512 | Фигуры 2×2 Гарика: обычная фигура + седок (Гарик на короле, рыжий на коне, заучка на слоне). Седоки — art/source/garik_riders/*.svg, склейка — tools/compose_garik.gd | готово |
+| garik_king/knight/bishop_white/black.png | 512×512 | Фигуры 2×2 Гарика: обычная фигура, из-за неё выглядывает седок (Гарик на короле, рыжий на коне, заучка на слоне). Седоки — art/source/garik_riders/*.svg, склейка — tools/compose_garik.gd | готово |
 | art/statuses/crowned.svg | 64×64 | Статус «Коронованный» (золотая корона) | заглушка |
 | art/statuses/heir.svg | 64×64 | Статус «Наследник» (серебряная корона) | заглушка |
 | art/statuses/provocateur.svg | 64×64 | Статус «Провокатор» (красный круг с «!») | заглушка |

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-<!-- Рыжий дружок: сидит на голове коня. Точка (0,0) группы — место, где он сидит. -->
+<!-- Рыжий дружок: выглядывает из-за коня. Точка (0,0) группы — место, где он сидит. -->
 <g transform="translate(284,214) scale(1.25)" stroke="#24170f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
   <!-- ноги -->
   <path d="M-25,-6 L-29,46 L-11,46 L-5,-6 Z" fill="#6b4a2b"/>
