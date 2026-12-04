@@ -1475,3 +1475,17 @@ func test_stone_pawn_promotes_only_to_allowed() -> void:
 	var b4 := BoardState.new(6, 6)
 	var plain := b4.add_piece(PAWN, P, Vector2i(1, 1), KNIGHT_STEP)
 	check("пешке с конским шагом можно в ферзя", Rules.can_promote_to(plain, QUEEN))
+
+
+func test_no_promotion_to_pawns() -> void:
+	var b := BoardState.new(6, 6)
+	var p := b.add_piece(PAWN, P, Vector2i(1, 1))
+	var opts := Rules.promotion_options(p, RunState.PIECES.pieces)
+	check("в пешку и блатную пешку превратиться нельзя, в короля можно", not opts.has(PAWN) and not opts.any(func(d): return d.id == &"blot_pawn") and opts.any(func(d): return d.id == &"king"))
+	var b2 := BoardState.new(6, 6)
+	var e := b2.add_piece(PAWN, E, Vector2i(1, 4))
+	b2.side_to_move = E
+	var m := find_move(b2, e, Vector2i(1, 5))
+	m.promote_to = PAWN
+	Rules.apply_move(b2, m)
+	check("выбор пешки при превращении не проходит — ферзь", e.data == QUEEN)

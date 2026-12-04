@@ -216,8 +216,9 @@ const PROMOTION_FALLBACK := [&"queen", &"rook", &"bishop", &"knight"]
 
 
 ## Может ли фигура piece (с её заклинанием и статусом) превратиться в data.
+## В пешку (и блатную — любую фигуру, которая сама превращается) нельзя; в короля можно.
 static func can_promote_to(piece: PieceInstance, data: PieceData) -> bool:
-	return data != null and Loadout.spell_error(data, piece.spell, piece.status) == ""
+	return data != null and not data.can_promote() and Loadout.spell_error(data, piece.spell, piece.status) == ""
 
 
 ## Фигуры из списка, в которые piece может превратиться (для окна выбора).
