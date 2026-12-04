@@ -879,7 +879,7 @@ func test_incubator() -> void:
 	check("вылупилась фигура с допустимым заклинанием", hatched != null and hatched.spell != null and Loadout.spell_error(hatched.data, hatched.spell, null) == "")
 	check("после победы сразу следующий блайнд: анте 2, новое яйцо, противник выбран, магазин открыт",
 		RunState.ante == 2 and RunState.blind == RunState.Blind.SMALL and RunState.has_egg and RunState.current_enemy != null and RunState.shop != null)
-	check("на экране результата — название выигранного блайнда", RunState.last_result.stage_title == "Анте 1 / 3 — Босс", str(RunState.last_result.get("stage_title")))
+	check("на экране результата — название выигранного блайнда", RunState.last_result.stage_title == "Этап 1 / 3 — Босс", str(RunState.last_result.get("stage_title")))
 	before = RunState.army.size()
 	RunState.finish_battle({won = true, lost = []})
 	check("после малого блайнда яйцо не вылупляется", RunState.army.size() == before and RunState.has_egg and RunState.blind == RunState.Blind.BIG)
@@ -1434,7 +1434,7 @@ func test_save_and_load_run() -> void:
 	check("сохранение: перемешанное войско блайнда то же самое", RunState.current_enemy.entries.map(func(e): return "%s@%s:%s" % [e.piece.id, e.cell, e.status != null]) == enemy_cells and RunState.current_enemy.ai_level == enemy_before.ai_level)
 	check("сохранение: случайность продолжается с того же места", RunState.rng.randi() == next_random)
 
-	check("в меню — подпись этапа и монет", RunState.save_summary().begins_with("Анте 1 / 3 — Малый блайнд"), RunState.save_summary())
+	check("в меню — подпись этапа и монет", RunState.save_summary().begins_with("Этап 1 / 3 — Малая партия"), RunState.save_summary())
 	check("сохранение вне боя — не прерванный бой", not RunState.save_abandoned_battle())
 
 	# Игру закрыли посреди боя: это поражение — продолжить нельзя.

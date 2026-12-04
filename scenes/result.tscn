@@ -91,7 +91,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(560, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 21
-text = "Анте 1 / 3 — Малый блайнд"
+text = "Этап 1 / 3 — Малая партия"
 horizontal_alignment = 1
 autowrap_mode = 3
 
