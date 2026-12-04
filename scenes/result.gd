@@ -55,10 +55,12 @@ func _ready() -> void:
 		%TitleLabel.text = "Забег пройден!"
 		%TitleLabel.modulate = GOLD
 		%InfoLabel.text = "Все три босса повержены. Ваше войско, дошедшее до конца:"
+		_show_stage_icon()
 		_end_of_run()
 	elif RunState.last_battle_won:
 		%TitleLabel.text = "Победа"
 		%TitleLabel.modulate = GREEN
+		_show_stage_icon()
 		%InfoLabel.text = r.get("stage_title", RunState.stage_title())
 		if _reward_total > 0:
 			%ContinueButton.text = "Забрать +%d · в магазин" % _reward_total
@@ -70,6 +72,13 @@ func _ready() -> void:
 			RunState.stage_title(), won_battles, RunState.ante - 1]
 		_end_of_run()
 	_play_intro(not debug and r.get("won", false), hatched, lost)
+
+
+## Значок побеждённого блайнда (или босса) над заголовком — тот же, что был в медальоне над доской.
+func _show_stage_icon() -> void:
+	if RunState.battle != null and RunState.battle.stage_icon != null:
+		%StageIcon.texture = RunState.battle.stage_icon
+		%StageIcon.show()
 
 
 ## Строка награды: название, точки, монетки (пока спрятаны) и «+N».
@@ -136,6 +145,16 @@ func _play_intro(with_news: bool, hatched: ArmyPiece, lost: Array) -> void:
 	title.scale = Vector2.ONE * 0.3
 	var t := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.tween_property(title, "scale", Vector2.ONE, 0.4)
+	var icon: TextureRect = %StageIcon
+	if icon.visible:
+		# Значок блайнда «падает» на карточку с поворотом, как печать.
+		icon.pivot_offset = icon.size / 2.0
+		icon.scale = Vector2.ONE * 1.8
+		icon.rotation = -0.5
+		icon.modulate.a = 0.0
+		t.parallel().tween_property(icon, "scale", Vector2.ONE, 0.45)
+		t.parallel().tween_property(icon, "rotation", 0.0, 0.45)
+		t.parallel().tween_property(icon, "modulate:a", 1.0, 0.2)
 	for node in [%InfoLabel, %StatsLabel, %NewsLabel, %ArmyRow]:
 		var target: float = node.modulate.a
 		node.modulate.a = 0.0
