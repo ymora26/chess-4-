@@ -70,6 +70,8 @@ func _ready() -> void:
 	%DebugBar.visible = not setup.is_debug and GameSettings.debug_on
 	view.set_board(board)
 	view.cell_clicked.connect(_on_cell_clicked)
+	view.cell_dropped.connect(_on_cell_dropped)
+	view.drag_begin = _can_drag
 	dice_rng.randomize()
 	_start_turn()
 	_update_hud()
@@ -151,6 +153,33 @@ func _on_cell_clicked(cell: Vector2i) -> void:
 		_select(p)
 
 
+## Можно ли перетаскивать фигуру с клетки: своя, ход этой стороны, ходит человек. Заодно выделяет её.
+func _can_drag(cell: Vector2i) -> bool:
+	if busy or finished:
+		return false
+	var p := board.piece_at(cell)
+	if p == null or p.side != board.side_to_move or not is_human(p.side):
+		return false
+	if board.pending_id != -1 and p.id != board.pending_id:
+		return false  # второй ход кристальной — только ею
+	if selected != p:
+		_select(p)
+	return true
+
+
+## Фигуру перетащили: на подсвеченную клетку — ход, иначе она возвращается (выделение остаётся).
+func _on_cell_dropped(from: Vector2i, to: Vector2i) -> void:
+	var p := board.piece_at(from)
+	if p == null:
+		return
+	if not busy and not finished and selected == p:
+		for m in selected_moves:
+			if m.to == to and m.piece_id == p.id:
+				_play(m)
+				return
+	view.return_piece(p.id)
+
+
 func _select(p: PieceInstance, show_info := true) -> void:
 	selected = p
 	selected_moves = MoveGen.get_moves(board, p)
@@ -173,7 +202,7 @@ func _select(p: PieceInstance, show_info := true) -> void:
 	view.show_selection(p.pos, selected_moves, p.side == board.side_to_move and is_human(p.side))
 	if p.side == BoardState.PLAYER and is_human(p.side) and _hint != null and _hint.hint_id == "battle_select":
 		_hint.close()
-		_hint_show("battle_move", "[color=#6d6]Зелёные точки[/color] — куда фигура может пойти, [color=#e66]красные рамки[/color] — кого она может съесть. Нажмите на такую клетку, чтобы сходить.")
+		_hint_show("battle_move", "[color=#6d6]Зелёные точки[/color] — куда фигура может пойти, [color=#e66]красные рамки[/color] — кого она может съесть. Нажмите на такую клетку, чтобы сходить, — или просто перетащите фигуру туда, зажав кнопку мыши.")
 
 
 ## Свиток: сводка боя (по умолчанию).

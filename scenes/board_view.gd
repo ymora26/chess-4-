@@ -1,9 +1,19 @@
 class_name BoardView
 extends Control
-## Рисует BoardState любого размера и сообщает о кликах по клеткам.
+## Рисует BoardState любого размера и сообщает о кликах по клеткам и о перетаскивании фигур.
+## Клик засчитывается при отпускании кнопки, если мышь почти не сдвинулась; иначе — перетаскивание
+## (если drag_begin разрешил): фигура едет за курсором, при отпускании — сигнал cell_dropped.
 ## Размер клеток подстраивается под размер этого узла (растяните его в сцене как нужно).
 
 signal cell_clicked(cell: Vector2i)
+## Фигуру с клетки from отпустили над клеткой to (для 2×2 — её левая верхняя клетка).
+signal cell_dropped(from: Vector2i, to: Vector2i)
+
+## Через сколько пикселей движения нажатие становится перетаскиванием.
+const DRAG_THRESHOLD := 8.0
+
+## Можно ли тащить фигуру с этой клетки (экран боя заодно выделяет её). func(cell: Vector2i) -> bool.
+var drag_begin: Callable
 
 const PIECE_VIEW_SCENE := preload("res://scenes/piece_view.tscn")
 
@@ -38,6 +48,12 @@ var _selected_cell := Vector2i(-1, -1)
 var _selected_span := 1
 var _targets: Array[Move] = []
 var _targets_active := true
+## Нажатие и перетаскивание.
+var _press_cell := Vector2i(-1, -1)
+var _press_pos := Vector2.ZERO
+var _pressed := false
+var _drag_view: PieceView
+var _drag_offset := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -190,8 +206,51 @@ func _fill(c: Vector2i, color: Color) -> void:
 func _gui_input(event: InputEvent) -> void:
 	if board == null:
 		return
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var c := pos_to_cell(event.position)
-		if board.in_bounds(c):
-			cell_clicked.emit(c)
+	var mb := event as InputEventMouseButton
+	if mb != null and mb.button_index == MOUSE_BUTTON_LEFT:
+		var c := pos_to_cell(mb.position)
+		if mb.pressed:
+			if board.in_bounds(c):
+				_pressed = true
+				_press_cell = c
+				_press_pos = mb.position
+				accept_event()
+		elif _pressed:
+			_pressed = false
 			accept_event()
+			if _drag_view != null:
+				var dropped := pos_to_cell(_drag_view.position + Vector2.ONE * cell_size * 0.5)
+				_drag_view.z_index = 0
+				_drag_view = null
+				cell_dropped.emit(_press_cell, dropped)
+			else:
+				cell_clicked.emit(_press_cell)
+		return
+	var mm := event as InputEventMouseMotion
+	if mm != null and _pressed:
+		if _drag_view == null and mm.position.distance_to(_press_pos) >= DRAG_THRESHOLD:
+			_try_start_drag()
+		if _drag_view != null:
+			_drag_view.position = mm.position - _drag_offset
+			accept_event()
+
+
+## Начать перетаскивание фигуры с клетки нажатия, если экран боя разрешает.
+func _try_start_drag() -> void:
+	var p := board.piece_at(_press_cell)
+	if p == null or not _views.has(p.id) or not drag_begin.is_valid() or not drag_begin.call(_press_cell):
+		return
+	_drag_view = _views[p.id]
+	move_child(_drag_view, get_child_count() - 1)
+	_drag_view.z_index = 2
+	# Фигура берётся за ту точку, за которую её схватили.
+	_drag_offset = _press_pos - _drag_view.position
+
+
+## Перетаскивание отменено (ход не сделан) — фигура плавно возвращается на клетку.
+func return_piece(piece_id: int) -> void:
+	var v: PieceView = _views.get(piece_id)
+	var p := board.get_piece(piece_id)
+	if v == null or p == null:
+		return
+	create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT).tween_property(v, "position", cell_to_pos(p.pos), move_time)
