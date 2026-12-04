@@ -37,7 +37,7 @@ func show_news(hatched: ArmyPiece, where: String, lost: Array) -> bool:
 		label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(label)
 		%LostList.add_child(row)
-	title = "Из яйца вылупилась фигура!" if hatched != null else "Потери"
+	title = "Инкубатор: вылупилась фигура!" if hatched != null else "Потери"
 	reset_size()  # подогнать высоту под содержимое
 	popup_centered()
 	return true

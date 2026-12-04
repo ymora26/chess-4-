@@ -32,7 +32,7 @@ func _ready() -> void:
 		news.append("Навсегда потеряны: " + ", ".join(names))
 	var hatched: ArmyPiece = r.get("hatched")
 	if hatched != null:
-		news.append("Из яйца вылупилась фигура: %s!" % hatched.title())
+		news.append("Инкубатор: из яйца вылупилась фигура «%s»!" % hatched.title())
 	%NewsLabel.text = "\n".join(news)
 	%NewsLabel.visible = not news.is_empty()
 

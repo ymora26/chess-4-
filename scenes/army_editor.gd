@@ -69,7 +69,12 @@ func _refresh() -> void:
 		cards_box.add_child(card)
 		card.setup_spell(sp)
 	%CardsHint.visible = RunState.status_cards.is_empty() and RunState.spell_cards.is_empty()
-	%EggLabel.text = "Яйцо: вылупится после босса" if RunState.has_egg else "Новое яйцо — в следующем анте"
+	%EggLabel.text = RunState.incubator_text()
+	%Incubator.lit = RunState.incubator_lit()
+	%Incubator.has_egg = RunState.has_egg
+	%Incubator.tooltip_text = RunState.INCUBATOR_TOOLTIP
+	%EggLabel.tooltip_text = RunState.INCUBATOR_TOOLTIP
+	%EggLabel.mouse_filter = Control.MOUSE_FILTER_STOP
 
 	if selected != null and RunState.army.has(selected):
 		info.show_piece(selected.to_instance())

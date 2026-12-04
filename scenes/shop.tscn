@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/shop.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://ui/piece_info_panel.tscn" id="2_info"]
-[ext_resource type="Texture2D" path="res://art/eggs/egg.svg" id="3_egg"]
+[ext_resource type="Script" path="res://ui/incubator_view.gd" id="3_egg"]
 [ext_resource type="Texture2D" path="res://art/coins/coin.svg" id="4_coin"]
 [ext_resource type="Theme" path="res://ui/dungeon_theme.tres" id="5_theme"]
 [ext_resource type="Texture2D" path="res://art/ui/battle/background.webp" id="6_bg"]
@@ -80,12 +80,14 @@ text = "После победы"
 clip_text = true
 text_overrun_behavior = 3
 
-[node name="EggIcon" type="TextureRect" parent="Layout/TopPanel/TopBar"]
-custom_minimum_size = Vector2(32, 32)
+[node name="Incubator" type="Control" parent="Layout/TopPanel/TopBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(32, 42)
 layout_mode = 2
-texture = ExtResource("3_egg")
-expand_mode = 1
-stretch_mode = 5
+size_flags_vertical = 4
+mouse_filter = 1
+script = ExtResource("3_egg")
+
 
 [node name="EggLabel" type="Label" parent="Layout/TopPanel/TopBar"]
 unique_name_in_owner = true

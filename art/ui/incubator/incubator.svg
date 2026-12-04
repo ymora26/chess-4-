@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="256" viewBox="0 0 96 128">
+  <!-- Инкубатор (свой рисунок): крышка с ручкой, стеклянная колба, основание с синей полосой. Яйцо и лампочки рисует IncubatorView. -->
+  <path d="M22 6 H74 L86 21 V30 H10 V21 Z" fill="#e6ecf1" stroke="#1d2330" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="37" y="11" width="22" height="7" rx="3.5" fill="#3e5aa8" stroke="#1d2330" stroke-width="2"/>
+  <rect x="10" y="30" width="76" height="70" fill="#98a5ac" stroke="#1d2330" stroke-width="3"/>
+  <rect x="15" y="34" width="9" height="62" fill="#c6ced3"/>
+  <rect x="72" y="34" width="10" height="62" fill="#7c8890"/>
+  <rect x="18" y="38" width="3" height="40" rx="1.5" fill="#eef2f4"/>
+  <path d="M10 100 H86 V112 L77 122 H19 L10 112 Z" fill="#e6ecf1" stroke="#1d2330" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="11.5" y="100.5" width="73" height="5" fill="#3e5aa8"/>
+  <circle cx="34" cy="114" r="3.6" fill="#2b3240"/>
+  <circle cx="48" cy="114" r="3.6" fill="#2b3240"/>
+  <circle cx="62" cy="114" r="3.6" fill="#2b3240"/>
+</svg>

@@ -1,10 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/battle_news_dialog.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://art/eggs/egg.svg" id="2_egg"]
+[ext_resource type="Script" path="res://ui/incubator_view.gd" id="2_egg"]
 
 [node name="BattleNewsDialog" type="AcceptDialog"]
-title = "Из яйца вылупилась фигура!"
+title = "Инкубатор: вылупилась фигура!"
 size = Vector2i(720, 300)
 ok_button_text = "Отлично"
 script = ExtResource("1_script")
@@ -21,13 +21,13 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Egg" type="TextureRect" parent="VBox/HatchBox"]
-custom_minimum_size = Vector2(64, 64)
+[node name="Egg" type="Control" parent="VBox/HatchBox"]
+custom_minimum_size = Vector2(84, 112)
 layout_mode = 2
 size_flags_vertical = 0
-texture = ExtResource("2_egg")
-expand_mode = 1
-stretch_mode = 5
+script = ExtResource("2_egg")
+lit = 3
+has_egg = false
 
 [node name="Arrow" type="Label" parent="VBox/HatchBox"]
 layout_mode = 2

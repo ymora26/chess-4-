@@ -35,7 +35,12 @@ func _refresh() -> void:
 	%ErrorLabel.text = "Из яйца вылупилась «%s» — ей нет места, продайте фигуру" % RunState.waiting_piece.title() \
 			if RunState.waiting_piece != null else ""
 	%MoneyLabel.text = "Монеты: %d" % RunState.money
-	%EggLabel.text = "Яйцо: вылупится после босса" if RunState.has_egg else "Новое яйцо — в следующем анте"
+	%EggLabel.text = RunState.incubator_text()
+	%Incubator.lit = RunState.incubator_lit()
+	%Incubator.has_egg = RunState.has_egg
+	%Incubator.tooltip_text = RunState.INCUBATOR_TOOLTIP
+	%EggLabel.tooltip_text = RunState.INCUBATOR_TOOLTIP
+	%EggLabel.mouse_filter = Control.MOUSE_FILTER_STOP
 
 	_clear(%Items)
 	for it in RunState.shop.items:

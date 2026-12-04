@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scenes/army_editor.gd" id="1_script"]
 [ext_resource type="Script" path="res://ui/drop_zone.gd" id="2_drop"]
 [ext_resource type="PackedScene" path="res://ui/piece_info_panel.tscn" id="3_info"]
-[ext_resource type="Texture2D" path="res://art/eggs/egg.svg" id="4_egg"]
+[ext_resource type="Script" path="res://ui/incubator_view.gd" id="4_egg"]
 [ext_resource type="Theme" path="res://ui/dungeon_theme.tres" id="5_theme"]
 [ext_resource type="Texture2D" path="res://art/ui/battle/background.webp" id="6_bg"]
 [ext_resource type="Texture2D" path="res://art/coins/coin.svg" id="7_coin"]
@@ -81,12 +81,14 @@ text = "Анте 1 / 3 — Малый блайнд"
 clip_text = true
 text_overrun_behavior = 3
 
-[node name="EggIcon" type="TextureRect" parent="Layout/TopPanel/TopBar"]
-custom_minimum_size = Vector2(32, 32)
+[node name="Incubator" type="Control" parent="Layout/TopPanel/TopBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(32, 42)
 layout_mode = 2
-texture = ExtResource("4_egg")
-expand_mode = 1
-stretch_mode = 5
+size_flags_vertical = 4
+mouse_filter = 1
+script = ExtResource("4_egg")
+
 
 [node name="EggLabel" type="Label" parent="Layout/TopPanel/TopBar"]
 unique_name_in_owner = true
@@ -154,7 +156,7 @@ custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 15
-text = "Буфер: место для перестановки и для лишних фигур (из магазина, яйца). Не расставленные к бою — исчезнут."
+text = "Буфер: место для перестановки и для лишних фигур (из магазина, инкубатора). Не расставленные к бою — исчезнут."
 autowrap_mode = 3
 
 [node name="AllToBufferButton" type="Button" parent="Layout/Main/Left/BufferBar"]
