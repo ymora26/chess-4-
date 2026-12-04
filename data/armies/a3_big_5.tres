@@ -55,11 +55,6 @@ script = ExtResource("1_um7kb")
 piece = ExtResource("2_owdtb")
 cell = Vector2i(7, 0)
 
-[sub_resource type="Resource" id="Resource_gpj1r"]
-script = ExtResource("1_um7kb")
-piece = ExtResource("10_f0dwb")
-cell = Vector2i(0, 1)
-
 [sub_resource type="Resource" id="Resource_y3f4d"]
 script = ExtResource("1_um7kb")
 piece = ExtResource("10_f0dwb")
@@ -91,15 +86,10 @@ script = ExtResource("1_um7kb")
 piece = ExtResource("10_f0dwb")
 cell = Vector2i(6, 1)
 
-[sub_resource type="Resource" id="Resource_ips0j"]
-script = ExtResource("1_um7kb")
-piece = ExtResource("10_f0dwb")
-cell = Vector2i(7, 1)
-
 [resource]
 script = ExtResource("12_r7rw6")
 display_name = "Наследник и провокатор"
 ante = 3
 blind = 1
 ai_level = 70
-entries = Array[ExtResource("1_um7kb")]([SubResource("Resource_n2ikw"), SubResource("Resource_b78w2"), SubResource("Resource_1apkm"), SubResource("Resource_qw6gd"), SubResource("Resource_24jfo"), SubResource("Resource_b3edb"), SubResource("Resource_suhon"), SubResource("Resource_5l3v1"), SubResource("Resource_gpj1r"), SubResource("Resource_y3f4d"), SubResource("Resource_v7p1p"), SubResource("Resource_08xaa"), SubResource("Resource_cq3pi"), SubResource("Resource_63qld"), SubResource("Resource_15or4"), SubResource("Resource_ips0j")])
+entries = Array[ExtResource("1_um7kb")]([SubResource("Resource_n2ikw"), SubResource("Resource_b78w2"), SubResource("Resource_1apkm"), SubResource("Resource_qw6gd"), SubResource("Resource_24jfo"), SubResource("Resource_b3edb"), SubResource("Resource_suhon"), SubResource("Resource_5l3v1"), SubResource("Resource_y3f4d"), SubResource("Resource_v7p1p"), SubResource("Resource_08xaa"), SubResource("Resource_cq3pi"), SubResource("Resource_63qld"), SubResource("Resource_15or4")])

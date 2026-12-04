@@ -13,5 +13,6 @@ id = &"provocateur"
 display_name = "Провокатор"
 description = "Если вражеская фигура может его съесть, враг обязан сделать взятие провокатора."
 cost = 3
+shop_weight = 3.0
 icon = ExtResource("2_lx42p")
 effect = SubResource("Resource_bnjr3")

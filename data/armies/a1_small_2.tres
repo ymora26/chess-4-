@@ -4,13 +4,13 @@
 [ext_resource type="Resource" path="res://data/pieces/king.tres" id="2_fmu7f"]
 [ext_resource type="Resource" path="res://data/statuses/crowned.tres" id="3_g26nw"]
 [ext_resource type="Resource" path="res://data/pieces/knight.tres" id="4_01iln"]
-[ext_resource type="Resource" path="res://data/pieces/bishop.tres" id="5_b8mv7"]
+[ext_resource type="Resource" path="res://data/statuses/provocateur.tres" id="6_8skor"]
 [ext_resource type="Resource" path="res://data/pieces/pawn.tres" id="6_ir85h"]
 [ext_resource type="Script" path="res://core/army_data.gd" id="7_3crdd"]
 
 [sub_resource type="Resource" id="Resource_8skor"]
 script = ExtResource("1_8skor")
-piece = ExtResource("5_b8mv7")
+piece = ExtResource("6_ir85h")
 cell = Vector2i(2, 0)
 
 [sub_resource type="Resource" id="Resource_fmu7f"]
@@ -24,15 +24,11 @@ script = ExtResource("1_8skor")
 piece = ExtResource("4_01iln")
 cell = Vector2i(4, 0)
 
-[sub_resource type="Resource" id="Resource_01iln"]
-script = ExtResource("1_8skor")
-piece = ExtResource("6_ir85h")
-cell = Vector2i(1, 1)
-
 [sub_resource type="Resource" id="Resource_b8mv7"]
 script = ExtResource("1_8skor")
 piece = ExtResource("6_ir85h")
 cell = Vector2i(2, 1)
+status = ExtResource("6_8skor")
 
 [sub_resource type="Resource" id="Resource_ir85h"]
 script = ExtResource("1_8skor")
@@ -43,4 +39,4 @@ cell = Vector2i(3, 1)
 script = ExtResource("7_3crdd")
 display_name = "Лёгкая разведка"
 ai_level = 10
-entries = Array[ExtResource("1_8skor")]([SubResource("Resource_8skor"), SubResource("Resource_fmu7f"), SubResource("Resource_g26nw"), SubResource("Resource_01iln"), SubResource("Resource_b8mv7"), SubResource("Resource_ir85h")])
+entries = Array[ExtResource("1_8skor")]([SubResource("Resource_8skor"), SubResource("Resource_fmu7f"), SubResource("Resource_g26nw"), SubResource("Resource_b8mv7"), SubResource("Resource_ir85h")])

@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/spells/stone.tres" id="3_ydhb7"]
 [ext_resource type="Resource" path="res://data/pieces/archer.tres" id="4_iny04"]
 [ext_resource type="Resource" path="res://data/pieces/pawn.tres" id="7_f1tq5"]
+[ext_resource type="Resource" path="res://data/statuses/provocateur.tres" id="7_m0kgs"]
 [ext_resource type="Script" path="res://core/army_data.gd" id="8_xxard"]
 
 [sub_resource type="Resource" id="Resource_m0kgs"]
@@ -26,20 +27,11 @@ piece = ExtResource("2_qbvwg")
 cell = Vector2i(3, 0)
 status = ExtResource("3_vmdo2")
 
-[sub_resource type="Resource" id="Resource_iny04"]
-script = ExtResource("1_m0kgs")
-piece = ExtResource("7_f1tq5")
-cell = Vector2i(0, 1)
-
 [sub_resource type="Resource" id="Resource_0t4t3"]
 script = ExtResource("1_m0kgs")
 piece = ExtResource("7_f1tq5")
 cell = Vector2i(1, 1)
-
-[sub_resource type="Resource" id="Resource_mw3h1"]
-script = ExtResource("1_m0kgs")
-piece = ExtResource("7_f1tq5")
-cell = Vector2i(2, 1)
+status = ExtResource("7_m0kgs")
 
 [sub_resource type="Resource" id="Resource_f1tq5"]
 script = ExtResource("1_m0kgs")
@@ -50,4 +42,4 @@ cell = Vector2i(3, 1)
 script = ExtResource("8_xxard")
 display_name = "Стрелки"
 blind = 1
-entries = Array[ExtResource("1_m0kgs")]([SubResource("Resource_m0kgs"), SubResource("Resource_qbvwg"), SubResource("Resource_vmdo2"), SubResource("Resource_iny04"), SubResource("Resource_0t4t3"), SubResource("Resource_mw3h1"), SubResource("Resource_f1tq5")])
+entries = Array[ExtResource("1_m0kgs")]([SubResource("Resource_m0kgs"), SubResource("Resource_qbvwg"), SubResource("Resource_vmdo2"), SubResource("Resource_0t4t3"), SubResource("Resource_f1tq5")])

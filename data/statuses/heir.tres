@@ -13,5 +13,6 @@ id = &"heir"
 display_name = "Наследник"
 description = "Когда коронованный погибает, корона переходит к наследнику и партия продолжается."
 cost = 3
+shop_weight = 1.0
 icon = ExtResource("2_5u26v")
 effect = SubResource("Resource_0cj5f")

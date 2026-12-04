@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://data/pieces/pawn.tres" id="8_ogxy5"]
 [ext_resource type="Script" path="res://core/army_data.gd" id="9_d6pd4"]
 [ext_resource type="Resource" path="res://data/spells/stone.tres" id="10_ravcc"]
+[ext_resource type="Resource" path="res://data/statuses/provocateur.tres" id="11_ravcc"]
 
 [sub_resource type="Resource" id="Resource_cmebu"]
 script = ExtResource("1_t1b6t")
@@ -24,7 +25,7 @@ spell = ExtResource("4_jjg1h")
 
 [sub_resource type="Resource" id="Resource_nklcm"]
 script = ExtResource("1_t1b6t")
-piece = ExtResource("7_nklcm")
+piece = ExtResource("8_ogxy5")
 cell = Vector2i(2, 0)
 
 [sub_resource type="Resource" id="Resource_ogxy5"]
@@ -53,16 +54,6 @@ script = ExtResource("1_t1b6t")
 piece = ExtResource("5_cmebu")
 cell = Vector2i(7, 0)
 
-[sub_resource type="Resource" id="Resource_ipm8i"]
-script = ExtResource("1_t1b6t")
-piece = ExtResource("8_ogxy5")
-cell = Vector2i(0, 1)
-
-[sub_resource type="Resource" id="Resource_erwta"]
-script = ExtResource("1_t1b6t")
-piece = ExtResource("8_ogxy5")
-cell = Vector2i(1, 1)
-
 [sub_resource type="Resource" id="Resource_jht6g"]
 script = ExtResource("1_t1b6t")
 piece = ExtResource("8_ogxy5")
@@ -73,6 +64,7 @@ spell = ExtResource("10_ravcc")
 script = ExtResource("1_t1b6t")
 piece = ExtResource("8_ogxy5")
 cell = Vector2i(3, 1)
+status = ExtResource("11_ravcc")
 
 [sub_resource type="Resource" id="Resource_aybgs"]
 script = ExtResource("1_t1b6t")
@@ -89,14 +81,9 @@ script = ExtResource("1_t1b6t")
 piece = ExtResource("8_ogxy5")
 cell = Vector2i(6, 1)
 
-[sub_resource type="Resource" id="Resource_jc78y"]
-script = ExtResource("1_t1b6t")
-piece = ExtResource("8_ogxy5")
-cell = Vector2i(7, 1)
-
 [resource]
 script = ExtResource("9_d6pd4")
 display_name = "Полк"
 ante = 3
 ai_level = 55
-entries = Array[ExtResource("1_t1b6t")]([SubResource("Resource_cmebu"), SubResource("Resource_805no"), SubResource("Resource_nklcm"), SubResource("Resource_ogxy5"), SubResource("Resource_d6pd4"), SubResource("Resource_lvadk"), SubResource("Resource_hf06t"), SubResource("Resource_pyd1l"), SubResource("Resource_ipm8i"), SubResource("Resource_erwta"), SubResource("Resource_jht6g"), SubResource("Resource_s1soh"), SubResource("Resource_aybgs"), SubResource("Resource_co24j"), SubResource("Resource_avvfv"), SubResource("Resource_jc78y")])
+entries = Array[ExtResource("1_t1b6t")]([SubResource("Resource_cmebu"), SubResource("Resource_805no"), SubResource("Resource_nklcm"), SubResource("Resource_ogxy5"), SubResource("Resource_d6pd4"), SubResource("Resource_lvadk"), SubResource("Resource_hf06t"), SubResource("Resource_pyd1l"), SubResource("Resource_jht6g"), SubResource("Resource_s1soh"), SubResource("Resource_aybgs"), SubResource("Resource_co24j"), SubResource("Resource_avvfv")])

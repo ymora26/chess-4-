@@ -653,9 +653,9 @@ func test_run_statuses_and_sell() -> void:
 	knight.spell = CRYSTAL
 	check("корону нельзя на кристальную", RunState.use_status_card(knight, CROWNED) != "" and RunState.status_cards.size() == 1)
 	var money := RunState.money
-	var price := knight.sell_price()  # (3 + 5) / 2 = 4
+	var price := knight.sell_price()  # (3 + 8) / 2 = 5
 	RunState.sell(knight)
-	check("продажа: 50%% общей стоимости, вниз (конь+кристальная = 4)", price == 4 and RunState.money == money + 4 and not RunState.army.has(knight))
+	check("продажа: 50%% общей стоимости, вниз (конь+кристальная = 5)", price == 5 and RunState.money == money + 5 and not RunState.army.has(knight))
 	var pawn := RunState.piece_at_slot(Vector2i(3, 1))
 	check("пешку продать минимум за 1", pawn.sell_price() == 1)
 
@@ -740,6 +740,13 @@ func test_blind_armies_match_player() -> void:
 					ok = false
 					bad += "%s(%d) " % [a.display_name, a.material()]
 	check("по 5 войск на малый и большой блайнд, материал ≈ средний у игрока, правила соблюдены", ok, bad)
+	var prov_armies := 0
+	for ante in [1, 2, 3]:
+		for blind in [0, 1]:
+			for a in RunState.ARMIES.candidates(ante, blind):
+				if a.entries.any(func(e): return e.status != null and e.status.id == &"provocateur"):
+					prov_armies += 1
+	check("провокатор есть примерно у половины войск блайндов (≥ 14 из 30)", prov_armies >= 14, str(prov_armies))
 	var with_extras := 0
 	for a in RunState.ARMIES.armies:
 		if a.entries.any(func(e): return e.spell != null or (e.status != null and e.status != CROWNED)):
@@ -797,7 +804,12 @@ func test_shop_generation() -> void:
 	check("фигур больше, чем заклинаний, а заклинаний больше, чем карточек", counts[ShopItem.Kind.PIECE] > counts[ShopItem.Kind.SPELL] and counts[ShopItem.Kind.SPELL] > counts[ShopItem.Kind.STATUS], str(counts))
 	var with_spell: float = float(counts[ShopItem.Kind.PIECE_SPELL]) / (counts[ShopItem.Kind.PIECE] + counts[ShopItem.Kind.PIECE_SPELL])
 	check("заклинание примерно у каждой 4–5-й фигуры магазина (15–28%)", with_spell > 0.15 and with_spell < 0.28, str(with_spell))
-	check("цена товара = общая стоимость", ShopItem.make_piece(KNIGHT, CRYSTAL).price() == 8 and ShopItem.make_status(HEIR).price() == 3 and ShopItem.make_spell(STONE).price() == 1)
+	var st := {}
+	for i in 3000:
+		var s: StatusData = RunState.shop.pick_status()
+		st[s.id] = st.get(s.id, 0) + 1
+	check("статусы в магазине: провокатор чаще всех, наследник реже всех", st[&"provocateur"] > st[&"crowned"] and st[&"crowned"] > st[&"heir"], str(st))
+	check("цена товара = общая стоимость", ShopItem.make_piece(KNIGHT, CRYSTAL).price() == 11 and ShopItem.make_spell(CRYSTAL).price() == 8 and ShopItem.make_status(HEIR).price() == 3 and ShopItem.make_spell(STONE).price() == 1)
 
 
 func test_shop_buy_and_reroll() -> void:

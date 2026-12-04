@@ -54,7 +54,7 @@ func apply_boss_drop(boss: BossData) -> void:
 
 func random_item() -> ShopItem:
 	if not pool.statuses.is_empty() and rng.randf() < pool.status_chance:
-		return ShopItem.make_status(pick(pool.statuses))
+		return ShopItem.make_status(pick_status())
 	var total := pool.piece_weight + pool.spell_weight + pool.piece_spell_weight
 	var r := rng.randf() * total
 	if r < pool.piece_weight or pool.spells.is_empty():
@@ -71,6 +71,19 @@ static func random_piece_with_spell(piece_list: Array, spell_list: Array, random
 	if fits.is_empty():
 		return ShopItem.make_piece(p)
 	return ShopItem.make_piece(p, fits[random.randi_range(0, fits.size() - 1)])
+
+
+## Случайный статус с учётом shop_weight (провокатор частый, наследник редкий).
+func pick_status() -> StatusData:
+	var total := 0.0
+	for s in pool.statuses:
+		total += s.shop_weight
+	var r := rng.randf() * total
+	for s in pool.statuses:
+		r -= s.shop_weight
+		if r < 0.0:
+			return s
+	return pool.statuses[pool.statuses.size() - 1]
 
 
 func pick(arr: Array) -> Variant:

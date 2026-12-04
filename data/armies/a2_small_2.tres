@@ -1,18 +1,18 @@
 [gd_resource type="Resource" script_class="ArmyData" format=3]
 
 [ext_resource type="Script" path="res://core/army_entry.gd" id="1_aguqw"]
-[ext_resource type="Resource" path="res://data/pieces/archer.tres" id="2_67gdu"]
 [ext_resource type="Resource" path="res://data/pieces/king.tres" id="2_shrsb"]
 [ext_resource type="Resource" path="res://data/statuses/crowned.tres" id="3_67gdu"]
 [ext_resource type="Resource" path="res://data/pieces/knight.tres" id="3_wuk4a"]
 [ext_resource type="Resource" path="res://data/pieces/queen.tres" id="4_wuk4a"]
 [ext_resource type="Resource" path="res://data/pieces/pawn.tres" id="6_pu7ue"]
 [ext_resource type="Script" path="res://core/army_data.gd" id="7_v104p"]
+[ext_resource type="Resource" path="res://data/statuses/provocateur.tres" id="8_67gdu"]
 [ext_resource type="Resource" path="res://data/spells/stone.tres" id="8_to756"]
 
 [sub_resource type="Resource" id="Resource_pu7ue"]
 script = ExtResource("1_aguqw")
-piece = ExtResource("2_67gdu")
+piece = ExtResource("6_pu7ue")
 
 [sub_resource type="Resource" id="Resource_v104p"]
 script = ExtResource("1_aguqw")
@@ -57,6 +57,7 @@ spell = ExtResource("8_to756")
 script = ExtResource("1_aguqw")
 piece = ExtResource("6_pu7ue")
 cell = Vector2i(4, 1)
+status = ExtResource("8_67gdu")
 
 [sub_resource type="Resource" id="Resource_0o5yh"]
 script = ExtResource("1_aguqw")

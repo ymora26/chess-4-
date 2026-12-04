@@ -9,6 +9,8 @@ extends Resource
 @export var cost: int = 0
 ## Цена карточки в магазине; -1 — равна cost (у короны cost 0, а карточка платная).
 @export var shop_price: int = -1
+## Как часто карточка выпадает в магазине относительно других статусов (вес).
+@export var shop_weight: float = 1.0
 @export var icon: Texture2D
 @export var effect: PieceEffect
 

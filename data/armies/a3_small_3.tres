@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://data/pieces/pawn.tres" id="7_60dha"]
 [ext_resource type="Resource" path="res://data/spells/stone.tres" id="8_01p7u"]
 [ext_resource type="Script" path="res://core/army_data.gd" id="9_jskti"]
+[ext_resource type="Resource" path="res://data/statuses/provocateur.tres" id="9_uo0m0"]
 
 [sub_resource type="Resource" id="Resource_yphj4"]
 script = ExtResource("1_856v4")
@@ -45,11 +46,6 @@ script = ExtResource("1_856v4")
 piece = ExtResource("2_uo0m0")
 cell = Vector2i(7, 0)
 
-[sub_resource type="Resource" id="Resource_e1ai8"]
-script = ExtResource("1_856v4")
-piece = ExtResource("7_60dha")
-cell = Vector2i(0, 1)
-
 [sub_resource type="Resource" id="Resource_p0htl"]
 script = ExtResource("1_856v4")
 piece = ExtResource("7_60dha")
@@ -71,6 +67,7 @@ spell = ExtResource("8_01p7u")
 script = ExtResource("1_856v4")
 piece = ExtResource("7_60dha")
 cell = Vector2i(4, 1)
+status = ExtResource("9_uo0m0")
 
 [sub_resource type="Resource" id="Resource_sloqe"]
 script = ExtResource("1_856v4")
@@ -83,14 +80,9 @@ script = ExtResource("1_856v4")
 piece = ExtResource("7_60dha")
 cell = Vector2i(6, 1)
 
-[sub_resource type="Resource" id="Resource_ih5eb"]
-script = ExtResource("1_856v4")
-piece = ExtResource("7_60dha")
-cell = Vector2i(7, 1)
-
 [resource]
 script = ExtResource("9_jskti")
 display_name = "Два ферзя"
 ante = 3
 ai_level = 55
-entries = Array[ExtResource("1_856v4")]([SubResource("Resource_yphj4"), SubResource("Resource_evasp"), SubResource("Resource_wce1s"), SubResource("Resource_kxw3d"), SubResource("Resource_8bn57"), SubResource("Resource_4gepk"), SubResource("Resource_thkxv"), SubResource("Resource_e1ai8"), SubResource("Resource_p0htl"), SubResource("Resource_x0738"), SubResource("Resource_slkiw"), SubResource("Resource_dic65"), SubResource("Resource_sloqe"), SubResource("Resource_ghomi"), SubResource("Resource_ih5eb")])
+entries = Array[ExtResource("1_856v4")]([SubResource("Resource_yphj4"), SubResource("Resource_evasp"), SubResource("Resource_wce1s"), SubResource("Resource_kxw3d"), SubResource("Resource_8bn57"), SubResource("Resource_4gepk"), SubResource("Resource_thkxv"), SubResource("Resource_p0htl"), SubResource("Resource_x0738"), SubResource("Resource_slkiw"), SubResource("Resource_dic65"), SubResource("Resource_sloqe"), SubResource("Resource_ghomi")])
