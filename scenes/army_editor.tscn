@@ -4,6 +4,15 @@
 [ext_resource type="Script" path="res://ui/drop_zone.gd" id="2_drop"]
 [ext_resource type="PackedScene" path="res://ui/piece_info_panel.tscn" id="3_info"]
 [ext_resource type="Texture2D" path="res://art/eggs/egg.svg" id="4_egg"]
+[ext_resource type="Theme" path="res://ui/dungeon_theme.tres" id="5_theme"]
+[ext_resource type="Texture2D" path="res://art/ui/battle/background.webp" id="6_bg"]
+[ext_resource type="Texture2D" path="res://art/coins/coin.svg" id="7_coin"]
+
+[sub_resource type="Theme" id="Theme_info"]
+Label/colors/font_color = Color(0.24, 0.14, 0.07, 1)
+Label/constants/outline_size = 0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_info"]
 
 [node name="ArmyEditor" type="Control"]
 layout_mode = 3
@@ -12,62 +21,90 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("5_theme")
 script = ExtResource("1_script")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.12, 0.15, 0.13, 1)
+mouse_filter = 2
+texture = ExtResource("6_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.35)
 
 [node name="Layout" type="VBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 16.0
-offset_top = 12.0
-offset_right = -16.0
-offset_bottom = -12.0
+offset_left = 14.0
+offset_top = 10.0
+offset_right = -14.0
+offset_bottom = -10.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 6
 
-[node name="TopBar" type="HBoxContainer" parent="Layout"]
+[node name="TopPanel" type="PanelContainer" parent="Layout"]
 layout_mode = 2
-theme_override_constants/separation = 24
+theme_type_variation = &"StoneBar"
 
-[node name="Title" type="Label" parent="Layout/TopBar"]
+[node name="TopBar" type="HBoxContainer" parent="Layout/TopPanel"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Title" type="Label" parent="Layout/TopPanel/TopBar"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
 text = "Редактор войска"
 
-[node name="StageLabel" type="Label" parent="Layout/TopBar"]
+[node name="StageLabel" type="Label" parent="Layout/TopPanel/TopBar"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 20
 text = "Анте 1 / 3 — Малый блайнд"
+clip_text = true
+text_overrun_behavior = 3
 
-[node name="EggIcon" type="TextureRect" parent="Layout/TopBar"]
+[node name="EggIcon" type="TextureRect" parent="Layout/TopPanel/TopBar"]
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 texture = ExtResource("4_egg")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="EggLabel" type="Label" parent="Layout/TopBar"]
+[node name="EggLabel" type="Label" parent="Layout/TopPanel/TopBar"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "Яйцо"
 
-[node name="MoneyLabel" type="Label" parent="Layout/TopBar"]
+[node name="CoinIcon" type="TextureRect" parent="Layout/TopPanel/TopBar"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture = ExtResource("7_coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MoneyLabel" type="Label" parent="Layout/TopPanel/TopBar"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.45, 1)
 theme_override_font_sizes/font_size = 20
 text = "Монеты: 0"
 
@@ -76,33 +113,40 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.75, 0.6, 1)
 text = "Противник: ..."
+clip_text = true
+text_overrun_behavior = 3
 
 [node name="Main" type="HBoxContainer" parent="Layout"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 16
+theme_override_constants/separation = 14
 
 [node name="Left" type="VBoxContainer" parent="Layout/Main"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 8
+theme_override_constants/separation = 5
 
 [node name="RowsTitle" type="Label" parent="Layout/Main/Left"]
-layout_mode = 2
 custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
 text = "Ваши ряды (сверху — передний). Перетащите фигуру на клетку — на занятой они поменяются местами; клик — информация."
 autowrap_mode = 3
 
 [node name="CountLabel" type="Label" parent="Layout/Main/Left"]
 unique_name_in_owner = true
-modulate = Color(1, 1, 1, 0.7)
+modulate = Color(1, 1, 1, 0.8)
 layout_mode = 2
+theme_override_font_sizes/font_size = 15
 text = "Фигур: 6 / 12"
 
 [node name="GridCenter" type="CenterContainer" parent="Layout/Main/Left"]
 layout_mode = 2
 
-[node name="Grid" type="GridContainer" parent="Layout/Main/Left/GridCenter"]
+[node name="GridFrame" type="PanelContainer" parent="Layout/Main/Left/GridCenter"]
+layout_mode = 2
+
+[node name="Grid" type="GridContainer" parent="Layout/Main/Left/GridCenter/GridFrame"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 0
@@ -113,18 +157,21 @@ columns = 6
 layout_mode = 2
 
 [node name="BufferTitle" type="Label" parent="Layout/Main/Left/BufferBar"]
+custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(200, 0)
+theme_override_font_sizes/font_size = 15
 text = "Буфер: место для перестановки и для лишних фигур (из магазина, яйца). Не расставленные к бою — исчезнут."
 autowrap_mode = 3
 
 [node name="AllToBufferButton" type="Button" parent="Layout/Main/Left/BufferBar"]
 layout_mode = 2
+size_flags_vertical = 4
 text = "Всё в буфер"
 
 [node name="ReserveZone" type="PanelContainer" parent="Layout/Main/Left"]
 unique_name_in_owner = true
+theme_type_variation = &"Tray"
 custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 script = ExtResource("2_drop")
@@ -133,10 +180,11 @@ script = ExtResource("2_drop")
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/h_separation = 4
 
 [node name="ReserveHint" type="Label" parent="Layout/Main/Left/ReserveZone"]
 unique_name_in_owner = true
-modulate = Color(1, 1, 1, 0.4)
+modulate = Color(1, 1, 1, 0.55)
 layout_mode = 2
 mouse_filter = 2
 text = "пусто — перетащите сюда фигуру, чтобы освободить клетку"
@@ -144,19 +192,22 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="CardsTitle" type="Label" parent="Layout/Main/Left"]
-layout_mode = 2
 custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
 text = "Карточки (одноразовые): перетащите на фигуру без статуса / без заклинания. Статус уйдёт с прежней фигуры."
 autowrap_mode = 3
 
 [node name="CardsZone" type="PanelContainer" parent="Layout/Main/Left"]
+theme_type_variation = &"Tray"
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 100)
+custom_minimum_size = Vector2(0, 90)
 layout_mode = 2
+size_flags_vertical = 3
 
 [node name="CardsHint" type="Label" parent="Layout/Main/Left/CardsZone"]
 unique_name_in_owner = true
-modulate = Color(1, 1, 1, 0.4)
+modulate = Color(1, 1, 1, 0.55)
 layout_mode = 2
 mouse_filter = 2
 text = "нет карточек — их можно купить в магазине"
@@ -169,53 +220,67 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="Right" type="VBoxContainer" parent="Layout/Main"]
+[node name="Right" type="PanelContainer" parent="Layout/Main"]
+custom_minimum_size = Vector2(330, 0)
+layout_mode = 2
+theme_type_variation = &"Parchment"
+
+[node name="RightBox" type="VBoxContainer" parent="Layout/Main/Right"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="InfoPanel" parent="Layout/Main/Right" instance=ExtResource("3_info")]
+[node name="InfoPanel" parent="Layout/Main/Right/RightBox" instance=ExtResource("3_info")]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(256, 0)
 layout_mode = 2
 size_flags_vertical = 3
+theme = SubResource("Theme_info")
+theme_override_styles/panel = SubResource("StyleBoxEmpty_info")
 
-[node name="SellButton" type="Button" parent="Layout/Main/Right"]
+[node name="SellButton" type="Button" parent="Layout/Main/Right/RightBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 text = "Продать за 1"
 
-[node name="BottomBar" type="HBoxContainer" parent="Layout"]
+[node name="BottomPanel" type="PanelContainer" parent="Layout"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_type_variation = &"StoneBar"
 
-[node name="MessageLabel" type="Label" parent="Layout/BottomBar"]
+[node name="BottomBar" type="HBoxContainer" parent="Layout/BottomPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="MessageLabel" type="Label" parent="Layout/BottomPanel/BottomBar"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
 text = "сообщение"
 
-[node name="ErrorLabel" type="Label" parent="Layout/BottomBar"]
+[node name="ErrorLabel" type="Label" parent="Layout/BottomPanel/BottomBar"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(1, 0.45, 0.45, 1)
+theme_override_colors/font_color = Color(1, 0.5, 0.45, 1)
 text = "ошибка"
 horizontal_alignment = 2
+clip_text = true
+text_overrun_behavior = 3
 
-[node name="MenuButton" type="Button" parent="Layout/BottomBar"]
-custom_minimum_size = Vector2(140, 48)
+[node name="MenuButton" type="Button" parent="Layout/BottomPanel/BottomBar"]
+custom_minimum_size = Vector2(130, 44)
 layout_mode = 2
 text = "В меню"
 
-[node name="ShopButton" type="Button" parent="Layout/BottomBar"]
+[node name="ShopButton" type="Button" parent="Layout/BottomPanel/BottomBar"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 48)
+custom_minimum_size = Vector2(170, 44)
 layout_mode = 2
 text = "« В магазин"
 
-[node name="FightButton" type="Button" parent="Layout/BottomBar"]
+[node name="FightButton" type="Button" parent="Layout/BottomPanel/BottomBar"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 48)
+custom_minimum_size = Vector2(190, 44)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "В бой"
@@ -229,8 +294,8 @@ dialog_autowrap = true
 size = Vector2i(460, 200)
 
 [connection signal="confirmed" from="ConfirmFight" to="." method="_start_battle"]
-[connection signal="pressed" from="Layout/Main/Right/SellButton" to="." method="_on_sell_pressed"]
-[connection signal="pressed" from="Layout/BottomBar/MenuButton" to="." method="_on_menu_pressed"]
-[connection signal="pressed" from="Layout/BottomBar/ShopButton" to="." method="_on_shop_pressed"]
+[connection signal="pressed" from="Layout/Main/Right/RightBox/SellButton" to="." method="_on_sell_pressed"]
+[connection signal="pressed" from="Layout/BottomPanel/BottomBar/MenuButton" to="." method="_on_menu_pressed"]
+[connection signal="pressed" from="Layout/BottomPanel/BottomBar/ShopButton" to="." method="_on_shop_pressed"]
 [connection signal="pressed" from="Layout/Main/Left/BufferBar/AllToBufferButton" to="." method="_on_all_to_buffer_pressed"]
-[connection signal="pressed" from="Layout/BottomBar/FightButton" to="." method="_on_fight_pressed"]
+[connection signal="pressed" from="Layout/BottomPanel/BottomBar/FightButton" to="." method="_on_fight_pressed"]

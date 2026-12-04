@@ -7,7 +7,7 @@ const SLOT_SCENE := preload("res://scenes/army_slot.tscn")
 const CARD_SCENE := preload("res://ui/status_card.tscn")
 
 ## Размер клетки в редакторе.
-@export var slot_size := 80.0
+@export var slot_size := 72.0
 
 var selected: ArmyPiece
 
@@ -23,6 +23,7 @@ func _ready() -> void:
 		RunState.pick_enemy()
 	%ReserveZone.dropped.connect(_on_reserve_dropped)
 	%MessageLabel.text = ""
+	AnteTheme.dress_background($Background, RunState.ante)
 	_refresh()
 	HintPanel.show_once(self, "editor", "[b]Ваше войско.[/b] Перетаскивайте фигуры по своим двум рядам. Фигура [color=gold]с короной[/color] — главная: съедят её — бой проигран. Нажмите на фигуру — увидите её описание. Вверху — кто ваш противник. Готовы — жмите [b]«В бой»[/b].")
 
@@ -96,7 +97,7 @@ func _add_slot(parent: Control, cell: Vector2i, ap: ArmyPiece) -> void:
 	var slot: ArmySlot = SLOT_SCENE.instantiate()
 	slot.custom_minimum_size = Vector2(slot_size, slot_size)
 	parent.add_child(slot)
-	slot.setup(cell, ap, ap != null and ap == selected)
+	slot.setup(cell, ap, ap != null and ap == selected, RunState.ante)
 	slot.dropped.connect(_on_slot_dropped)
 	slot.clicked.connect(_on_slot_clicked)
 

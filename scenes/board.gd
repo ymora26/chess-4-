@@ -406,12 +406,7 @@ func _on_debug_lose_pressed() -> void:
 ## Цвет экрана по анте: фон, каменная плита, медальон, свиток и клетки доски.
 func _apply_ante_theme() -> void:
 	var theme_colors := AnteTheme.of(setup.ante)
-	var bg := AnteTheme.background(setup.ante)
-	if bg != null:
-		$Background.texture = bg
-		if setup.ante in AnteTheme.PIXEL_BACKGROUNDS:
-			$Background.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	$Background.material = AnteTheme.material(setup.ante, AnteTheme.BACKGROUND_AMOUNT)
+	AnteTheme.dress_background($Background, setup.ante)
 	$Layout/Slab.material = AnteTheme.material(setup.ante, AnteTheme.SLAB_AMOUNT)
 	$Layout/Medallion.material = AnteTheme.material(setup.ante, AnteTheme.MEDALLION_AMOUNT)
 	# Материал узла не переходит на детей: текст свитка не перекрашивается.

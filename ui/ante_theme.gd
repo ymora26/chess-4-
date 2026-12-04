@@ -43,3 +43,12 @@ static func material(ante: int, amount: float) -> ShaderMaterial:
 static func background(ante: int) -> Texture2D:
 	var path: String = BACKGROUNDS.get(clampi(ante, 1, 3), "")
 	return load(path) if path != "" else null
+
+
+## Одеть фон экрана в цвета анте: своя картинка анте (если есть), пиксельный фильтр, перекраска.
+static func dress_background(rect: TextureRect, ante: int) -> void:
+	var bg := background(ante)
+	if bg != null:
+		rect.texture = bg
+	rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if clampi(ante, 1, 3) in PIXEL_BACKGROUNDS else CanvasItem.TEXTURE_FILTER_PARENT_NODE
+	rect.material = material(ante, BACKGROUND_AMOUNT)
