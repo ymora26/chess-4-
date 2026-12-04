@@ -1,5 +1,5 @@
 extends Node
-## Звуки: Sfx.play("move"). Файлы — res://art/sounds/<id>.wav.
+## Звуки: Sfx.play("move"). Файлы — res://art/sounds/<id>.ogg, .mp3 или .wav (берётся первый найденный).
 ## Каждая кнопка в игре сама щёлкает при нажатии (подключаемся к новым кнопкам в дереве).
 
 const IDS := ["move", "capture", "select", "click", "buy", "sell", "reroll", "error",
@@ -14,9 +14,11 @@ var _next := 0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for id in IDS:
-		var path := "res://art/sounds/%s.wav" % id
-		if ResourceLoader.exists(path):
-			_streams[id] = load(path)
+		for ext in ["ogg", "mp3", "wav"]:
+			var path := "res://art/sounds/%s.%s" % [id, ext]
+			if ResourceLoader.exists(path):
+				_streams[id] = load(path)
+				break
 	for i in VOICES:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
