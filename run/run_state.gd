@@ -404,6 +404,7 @@ func start_run_battle() -> void:
 	s.size = Vector2i(n, n)
 	s.title = "%s — %s" % [stage_title(), current_enemy.display_name]
 	s.stage_icon = stage_icon_for(current_enemy, blind)
+	s.ante = ante
 	s.time_limit = time_limit_seconds()
 	s.player_ai_level = 0
 	s.enemy_ai_level = current_enemy.ai_level

@@ -21,6 +21,7 @@ static func classic(n: int) -> BattleSetup:
 	var s := BattleSetup.new()
 	s.title = "Тест: классика %d×%d" % [n, n]
 	s.size = Vector2i(n, n)
+	s.ante = clampi(n - 5, 1, 3)  # цвет как у анте с такой доской
 	s.is_debug = true
 	s.time_limit = 300.0
 	var pawns: Array = []
@@ -35,6 +36,7 @@ static func all_pieces() -> BattleSetup:
 	var s := BattleSetup.new()
 	s.title = "Тест: все фигуры 8×8"
 	s.size = Vector2i(8, 8)
+	s.ante = 3
 	s.is_debug = true
 	s.time_limit = 300.0
 	var back := [&"rook", &"archer", &"bishop", &"queen", &"king", &"vane", &"knight", &"rook"]
@@ -68,6 +70,7 @@ static func boss_battle(boss: BossData) -> BattleSetup:
 	s.title = "Тест: босс %s %d×%d" % [boss.display_name, n, n]
 	s.stage_icon = boss.icon if boss.icon != null else load("res://art/ui/battle/icon_boss.svg")
 	s.size = Vector2i(n, n)
+	s.ante = boss.ante
 	s.is_debug = true
 	s.time_limit = 600.0
 	s.enemy_ai_level = boss.ai_level

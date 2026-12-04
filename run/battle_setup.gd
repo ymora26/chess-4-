@@ -6,6 +6,8 @@ extends RefCounted
 var title: String = ""
 ## Значок блайнда или босса в медальоне над доской (null — медальон пустой).
 var stage_icon: Texture2D
+## Анте партии (1–3): от него цвет экрана боя (AnteTheme).
+var ante: int = 1
 var size: Vector2i = Vector2i(6, 6)
 ## Каждая запись: {side, data, pos, spell, status, ref}. ref — фигура войска игрока (ArmyPiece) или null.
 var placements: Array[Dictionary] = []

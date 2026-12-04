@@ -1387,3 +1387,18 @@ func test_ai_with_new_bosses() -> void:
 		while not runner.poll(1000):
 			pass
 		check("ИИ %s находит ход" % boss.display_name, runner.search.result != null)
+
+
+func test_ante_theme_colors() -> void:
+	# Анте 1 — синий, 2 — зелёный, 3 — красный: в оттенке плиты/фона преобладает свой канал.
+	var t1: Color = AnteTheme.of(1).tint
+	var t2: Color = AnteTheme.of(2).tint
+	var t3: Color = AnteTheme.of(3).tint
+	check("анте 1 синее", t1.b > t1.r and t1.b > t1.g)
+	check("анте 2 зелёное", t2.g > t2.r and t2.g > t2.b)
+	check("анте 3 красное", t3.r > t3.g and t3.r > t3.b)
+	check("тёмные клетки анте разные", AnteTheme.of(1).dark != AnteTheme.of(2).dark and AnteTheme.of(2).dark != AnteTheme.of(3).dark)
+	# Бой знает своё анте: тест босса — по боссу, классика — по размеру доски.
+	var boss: BossData = load("res://data/bosses/a2_boss_creeper.tres")
+	check("бой с боссом: анте босса", BattleFactory.boss_battle(boss).ante == 2)
+	check("классика 8×8: анте 3", BattleFactory.classic(8).ante == 3)

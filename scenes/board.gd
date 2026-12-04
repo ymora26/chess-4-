@@ -47,6 +47,7 @@ func _ready() -> void:
 	time_left = setup.time_limit
 	%StageLabel.text = setup.title
 	%StageIcon.texture = setup.stage_icon
+	_apply_ante_theme()
 	%LevelLabel.text = _level_text()
 	resized.connect(_fit_stage)
 	_fit_stage()
@@ -400,3 +401,13 @@ func _on_debug_win_pressed() -> void:
 func _on_debug_lose_pressed() -> void:
 	board.winner = BoardState.ENEMY
 	_finish("debug")
+
+
+## Цвет экрана по анте: фон, каменная плита и клетки доски.
+func _apply_ante_theme() -> void:
+	var theme_colors := AnteTheme.of(setup.ante)
+	$Background.material = AnteTheme.material(setup.ante, AnteTheme.BACKGROUND_AMOUNT)
+	$Layout/Slab.material = AnteTheme.material(setup.ante, AnteTheme.SLAB_AMOUNT)
+	view.light_color = theme_colors.light
+	view.dark_color = theme_colors.dark
+	view.queue_redraw()
