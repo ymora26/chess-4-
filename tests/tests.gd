@@ -142,7 +142,7 @@ func test_blot_pawn_double_step_anytime() -> void:
 	var b := BoardState.new(6, 6)
 	var bp := b.add_piece(BLOT_PAWN, P, Vector2i(2, 5))
 	play(b, bp, Vector2i(2, 4))
-	check("блотная пешка ходит на 2 не с исходной позиции", bp.has_moved and targets(b, bp).has(Vector2i(2, 2)), str(targets(b, bp)))
+	check("блатная пешка ходит на 2 не с исходной позиции", bp.has_moved and targets(b, bp).has(Vector2i(2, 2)), str(targets(b, bp)))
 
 
 # --- Дополнительные тесты ----------------------------------------------------
@@ -977,7 +977,7 @@ func test_vane_promotion_faces_away_from_edge() -> void:
 func test_blot_pawn_step_back() -> void:
 	var b := BoardState.new(6, 6)
 	var bp := b.add_piece(BLOT_PAWN, P, Vector2i(2, 3))
-	check("блотная пешка может отступить на 1 клетку назад", targets(b, bp).has(Vector2i(2, 4)))
+	check("блатная пешка может отступить на 1 клетку назад", targets(b, bp).has(Vector2i(2, 4)))
 	b.add_piece(PAWN, E, Vector2i(2, 4))
 	check("назад не бьёт", not targets(b, bp).has(Vector2i(2, 4)))
 	var b2 := BoardState.new(6, 6)

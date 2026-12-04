@@ -42,6 +42,6 @@ cell = Vector2i(4, 1)
 
 [resource]
 script = ExtResource("7_fg1je")
-display_name = "Блотная шайка"
+display_name = "Блатная шайка"
 ai_level = 10
 entries = Array[ExtResource("1_rvw52")]([SubResource("Resource_5o2qv"), SubResource("Resource_o41os"), SubResource("Resource_pqrhp"), SubResource("Resource_o5o5l"), SubResource("Resource_28yiy"), SubResource("Resource_qrow4")])

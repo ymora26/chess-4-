@@ -25,7 +25,7 @@ mode = 1
 [resource]
 script = ExtResource("3_f2ucl")
 id = &"blot_pawn"
-display_name = "Блотная пешка"
+display_name = "Блатная пешка"
 description = "Как пешка, но всегда может пойти на 2 клетки вперёд. Ещё может отступить на 1 клетку назад (только на пустую клетку, назад не бьёт)."
 cost = 2
 moves = Array[ExtResource("1_ds3eb")]([SubResource("Resource_54g81"), SubResource("Resource_twlua"), SubResource("Resource_back1")])

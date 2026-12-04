@@ -31,7 +31,7 @@ static func classic(n: int) -> BattleSetup:
 	return s
 
 
-## 8×8 со всеми фигурами: лучник, флюгер, блотные пешки.
+## 8×8 со всеми фигурами: лучник, флюгер, блатные пешки.
 static func all_pieces() -> BattleSetup:
 	var s := BattleSetup.new()
 	s.title = "Тест: все фигуры 8×8"

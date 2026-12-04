@@ -13,8 +13,8 @@
 |---|---|---|---|
 | art/pieces/pawn_white.png | 256×256 | Пешка, белая | готово |
 | art/pieces/pawn_black.png | 256×256 | Пешка, чёрная | готово |
-| art/pieces/blot_pawn_white.png | 256×256 | Блотная пешка, белая | готово |
-| art/pieces/blot_pawn_black.png | 256×256 | Блотная пешка, чёрная | готово |
+| art/pieces/blot_pawn_white.png | 256×256 | Блатная пешка, белая | готово |
+| art/pieces/blot_pawn_black.png | 256×256 | Блатная пешка, чёрная | готово |
 | art/pieces/knight_white.png | 256×256 | Конь, белый | готово |
 | art/pieces/knight_black.png | 256×256 | Конь, чёрный | готово |
 | art/pieces/bishop_white.png | 256×256 | Слон, белый | готово |

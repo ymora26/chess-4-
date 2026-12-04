@@ -64,7 +64,7 @@ cell = Vector2i(6, 1)
 
 [resource]
 script = ExtResource("8_7d12w")
-display_name = "Блотная орда"
+display_name = "Блатная орда"
 ante = 2
 ai_level = 30
 entries = Array[ExtResource("1_x5pr2")]([SubResource("Resource_4y24q"), SubResource("Resource_0cksg"), SubResource("Resource_iu2um"), SubResource("Resource_ssm1h"), SubResource("Resource_sepli"), SubResource("Resource_47fjg"), SubResource("Resource_y7m5r"), SubResource("Resource_4hyvh"), SubResource("Resource_1bm7d"), SubResource("Resource_1uqcg")])

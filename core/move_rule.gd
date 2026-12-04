@@ -36,7 +36,7 @@ enum Symmetry {
 @export var mode: Mode = Mode.MOVE_AND_CAPTURE
 ## Если фигура ещё не ходила, можно сделать 2 шага (пешка).
 @export var double_first_step: bool = false
-## Всегда можно сделать 2 шага (блотная пешка).
+## Всегда можно сделать 2 шага (блатная пешка).
 @export var always_double_step: bool = false
 
 var _dirs_cache: Array[Vector2i] = []
