@@ -62,9 +62,14 @@ script = ExtResource("1_65t88")
 piece = ExtResource("8_2jrae")
 cell = Vector2i(5, 1)
 
+[sub_resource type="Resource" id="Resource_qbbm6"]
+script = ExtResource("1_65t88")
+piece = ExtResource("8_2jrae")
+cell = Vector2i(6, 1)
+
 [resource]
 script = ExtResource("9_e8aua")
 display_name = "Кристальная гвардия"
 ante = 2
 ai_level = 30
-entries = Array[ExtResource("1_65t88")]([SubResource("Resource_en273"), SubResource("Resource_68tke"), SubResource("Resource_55x1u"), SubResource("Resource_e5kka"), SubResource("Resource_veokk"), SubResource("Resource_5gkvj"), SubResource("Resource_r0wuo"), SubResource("Resource_65t88"), SubResource("Resource_g4g5i"), SubResource("Resource_fepth")])
+entries = Array[ExtResource("1_65t88")]([SubResource("Resource_en273"), SubResource("Resource_68tke"), SubResource("Resource_55x1u"), SubResource("Resource_e5kka"), SubResource("Resource_veokk"), SubResource("Resource_5gkvj"), SubResource("Resource_r0wuo"), SubResource("Resource_65t88"), SubResource("Resource_g4g5i"), SubResource("Resource_fepth"), SubResource("Resource_qbbm6")])

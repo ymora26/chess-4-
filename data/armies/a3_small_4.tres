@@ -72,9 +72,33 @@ script = ExtResource("1_nbg21")
 piece = ExtResource("6_cft4p")
 cell = Vector2i(6, 1)
 
+[sub_resource type="Resource" id="Resource_nbg21"]
+script = ExtResource("1_nbg21")
+piece = ExtResource("6_cft4p")
+cell = Vector2i(0, 1)
+
+[sub_resource type="Resource" id="Resource_mii2x"]
+script = ExtResource("1_nbg21")
+piece = ExtResource("6_cft4p")
+cell = Vector2i(7, 1)
+
+[sub_resource type="Resource" id="Resource_wqxag"]
+script = ExtResource("1_nbg21")
+piece = ExtResource("6_cft4p")
+
+[sub_resource type="Resource" id="Resource_vwltd"]
+script = ExtResource("1_nbg21")
+piece = ExtResource("6_cft4p")
+cell = Vector2i(3, 0)
+
+[sub_resource type="Resource" id="Resource_ns3no"]
+script = ExtResource("1_nbg21")
+piece = ExtResource("6_cft4p")
+cell = Vector2i(7, 0)
+
 [resource]
 script = ExtResource("9_y43ha")
 display_name = "Кристальная конница"
 ante = 3
 ai_level = 55
-entries = Array[ExtResource("1_nbg21")]([SubResource("Resource_8qtcj"), SubResource("Resource_7vks1"), SubResource("Resource_6sjm4"), SubResource("Resource_nl876"), SubResource("Resource_n53qi"), SubResource("Resource_xaf17"), SubResource("Resource_5dl2f"), SubResource("Resource_nrtwx"), SubResource("Resource_hxf2s"), SubResource("Resource_fw2qd"), SubResource("Resource_lfckk")])
+entries = Array[ExtResource("1_nbg21")]([SubResource("Resource_8qtcj"), SubResource("Resource_7vks1"), SubResource("Resource_6sjm4"), SubResource("Resource_nl876"), SubResource("Resource_n53qi"), SubResource("Resource_xaf17"), SubResource("Resource_5dl2f"), SubResource("Resource_nrtwx"), SubResource("Resource_hxf2s"), SubResource("Resource_fw2qd"), SubResource("Resource_lfckk"), SubResource("Resource_nbg21"), SubResource("Resource_mii2x"), SubResource("Resource_wqxag"), SubResource("Resource_vwltd"), SubResource("Resource_ns3no")])

@@ -560,6 +560,9 @@ func test_provocateur() -> void:
 func test_loadout_rules() -> void:
 	check("кристальную нельзя на коронованного", Loadout.spell_error(KING, CRYSTAL, CROWNED) != "")
 	check("кристальную можно на обычного коня", Loadout.spell_error(KNIGHT, CRYSTAL, null) == "")
+	check("кристальную можно на флюгер (4)", Loadout.spell_error(load("res://data/pieces/vane.tres"), CRYSTAL, null) == "")
+	check("кристальную нельзя на ладью (5) и ферзя (9)", Loadout.spell_error(ROOK, CRYSTAL, null) != "" and Loadout.spell_error(QUEEN, CRYSTAL, null) != "")
+	check("кристальную нельзя на коня-наследника (3+3 > 4)", Loadout.spell_error(KNIGHT, CRYSTAL, HEIR) != "")
 	check("каменную нельзя на ладью (5 > 3)", Loadout.spell_error(ROOK, STONE, null) != "")
 	check("каменную можно на слона (3)", Loadout.spell_error(BISHOP, STONE, null) == "")
 	check("каменную нельзя на слона-провокатора (3+3 > 3)", Loadout.spell_error(BISHOP, STONE, PROVOCATEUR) != "")
@@ -653,9 +656,9 @@ func test_run_statuses_and_sell() -> void:
 	knight.spell = CRYSTAL
 	check("корону нельзя на кристальную", RunState.use_status_card(knight, CROWNED) != "" and RunState.status_cards.size() == 1)
 	var money := RunState.money
-	var price := knight.sell_price()  # (3 + 8) / 2 = 5
+	var price := knight.sell_price()  # (3 + 6) / 2 = 4
 	RunState.sell(knight)
-	check("продажа: 50%% общей стоимости, вниз (конь+кристальная = 5)", price == 5 and RunState.money == money + 5 and not RunState.army.has(knight))
+	check("продажа: 50%% общей стоимости, вниз (конь+кристальная = 4)", price == 4 and RunState.money == money + 4 and not RunState.army.has(knight))
 	var pawn := RunState.piece_at_slot(Vector2i(3, 1))
 	check("пешку продать минимум за 1", pawn.sell_price() == 1)
 
@@ -809,7 +812,7 @@ func test_shop_generation() -> void:
 		var s: StatusData = RunState.shop.pick_status()
 		st[s.id] = st.get(s.id, 0) + 1
 	check("статусы в магазине: провокатор чаще всех, наследник реже всех", st[&"provocateur"] > st[&"crowned"] and st[&"crowned"] > st[&"heir"], str(st))
-	check("цена товара = общая стоимость", ShopItem.make_piece(KNIGHT, CRYSTAL).price() == 11 and ShopItem.make_spell(CRYSTAL).price() == 8 and ShopItem.make_status(HEIR).price() == 3 and ShopItem.make_spell(STONE).price() == 1)
+	check("цена товара = общая стоимость", ShopItem.make_piece(KNIGHT, CRYSTAL).price() == 9 and ShopItem.make_spell(CRYSTAL).price() == 6 and ShopItem.make_status(HEIR).price() == 3 and ShopItem.make_spell(STONE).price() == 1)
 
 
 func test_shop_buy_and_reroll() -> void:

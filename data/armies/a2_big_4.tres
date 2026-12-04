@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ArmyData" format=3]
 
 [ext_resource type="Script" path="res://core/army_entry.gd" id="1_1tgvl"]
-[ext_resource type="Resource" path="res://data/pieces/rook.tres" id="2_q4tvu"]
+[ext_resource type="Resource" path="res://data/pieces/knight.tres" id="2_3ys3j"]
 [ext_resource type="Resource" path="res://data/spells/crystal.tres" id="3_adb2m"]
 [ext_resource type="Resource" path="res://data/pieces/king.tres" id="5_76q6w"]
 [ext_resource type="Resource" path="res://data/statuses/crowned.tres" id="6_wffpd"]
@@ -10,12 +10,12 @@
 
 [sub_resource type="Resource" id="Resource_yh1ft"]
 script = ExtResource("1_1tgvl")
-piece = ExtResource("2_q4tvu")
+piece = ExtResource("2_3ys3j")
 spell = ExtResource("3_adb2m")
 
 [sub_resource type="Resource" id="Resource_s7huw"]
 script = ExtResource("1_1tgvl")
-piece = ExtResource("7_fghxn")
+piece = ExtResource("2_3ys3j")
 cell = Vector2i(1, 0)
 
 [sub_resource type="Resource" id="Resource_dikmu"]
@@ -31,7 +31,7 @@ cell = Vector2i(5, 0)
 
 [sub_resource type="Resource" id="Resource_y7m1e"]
 script = ExtResource("1_1tgvl")
-piece = ExtResource("2_q4tvu")
+piece = ExtResource("2_3ys3j")
 cell = Vector2i(6, 0)
 spell = ExtResource("3_adb2m")
 
@@ -50,10 +50,40 @@ script = ExtResource("1_1tgvl")
 piece = ExtResource("7_fghxn")
 cell = Vector2i(4, 1)
 
+[sub_resource type="Resource" id="Resource_1tgvl"]
+script = ExtResource("1_1tgvl")
+piece = ExtResource("7_fghxn")
+cell = Vector2i(0, 1)
+
+[sub_resource type="Resource" id="Resource_q4tvu"]
+script = ExtResource("1_1tgvl")
+piece = ExtResource("7_fghxn")
+cell = Vector2i(1, 1)
+
+[sub_resource type="Resource" id="Resource_adb2m"]
+script = ExtResource("1_1tgvl")
+piece = ExtResource("7_fghxn")
+cell = Vector2i(5, 1)
+
+[sub_resource type="Resource" id="Resource_p41am"]
+script = ExtResource("1_1tgvl")
+piece = ExtResource("7_fghxn")
+cell = Vector2i(6, 1)
+
+[sub_resource type="Resource" id="Resource_76q6w"]
+script = ExtResource("1_1tgvl")
+piece = ExtResource("7_fghxn")
+cell = Vector2i(2, 0)
+
+[sub_resource type="Resource" id="Resource_wffpd"]
+script = ExtResource("1_1tgvl")
+piece = ExtResource("7_fghxn")
+cell = Vector2i(4, 0)
+
 [resource]
 script = ExtResource("8_8k46b")
 display_name = "Кристальные ладьи"
 ante = 2
 blind = 1
 ai_level = 45
-entries = Array[ExtResource("1_1tgvl")]([SubResource("Resource_yh1ft"), SubResource("Resource_s7huw"), SubResource("Resource_dikmu"), SubResource("Resource_66ets"), SubResource("Resource_y7m1e"), SubResource("Resource_6esac"), SubResource("Resource_c7jgw"), SubResource("Resource_wa3wt")])
+entries = Array[ExtResource("1_1tgvl")]([SubResource("Resource_yh1ft"), SubResource("Resource_s7huw"), SubResource("Resource_dikmu"), SubResource("Resource_66ets"), SubResource("Resource_y7m1e"), SubResource("Resource_6esac"), SubResource("Resource_c7jgw"), SubResource("Resource_wa3wt"), SubResource("Resource_1tgvl"), SubResource("Resource_q4tvu"), SubResource("Resource_adb2m"), SubResource("Resource_p41am"), SubResource("Resource_76q6w"), SubResource("Resource_wffpd")])

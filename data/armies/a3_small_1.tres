@@ -81,9 +81,14 @@ script = ExtResource("1_t1b6t")
 piece = ExtResource("8_ogxy5")
 cell = Vector2i(6, 1)
 
+[sub_resource type="Resource" id="Resource_ravcc"]
+script = ExtResource("1_t1b6t")
+piece = ExtResource("8_ogxy5")
+cell = Vector2i(0, 1)
+
 [resource]
 script = ExtResource("9_d6pd4")
 display_name = "Полк"
 ante = 3
 ai_level = 55
-entries = Array[ExtResource("1_t1b6t")]([SubResource("Resource_cmebu"), SubResource("Resource_805no"), SubResource("Resource_nklcm"), SubResource("Resource_ogxy5"), SubResource("Resource_d6pd4"), SubResource("Resource_lvadk"), SubResource("Resource_hf06t"), SubResource("Resource_pyd1l"), SubResource("Resource_jht6g"), SubResource("Resource_s1soh"), SubResource("Resource_aybgs"), SubResource("Resource_co24j"), SubResource("Resource_avvfv")])
+entries = Array[ExtResource("1_t1b6t")]([SubResource("Resource_cmebu"), SubResource("Resource_805no"), SubResource("Resource_nklcm"), SubResource("Resource_ogxy5"), SubResource("Resource_d6pd4"), SubResource("Resource_lvadk"), SubResource("Resource_hf06t"), SubResource("Resource_pyd1l"), SubResource("Resource_jht6g"), SubResource("Resource_s1soh"), SubResource("Resource_aybgs"), SubResource("Resource_co24j"), SubResource("Resource_avvfv"), SubResource("Resource_ravcc")])
