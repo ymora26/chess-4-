@@ -33,6 +33,9 @@ enum Symmetry {
 ## Бьёт только по свободной линии: между фигурой и жертвой не должно быть фигур
 ## (сквозь фигуры — только ход на пустую клетку). Лучник.
 @export var capture_needs_clear_path: bool = false
+## Прыжок на 2 клетки не сквозь фигуры: нужна хотя бы одна свободная клетка, соседняя и с фигурой,
+## и с целью, — через неё фигура «шагает» (как два шага короля). Годзилла.
+@export var needs_free_step: bool = false
 @export var mode: Mode = Mode.MOVE_AND_CAPTURE
 ## Если фигура ещё не ходила, можно сделать 2 шага (пешка).
 @export var double_first_step: bool = false

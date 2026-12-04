@@ -17,18 +17,20 @@ symmetry = 2
 script = ExtResource("2_aejgp")
 dir = Vector2i(0, 2)
 symmetry = 2
+needs_free_step = true
 
 [sub_resource type="Resource" id="Resource_knight"]
 script = ExtResource("2_aejgp")
 dir = Vector2i(1, 2)
 symmetry = 3
+needs_free_step = true
 
 [resource]
 script = ExtResource("1_yrc7b")
 id = &"godzilla"
 display_name = "Годзилла"
-description = "Прыгает на любую клетку в «круге» вокруг себя: квадрат 5×5 без четырёх углов (20 клеток). Перепрыгивает через фигуры."
-cost = 9
+description = "Ходит на любую клетку в «круге» вокруг себя: квадрат 5×5 без четырёх углов (20 клеток). Через фигуры не прыгает: на дальнюю клетку она шагает через соседнюю, и хотя бы одна клетка по пути должна быть свободна."
+cost = 7
 moves = Array[ExtResource("2_aejgp")]([SubResource("Resource_step"), SubResource("Resource_diag"), SubResource("Resource_two"), SubResource("Resource_knight")])
 texture_white = ExtResource("3_1l6o3")
 texture_black = ExtResource("3_1l6o3")

@@ -131,6 +131,8 @@ static func _piece_moves(board: BoardState, piece: PieceInstance) -> Array[Move]
 				p += step
 				if not board.in_bounds(p):
 					break
+				if rule.needs_free_step and not _has_free_step(board, piece.pos, p):
+					break
 				var other := board.piece_at(p)
 				# След голема противника: пройти можно, закончить ход нельзя.
 				if on_enemy_trail(board, piece.side, p):
@@ -215,6 +217,18 @@ static func _group_move(board: BoardState, side: int) -> Move:
 	m.is_group = true
 	m.is_promotion = false
 	return m
+
+
+## Есть ли пустая клетка, соседняя и с from, и с to (через неё можно «прошагать» на 2 клетки).
+static func _has_free_step(board: BoardState, from: Vector2i, to: Vector2i) -> bool:
+	for dx in range(-1, 2):
+		for dy in range(-1, 2):
+			var c := from + Vector2i(dx, dy)
+			if c == from or c == to or maxi(absi(c.x - to.x), absi(c.y - to.y)) > 1:
+				continue
+			if board.in_bounds(c) and board.piece_at(c) == null:
+				return true
+	return false
 
 
 ## Пусты ли все клетки строго между from и to (по прямой или диагонали).
