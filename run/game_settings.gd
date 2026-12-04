@@ -30,6 +30,17 @@ func save() -> void:
 	cfg.save(PATH)
 
 
+## F11 или Alt+Enter — переключить полный экран и окно (по умолчанию игра на весь экран, см. project.godot).
+func _unhandled_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo or OS.has_feature("web"):
+		return
+	if key.keycode == KEY_F11 or (key.keycode == KEY_ENTER and key.alt_pressed):
+		var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN or DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
+		get_viewport().set_input_as_handled()
+
+
 ## Подсказку id ещё надо показать?
 func hint_needed(id: String) -> bool:
 	return hints_on and not _seen.has(id)
