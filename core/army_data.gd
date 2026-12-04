@@ -11,6 +11,8 @@ enum Blind { SMALL, BIG, BOSS }
 @export var blind: Blind = Blind.SMALL
 ## Ум ИИ, 1–100.
 @export_range(1, 100) var ai_level: int = 20
+## Значок в медальоне над доской. Пусто — заглушка по типу блайнда (малый/большой/босс).
+@export var icon: Texture2D
 ## Расстановка в 2 верхних рядах (ряд 0 — самый верхний).
 @export var entries: Array[ArmyEntry] = []
 

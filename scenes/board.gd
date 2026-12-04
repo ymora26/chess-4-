@@ -46,7 +46,12 @@ func _ready() -> void:
 	board = setup.build_board()
 	time_left = setup.time_limit
 	%StageLabel.text = setup.title
+	%StageIcon.texture = setup.stage_icon
 	%LevelLabel.text = _level_text()
+	resized.connect(_fit_stage)
+	_fit_stage()
+	# На свитке название фигуры крупнее, чем в редакторе и магазине.
+	info.get_node("Margin/Scroll/VBox/NameLabel").add_theme_font_size_override("font_size", 34)
 	%EndLabel.hide()
 	%ThinkingLabel.hide()
 	%AIStatsLabel.text = ""
@@ -61,7 +66,7 @@ func _ready() -> void:
 	if not setup.is_debug and is_human(BoardState.PLAYER):
 		_hint_show("battle_select", "[b]Ваш ход![/b] Ваши фигуры — внизу. Нажмите на любую из них, чтобы увидеть, куда она может пойти.")
 		if RunState.blind == RunState.Blind.BOSS:
-			_hint_show("battle_boss", "[b]Бой с боссом![/b] У него особые фигуры и правила. Нажмите на его фигуры — справа будет описание. Особые правила босса — в строке под доской.")
+			_hint_show("battle_boss", "[b]Бой с боссом![/b] У него особые фигуры и правила. Нажмите на его фигуры — справа будет описание. Особые правила босса — на левом свитке.")
 
 
 func _process(delta: float) -> void:
@@ -199,7 +204,7 @@ func _play(m: Move) -> void:
 	if is_human(mover.side) and not setup.is_debug and (_hint == null or _hint.hint_id == "battle_move"):
 		if _hint != null:
 			_hint.close()
-		_hint_show("battle_goal", "[b]Цель:[/b] съесть фигуру врага [color=gold]с короной[/color]. Свою коронованную берегите! Таймер идёт только в ваш ход. Если время выйдет — побеждает тот, у кого больше материала (счёт вверху).")
+		_hint_show("battle_goal", "[b]Цель:[/b] съесть фигуру врага [color=gold]с короной[/color]. Свою коронованную берегите! Таймер идёт только в ваш ход. Если время выйдет — побеждает тот, у кого больше материала (счёт — на левом свитке).")
 	busy = false
 	_update_hud()
 	if reason != "":
@@ -277,10 +282,24 @@ func _finish(reason: String) -> void:
 	Screens.go(self, Screens.RESULT)
 
 
+## Размер макета экрана боя (картинки фона, рамки и пергаментов нарисованы под него).
+const STAGE_SIZE := Vector2(1920, 1080)
+var _stage_home := Vector2.ZERO
+
+
+## Вписать макет 1920×1080 в окно (по центру, с сохранением пропорций). Фон растянут на весь экран.
+func _fit_stage() -> void:
+	var layout: Control = $Layout
+	var k := minf(size.x / STAGE_SIZE.x, size.y / STAGE_SIZE.y)
+	layout.scale = Vector2.ONE * k
+	_stage_home = ((size - STAGE_SIZE * k) / 2.0).floor()
+	layout.position = _stage_home
+
+
 ## Тряска экрана (при взятии; сильнее — когда съеден коронованный).
 func shake(strength: float) -> void:
 	var layout: Control = $Layout
-	var home := Vector2(16, 12)  # offset_left/top из сцены
+	var home := _stage_home
 	var t := create_tween()
 	for i in 6:
 		var k := 1.0 - i / 6.0
@@ -336,7 +355,10 @@ func _boss_text() -> String:
 func _update_timer() -> void:
 	var t := int(ceil(time_left))
 	%TimerLabel.text = "%d:%02d" % [t / 60, t % 60]
-	%TimerLabel.modulate = Color(1, 0.4, 0.4) if time_left < 30.0 else Color.WHITE
+	if time_left < 10.0:
+		%TimerLabel.add_theme_color_override("font_color", Color(0.75, 0.08, 0.05))
+	else:
+		%TimerLabel.remove_theme_color_override("font_color")
 
 
 func _on_debug_win_pressed() -> void:

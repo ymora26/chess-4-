@@ -4,6 +4,8 @@ extends RefCounted
 ## По нему экран партии строит BoardState. Расстановку врага пишут в его координатах доски (он вверху).
 
 var title: String = ""
+## Значок блайнда или босса в медальоне над доской (null — медальон пустой).
+var stage_icon: Texture2D
 var size: Vector2i = Vector2i(6, 6)
 ## Каждая запись: {side, data, pos, spell, status, ref}. ref — фигура войска игрока (ArmyPiece) или null.
 var placements: Array[Dictionary] = []

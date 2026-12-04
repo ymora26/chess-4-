@@ -66,6 +66,7 @@ static func boss_battle(boss: BossData) -> BattleSetup:
 	var n: int = 5 + boss.ante
 	var s := BattleSetup.new()
 	s.title = "Тест: босс %s %d×%d" % [boss.display_name, n, n]
+	s.stage_icon = boss.icon if boss.icon != null else load("res://art/ui/battle/icon_boss.svg")
 	s.size = Vector2i(n, n)
 	s.is_debug = true
 	s.time_limit = 600.0

@@ -334,6 +334,7 @@ static func varied_army(src: ArmyData, random: RandomNumberGenerator) -> ArmyDat
 	a.ante = src.ante
 	a.blind = src.blind
 	a.ai_level = src.ai_level
+	a.icon = src.icon
 	var crown: ArmyEntry = null
 	for e in src.entries:
 		var c := ArmyEntry.new()
@@ -402,6 +403,7 @@ func start_run_battle() -> void:
 	var s := BattleSetup.new()
 	s.size = Vector2i(n, n)
 	s.title = "%s — %s" % [stage_title(), current_enemy.display_name]
+	s.stage_icon = stage_icon_for(current_enemy, blind)
 	s.time_limit = time_limit_seconds()
 	s.player_ai_level = 0
 	s.enemy_ai_level = current_enemy.ai_level
@@ -424,6 +426,22 @@ func start_run_battle() -> void:
 		s.perfect_every = boss.perfect_every
 		s.perfect_level = boss.perfect_level
 	battle = s
+
+
+const STAGE_ICONS := [
+	"res://art/ui/battle/icon_small_blind.svg",
+	"res://art/ui/battle/icon_big_blind.svg",
+	"res://art/ui/battle/icon_boss.svg",
+]
+
+
+## Значок для медальона: свой у войска или заглушка по блайнду.
+static func stage_icon_for(enemy: ArmyData, stage_blind: int) -> Texture2D:
+	if enemy != null and enemy.icon != null:
+		return enemy.icon
+	if enemy is BossData:
+		return load(STAGE_ICONS[Blind.BOSS])
+	return load(STAGE_ICONS[clampi(stage_blind, 0, 2)])
 
 
 ## Случайное заклинание из магазинного списка, которое подходит фигуре (null — ни одно не подходит).
