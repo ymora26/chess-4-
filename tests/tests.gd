@@ -1278,8 +1278,8 @@ func test_varied_blind_crown() -> void:
 func test_extra_boss_armies() -> void:
 	var godzillas := CREEPER_BOSS.entries.filter(func(e): return e.piece == GODZILLA)
 	var zombies := CREEPER_BOSS.entries.filter(func(e): return e.piece == ZOMBIE)
-	check("Крипер: Годзилла коронованная + 13 зомби", godzillas.size() == 1 and godzillas[0].status == CROWNED and zombies.size() == 13)
-	check("Крипер: дроп — Годзилла, зомби или Дедпул, 1 слот", CREEPER_BOSS.drop_pieces.has(DEADPOOL) and CREEPER_BOSS.drop_pieces.size() == 3 and CREEPER_BOSS.drop_slots_max == 1)
+	check("Сиквел: Годзилла коронованная + 13 зомби", godzillas.size() == 1 and godzillas[0].status == CROWNED and zombies.size() == 13)
+	check("Сиквел: дроп — Годзилла, зомби или Дедпул, 1 слот", CREEPER_BOSS.drop_pieces.has(DEADPOOL) and CREEPER_BOSS.drop_pieces.size() == 3 and CREEPER_BOSS.drop_slots_max == 1)
 	var golem_cells := XARDAS_BOSS.entries.filter(func(e): return e.piece.leaves_trail).map(func(e): return e.cell)
 	check("Ксардас: големы вместо крайних пешек и пешки перед королём", golem_cells.size() == 3 and golem_cells.has(Vector2i(0, 1)) and golem_cells.has(Vector2i(7, 1)) and golem_cells.has(Vector2i(4, 1)), str(golem_cells))
 	check("Гарик: три фигуры 2×2, коронованный — Гарик", GARIK_BOSS.entries.size() == 3 and GARIK_BOSS.entries.all(func(e): return e.piece.big) and GARIK_BOSS.entries.filter(func(e): return e.status == CROWNED)[0].piece == G_KING)
@@ -1289,7 +1289,7 @@ func test_extra_boss_armies() -> void:
 	for i in 300:
 		RunState.open_shop(CREEPER_BOSS)
 		seen[RunState.shop.items[0].piece] = true
-	check("после Крипера в слоте 1 бывает каждая из трёх фигур", seen.size() == 3)
+	check("после Сиквела в слоте 1 бывает каждая из трёх фигур", seen.size() == 3)
 	var all_spells := true
 	var kinds := {}
 	for i in 100:

@@ -200,7 +200,7 @@ text = "Гарик Потер 6×6"
 
 [node name="CreeperButton" type="Button" parent="Center/VBox/DebugBox/BossButtons2"]
 layout_mode = 2
-text = "Крипер 2004 7×7"
+text = "Сиквел 7×7"
 
 [node name="XardasButton" type="Button" parent="Center/VBox/DebugBox/BossButtons2"]
 layout_mode = 2
