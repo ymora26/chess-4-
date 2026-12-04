@@ -25,6 +25,7 @@ func _ready() -> void:
 	%DebugBox.visible = %DebugToggle.button_pressed
 	_update_options()
 	_make_piece_row()
+	AnteTheme.dress_background($Background, 1)
 
 
 ## Ряд фигур под заголовком, они покачиваются по очереди.

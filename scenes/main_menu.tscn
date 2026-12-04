@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/main_menu.gd" id="1_script"]
+[ext_resource type="Theme" path="res://ui/dungeon_theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" path="res://art/ui/battle/background_ante1.webp" id="3_bg"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -9,16 +11,30 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("2_theme")
 script = ExtResource("1_script")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.11, 0.12, 0.16, 1)
+mouse_filter = 2
+texture = ExtResource("3_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.4)
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -30,18 +46,29 @@ grow_vertical = 2
 
 [node name="VBox" type="VBoxContainer" parent="Center"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="Center/VBox"]
+[node name="TitlePanel" type="PanelContainer" parent="Center/VBox"]
+unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 48
+theme_type_variation = &"StoneBar"
+
+[node name="TitleBox" type="VBoxContainer" parent="Center/VBox/TitlePanel"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Title" type="Label" parent="Center/VBox/TitlePanel/TitleBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.45, 1)
+theme_override_colors/font_outline_color = Color(0.2, 0.1, 0.03, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 56
 text = "Шахматный Balatro"
 horizontal_alignment = 1
 
-[node name="Subtitle" type="Label" parent="Center/VBox"]
-modulate = Color(1, 1, 1, 0.7)
+[node name="Subtitle" type="Label" parent="Center/VBox/TitlePanel/TitleBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 17
 text = "Собери войско из шахматных фигур, покупай заклинания и статусы, победи трёх боссов."
 horizontal_alignment = 1
 
@@ -52,158 +79,175 @@ layout_mode = 2
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="NewRunButton" type="Button" parent="Center/VBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(260, 52)
+[node name="MenuCenter" type="CenterContainer" parent="Center/VBox"]
 layout_mode = 2
-size_flags_horizontal = 4
+
+[node name="MenuPanel" type="PanelContainer" parent="Center/VBox/MenuCenter"]
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+
+[node name="MenuBox" type="VBoxContainer" parent="Center/VBox/MenuCenter/MenuPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="NewRunButton" type="Button" parent="Center/VBox/MenuCenter/MenuPanel/MenuBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 58)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
 text = "Новый забег"
 
-[node name="HowToButton" type="Button" parent="Center/VBox"]
-custom_minimum_size = Vector2(260, 44)
+[node name="HowToButton" type="Button" parent="Center/VBox/MenuCenter/MenuPanel/MenuBox"]
+custom_minimum_size = Vector2(300, 46)
 layout_mode = 2
-size_flags_horizontal = 4
 text = "Как играть"
 
-[node name="OptionsRow" type="HBoxContainer" parent="Center/VBox"]
+[node name="OptionsRow" type="HBoxContainer" parent="Center/VBox/MenuCenter/MenuPanel/MenuBox"]
 layout_mode = 2
-theme_override_constants/separation = 12
-alignment = 1
+theme_override_constants/separation = 10
 
-[node name="SoundButton" type="Button" parent="Center/VBox/OptionsRow"]
+[node name="SoundButton" type="Button" parent="Center/VBox/MenuCenter/MenuPanel/MenuBox/OptionsRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(124, 40)
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 17
 text = "Звук: вкл"
 
-[node name="HintsButton" type="Button" parent="Center/VBox/OptionsRow"]
+[node name="HintsButton" type="Button" parent="Center/VBox/MenuCenter/MenuPanel/MenuBox/OptionsRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(124, 40)
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 17
 text = "Подсказки: вкл"
 
-[node name="QuitButton" type="Button" parent="Center/VBox"]
+[node name="QuitButton" type="Button" parent="Center/VBox/MenuCenter/MenuPanel/MenuBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(260, 52)
+custom_minimum_size = Vector2(300, 46)
 layout_mode = 2
-size_flags_horizontal = 4
 text = "Выход"
 
 [node name="DebugToggle" type="Button" parent="Center/VBox"]
 unique_name_in_owner = true
-modulate = Color(1, 1, 1, 0.5)
+modulate = Color(1, 1, 1, 0.6)
 layout_mode = 2
 size_flags_horizontal = 4
 toggle_mode = true
 flat = true
 text = "Тестовые партии…"
 
-[node name="DebugBox" type="VBoxContainer" parent="Center/VBox"]
+[node name="DebugBox" type="PanelContainer" parent="Center/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_type_variation = &"Tray"
 
-[node name="DebugTitle" type="Label" parent="Center/VBox/DebugBox"]
-modulate = Color(1, 1, 1, 0.6)
+[node name="DebugMargin" type="MarginContainer" parent="Center/VBox/DebugBox"]
 layout_mode = 2
-text = "Тестовые партии. Ум ИИ: 1–100, 0 — играет человек"
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 6
+
+[node name="DebugInner" type="VBoxContainer" parent="Center/VBox/DebugBox/DebugMargin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="DebugTitle" type="Label" parent="Center/VBox/DebugBox/DebugMargin/DebugInner"]
+modulate = Color(1, 1, 1, 0.75)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Ум ИИ: 1–100, 0 — играет человек"
 horizontal_alignment = 1
 
-[node name="LevelRow" type="HBoxContainer" parent="Center/VBox/DebugBox"]
+[node name="LevelRow" type="HBoxContainer" parent="Center/VBox/DebugBox/DebugMargin/DebugInner"]
 layout_mode = 2
 theme_override_constants/separation = 12
 alignment = 1
 
-[node name="WhiteLabel" type="Label" parent="Center/VBox/DebugBox/LevelRow"]
+[node name="WhiteLabel" type="Label" parent="Center/VBox/DebugBox/DebugMargin/DebugInner/LevelRow"]
 layout_mode = 2
 text = "Белые (низ):"
 
-[node name="WhiteLevel" type="SpinBox" parent="Center/VBox/DebugBox/LevelRow"]
+[node name="WhiteLevel" type="SpinBox" parent="Center/VBox/DebugBox/DebugMargin/DebugInner/LevelRow"]
 unique_name_in_owner = true
 layout_mode = 2
 max_value = 100.0
 
-[node name="BlackLabel" type="Label" parent="Center/VBox/DebugBox/LevelRow"]
+[node name="BlackLabel" type="Label" parent="Center/VBox/DebugBox/DebugMargin/DebugInner/LevelRow"]
 layout_mode = 2
 text = "   Чёрные (верх):"
 
-[node name="BlackLevel" type="SpinBox" parent="Center/VBox/DebugBox/LevelRow"]
+[node name="BlackLevel" type="SpinBox" parent="Center/VBox/DebugBox/DebugMargin/DebugInner/LevelRow"]
 unique_name_in_owner = true
 layout_mode = 2
 max_value = 100.0
 value = 50.0
 
-[node name="DebugButtons" type="HBoxContainer" parent="Center/VBox/DebugBox"]
+[node name="DebugButtons" type="HBoxContainer" parent="Center/VBox/DebugBox/DebugMargin/DebugInner"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 alignment = 1
 
-[node name="Test6Button" type="Button" parent="Center/VBox/DebugBox/DebugButtons"]
+[node name="Test6Button" type="Button" parent="Center/VBox/DebugBox/DebugMargin/DebugInner/DebugButtons"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 15
 text = "Классика 6×6"
 
-[node name="Test8Button" type="Button" parent="Center/VBox/DebugBox/DebugButtons"]
+[node name="Test8Button" type="Button" parent="Center/VBox/DebugBox/DebugMargin/DebugInner/DebugButtons"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 15
 text = "Классика 8×8"
 
-[node name="TestAllButton" type="Button" parent="Center/VBox/DebugBox/DebugButtons"]
+[node name="TestAllButton" type="Button" parent="Center/VBox/DebugBox/DebugMargin/DebugInner/DebugButtons"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 15
 text = "Все фигуры 8×8"
 
-[node name="TestEffectsButton" type="Button" parent="Center/VBox/DebugBox/DebugButtons"]
+[node name="TestEffectsButton" type="Button" parent="Center/VBox/DebugBox/DebugMargin/DebugInner/DebugButtons"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 15
 text = "Заклинания и статусы 8×8"
 
-[node name="BossButtons" type="HBoxContainer" parent="Center/VBox/DebugBox"]
+[node name="BossButtons" type="HBoxContainer" parent="Center/VBox/DebugBox/DebugMargin/DebugInner"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 alignment = 1
 
-[node name="BossLabel" type="Label" parent="Center/VBox/DebugBox/BossButtons"]
-modulate = Color(1, 1, 1, 0.6)
+[node name="BossLabel" type="Label" parent="Center/VBox/DebugBox/DebugMargin/DebugInner/BossButtons"]
+modulate = Color(1, 1, 1, 0.75)
 layout_mode = 2
-text = "Боссы (ум чёрных — свой у босса):"
+theme_override_font_sizes/font_size = 15
+text = "Боссы:"
 
-[node name="BossAnte1Button" type="Button" parent="Center/VBox/DebugBox/BossButtons"]
+[node name="BossAnte1Button" type="Button" parent="Center/VBox/DebugBox/DebugMargin/DebugInner/BossButtons"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 15
 text = "Ардан 6×6"
 
-[node name="BossAnte2Button" type="Button" parent="Center/VBox/DebugBox/BossButtons"]
+[node name="BossAnte2Button" type="Button" parent="Center/VBox/DebugBox/DebugMargin/DebugInner/BossButtons"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 15
 text = "Грю 7×7"
 
-[node name="BossAnte3Button" type="Button" parent="Center/VBox/DebugBox/BossButtons"]
+[node name="BossAnte3Button" type="Button" parent="Center/VBox/DebugBox/DebugMargin/DebugInner/BossButtons"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 15
 text = "Дндшник 8×8"
 
-[connection signal="pressed" from="Center/VBox/DebugBox/BossButtons/BossAnte1Button" to="." method="_on_boss_pressed" binds= ["res://data/bosses/a1_boss_ardan.tres"]]
-[connection signal="pressed" from="Center/VBox/DebugBox/BossButtons/BossAnte2Button" to="." method="_on_boss_pressed" binds= ["res://data/bosses/a2_boss_gru.tres"]]
-[connection signal="pressed" from="Center/VBox/DebugBox/BossButtons/BossAnte3Button" to="." method="_on_boss_pressed" binds= ["res://data/bosses/a3_boss_dnd.tres"]]
-[connection signal="pressed" from="Center/VBox/DebugBox/DebugButtons/TestEffectsButton" to="." method="_on_test_effects_pressed"]
-[connection signal="pressed" from="Center/VBox/NewRunButton" to="." method="_on_new_run_pressed"]
-[connection signal="pressed" from="Center/VBox/DebugBox/DebugButtons/Test6Button" to="." method="_on_test_6_pressed"]
-[connection signal="pressed" from="Center/VBox/DebugBox/DebugButtons/Test8Button" to="." method="_on_test_8_pressed"]
-[connection signal="pressed" from="Center/VBox/DebugBox/DebugButtons/TestAllButton" to="." method="_on_test_all_pressed"]
-[node name="BossButtons2" type="HBoxContainer" parent="Center/VBox/DebugBox"]
+[node name="GarikButton" type="Button" parent="Center/VBox/DebugBox/DebugMargin/DebugInner/BossButtons"]
 layout_mode = 2
-theme_override_constants/separation = 12
-alignment = 1
-
-[node name="BossLabel" type="Label" parent="Center/VBox/DebugBox/BossButtons2"]
-modulate = Color(1, 1, 1, 0.6)
-layout_mode = 2
-text = "Доп. боссы:"
-
-[node name="GarikButton" type="Button" parent="Center/VBox/DebugBox/BossButtons2"]
-layout_mode = 2
+theme_override_font_sizes/font_size = 15
 text = "Гарик Потер 6×6"
 
-[node name="CreeperButton" type="Button" parent="Center/VBox/DebugBox/BossButtons2"]
+[node name="CreeperButton" type="Button" parent="Center/VBox/DebugBox/DebugMargin/DebugInner/BossButtons"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 15
 text = "Сиквел 7×7"
 
-[node name="XardasButton" type="Button" parent="Center/VBox/DebugBox/BossButtons2"]
+[node name="XardasButton" type="Button" parent="Center/VBox/DebugBox/DebugMargin/DebugInner/BossButtons"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 15
 text = "Ксардас 8×8"
 
 [node name="HowToDialog" type="AcceptDialog" parent="."]
@@ -220,11 +264,19 @@ offset_right = 752.0
 offset_bottom = 511.0
 bbcode_enabled = true
 
-[connection signal="pressed" from="Center/VBox/HowToButton" to="." method="_on_how_to_pressed"]
-[connection signal="pressed" from="Center/VBox/OptionsRow/SoundButton" to="." method="_on_sound_pressed"]
-[connection signal="pressed" from="Center/VBox/OptionsRow/HintsButton" to="." method="_on_hints_pressed"]
+[connection signal="pressed" from="Center/VBox/MenuCenter/MenuPanel/MenuBox/NewRunButton" to="." method="_on_new_run_pressed"]
+[connection signal="pressed" from="Center/VBox/MenuCenter/MenuPanel/MenuBox/HowToButton" to="." method="_on_how_to_pressed"]
+[connection signal="pressed" from="Center/VBox/MenuCenter/MenuPanel/MenuBox/OptionsRow/SoundButton" to="." method="_on_sound_pressed"]
+[connection signal="pressed" from="Center/VBox/MenuCenter/MenuPanel/MenuBox/OptionsRow/HintsButton" to="." method="_on_hints_pressed"]
+[connection signal="pressed" from="Center/VBox/MenuCenter/MenuPanel/MenuBox/QuitButton" to="." method="_on_quit_pressed"]
 [connection signal="toggled" from="Center/VBox/DebugToggle" to="." method="_on_debug_toggled"]
-[connection signal="pressed" from="Center/VBox/QuitButton" to="." method="_on_quit_pressed"]
-[connection signal="pressed" from="Center/VBox/DebugBox/BossButtons2/GarikButton" to="." method="_on_boss_pressed" binds= ["res://data/bosses/a1_boss_garik.tres"]]
-[connection signal="pressed" from="Center/VBox/DebugBox/BossButtons2/CreeperButton" to="." method="_on_boss_pressed" binds= ["res://data/bosses/a2_boss_creeper.tres"]]
-[connection signal="pressed" from="Center/VBox/DebugBox/BossButtons2/XardasButton" to="." method="_on_boss_pressed" binds= ["res://data/bosses/a3_boss_xardas.tres"]]
+[connection signal="pressed" from="Center/VBox/DebugBox/DebugMargin/DebugInner/DebugButtons/Test6Button" to="." method="_on_test_6_pressed"]
+[connection signal="pressed" from="Center/VBox/DebugBox/DebugMargin/DebugInner/DebugButtons/Test8Button" to="." method="_on_test_8_pressed"]
+[connection signal="pressed" from="Center/VBox/DebugBox/DebugMargin/DebugInner/DebugButtons/TestAllButton" to="." method="_on_test_all_pressed"]
+[connection signal="pressed" from="Center/VBox/DebugBox/DebugMargin/DebugInner/DebugButtons/TestEffectsButton" to="." method="_on_test_effects_pressed"]
+[connection signal="pressed" from="Center/VBox/DebugBox/DebugMargin/DebugInner/BossButtons/BossAnte1Button" to="." method="_on_boss_pressed" binds= ["res://data/bosses/a1_boss_ardan.tres"]]
+[connection signal="pressed" from="Center/VBox/DebugBox/DebugMargin/DebugInner/BossButtons/BossAnte2Button" to="." method="_on_boss_pressed" binds= ["res://data/bosses/a2_boss_gru.tres"]]
+[connection signal="pressed" from="Center/VBox/DebugBox/DebugMargin/DebugInner/BossButtons/BossAnte3Button" to="." method="_on_boss_pressed" binds= ["res://data/bosses/a3_boss_dnd.tres"]]
+[connection signal="pressed" from="Center/VBox/DebugBox/DebugMargin/DebugInner/BossButtons/GarikButton" to="." method="_on_boss_pressed" binds= ["res://data/bosses/a1_boss_garik.tres"]]
+[connection signal="pressed" from="Center/VBox/DebugBox/DebugMargin/DebugInner/BossButtons/CreeperButton" to="." method="_on_boss_pressed" binds= ["res://data/bosses/a2_boss_creeper.tres"]]
+[connection signal="pressed" from="Center/VBox/DebugBox/DebugMargin/DebugInner/BossButtons/XardasButton" to="." method="_on_boss_pressed" binds= ["res://data/bosses/a3_boss_xardas.tres"]]

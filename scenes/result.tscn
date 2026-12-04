@@ -2,6 +2,25 @@
 
 [ext_resource type="Script" path="res://scenes/result.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://ui/battle_news_dialog.tscn" id="2_news"]
+[ext_resource type="Theme" path="res://ui/dungeon_theme.tres" id="3_theme"]
+[ext_resource type="Texture2D" path="res://art/ui/battle/background_ante1.webp" id="4_bg"]
+[ext_resource type="Texture2D" path="res://art/coins/coin.svg" id="5_coin"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_reward"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.07, 0.05, 0.04, 0.6)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.36, 0.3, 0.24, 0.8)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
 [node name="Result" type="Control"]
 layout_mode = 3
@@ -10,16 +29,30 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("3_theme")
 script = ExtResource("1_script")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.1, 0.1, 0.12, 1)
+mouse_filter = 2
+texture = ExtResource("4_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.5)
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -29,63 +62,132 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="VBox" type="VBoxContainer" parent="Center"]
+[node name="Card" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(620, 0)
 layout_mode = 2
-theme_override_constants/separation = 16
 
-[node name="TitleLabel" type="Label" parent="Center/VBox"]
+[node name="VBox" type="VBoxContainer" parent="Center/Card"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TitleLabel" type="Label" parent="Center/Card/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 48
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 52
 text = "Победа"
 horizontal_alignment = 1
 
-[node name="InfoLabel" type="Label" parent="Center/VBox"]
+[node name="InfoLabel" type="Label" parent="Center/Card/VBox"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 21
 text = "Анте 1 / 3 — Малый блайнд"
 horizontal_alignment = 1
+autowrap_mode = 3
 
-[node name="RewardLabel" type="Label" parent="Center/VBox"]
+[node name="StatsLabel" type="Label" parent="Center/Card/VBox"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.8)
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Причина, материал, время"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="RewardPanel" type="PanelContainer" parent="Center/Card/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_reward")
+
+[node name="RewardBox" type="VBoxContainer" parent="Center/Card/VBox/RewardPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TotalRow" type="HBoxContainer" parent="Center/Card/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TotalTitle" type="Label" parent="Center/Card/VBox/TotalRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 26
+text = "Итого"
+
+[node name="WalletLabel" type="Label" parent="Center/Card/VBox/TotalRow"]
 unique_name_in_owner = true
 modulate = Color(1, 1, 1, 0.75)
 layout_mode = 2
-text = "Причина, материал, время"
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 16
+text = "в кошельке: 0"
+
+[node name="TotalCoin" type="TextureRect" parent="Center/Card/VBox/TotalRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+texture = ExtResource("5_coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TotalLabel" type="Label" parent="Center/Card/VBox/TotalRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.32, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 36
+text = "+0"
+
+[node name="NewsLabel" type="Label" parent="Center/Card/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "новости"
 horizontal_alignment = 1
+autowrap_mode = 3
 
-[node name="ArmyRow" type="HBoxContainer" parent="Center/VBox"]
+[node name="ArmyRow" type="HBoxContainer" parent="Center/Card/VBox"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-alignment = 1
 theme_override_constants/separation = 4
+alignment = 1
 
-[node name="ContinueButton" type="Button" parent="Center/VBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(260, 52)
+[node name="Buttons" type="HBoxContainer" parent="Center/Card/VBox"]
 layout_mode = 2
-size_flags_horizontal = 4
-text = "В магазин"
+theme_override_constants/separation = 12
+alignment = 1
 
-[node name="NewRunButton" type="Button" parent="Center/VBox"]
+[node name="MenuButton" type="Button" parent="Center/Card/VBox/Buttons"]
+custom_minimum_size = Vector2(150, 52)
+layout_mode = 2
+text = "В меню"
+
+[node name="NewRunButton" type="Button" parent="Center/Card/VBox/Buttons"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(260, 52)
+custom_minimum_size = Vector2(240, 52)
 layout_mode = 2
-size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 22
 text = "Новый забег"
 
-[node name="MenuButton" type="Button" parent="Center/VBox"]
-custom_minimum_size = Vector2(260, 52)
+[node name="ContinueButton" type="Button" parent="Center/Card/VBox/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 52)
 layout_mode = 2
-size_flags_horizontal = 4
-text = "В меню"
+theme_override_font_sizes/font_size = 22
+text = "В магазин"
 
 [node name="NewsDialog" parent="." instance=ExtResource("2_news")]
 unique_name_in_owner = true
 visible = false
 
-[connection signal="pressed" from="Center/VBox/ContinueButton" to="." method="_on_continue_pressed"]
-[connection signal="pressed" from="Center/VBox/NewRunButton" to="." method="_on_new_run_pressed"]
-[connection signal="pressed" from="Center/VBox/MenuButton" to="." method="_on_menu_pressed"]
+[connection signal="pressed" from="Center/Card/VBox/Buttons/ContinueButton" to="." method="_on_continue_pressed"]
+[connection signal="pressed" from="Center/Card/VBox/Buttons/NewRunButton" to="." method="_on_new_run_pressed"]
+[connection signal="pressed" from="Center/Card/VBox/Buttons/MenuButton" to="." method="_on_menu_pressed"]
