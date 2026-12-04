@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="PieceData" format=3]
+
+[ext_resource type="Script" path="res://core/move_rule.gd" id="1_74wec"]
+[ext_resource type="Script" path="res://core/piece_data.gd" id="2_lw21p"]
+[ext_resource type="Texture2D" path="res://art/pieces/xardas_black.png" id="3_sjgm5"]
+[ext_resource type="Texture2D" path="res://art/pieces/xardas_white.png" id="4_h6y82"]
+
+[sub_resource type="Resource" id="Resource_bd0c0"]
+script = ExtResource("1_74wec")
+symmetry = 2
+
+[sub_resource type="Resource" id="Resource_axwok"]
+script = ExtResource("1_74wec")
+dir = Vector2i(1, 1)
+symmetry = 2
+
+[resource]
+script = ExtResource("2_lw21p")
+id = &"xardas"
+display_name = "Ксардас"
+description = "Как король: на 1 клетку в любую сторону."
+cost = 3
+moves = Array[ExtResource("1_74wec")]([SubResource("Resource_bd0c0"), SubResource("Resource_axwok")])
+texture_white = ExtResource("4_h6y82")
+texture_black = ExtResource("3_sjgm5")

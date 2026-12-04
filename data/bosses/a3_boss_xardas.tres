@@ -6,7 +6,7 @@
 [ext_resource type="Resource" path="res://data/pieces/knight.tres" id="4_gbw56"]
 [ext_resource type="Resource" path="res://data/pieces/bishop.tres" id="5_7c803"]
 [ext_resource type="Resource" path="res://data/pieces/queen.tres" id="6_srnnr"]
-[ext_resource type="Resource" path="res://data/pieces/king.tres" id="7_6edvf"]
+[ext_resource type="Resource" path="res://data/pieces/xardas.tres" id="7_6edvf"]
 [ext_resource type="Resource" path="res://data/statuses/crowned.tres" id="8_pfm2h"]
 [ext_resource type="Resource" path="res://data/pieces/golem_ice.tres" id="9_17gms"]
 [ext_resource type="Resource" path="res://data/pieces/pawn.tres" id="10_k4uda"]
@@ -96,7 +96,7 @@ cell = Vector2i(7, 1)
 
 [resource]
 script = ExtResource("13_r6yyu")
-description = "Финальный босс. Шахматная расстановка 8×8, но крайние пешки и пешка перед королём — големы (ходят как ладья). Голем оставляет след: на клетках его пути до следующего хода Ксардаса нельзя закончить ход. Коронованный — король."
+description = "Финальный босс. Шахматная расстановка 8×8, но крайние пешки и пешка перед королём — големы (ходят как ладья). Голем оставляет след: на клетках его пути до следующего хода Ксардаса нельзя закончить ход. Коронованный — сам Ксардас (ходит как король)."
 drop_slots_min = 0
 drop_slots_max = 0
 display_name = "Ксардас"
