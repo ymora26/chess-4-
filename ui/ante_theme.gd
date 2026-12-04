@@ -13,7 +13,10 @@ const THEMES := {
 ## Свой фон у анте (пути; нет в списке — общий фон подземелья из сцены). Шейдер действует и на него.
 const BACKGROUNDS := {
 	1: "res://art/ui/battle/background_ante1.webp",
+	3: "res://art/ui/battle/background_ante3.png",
 }
+## Пиксельные фоны: растягиваются без сглаживания, чтобы пиксели оставались чёткими.
+const PIXEL_BACKGROUNDS := [3]
 
 ## Сила перекраски фона и плиты.
 const BACKGROUND_AMOUNT := 0.55

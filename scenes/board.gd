@@ -409,6 +409,8 @@ func _apply_ante_theme() -> void:
 	var bg := AnteTheme.background(setup.ante)
 	if bg != null:
 		$Background.texture = bg
+		if setup.ante in AnteTheme.PIXEL_BACKGROUNDS:
+			$Background.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	$Background.material = AnteTheme.material(setup.ante, AnteTheme.BACKGROUND_AMOUNT)
 	$Layout/Slab.material = AnteTheme.material(setup.ante, AnteTheme.SLAB_AMOUNT)
 	$Layout/Medallion.material = AnteTheme.material(setup.ante, AnteTheme.MEDALLION_AMOUNT)
