@@ -67,6 +67,7 @@ text = "Шахматный Balatro"
 horizontal_alignment = 1
 
 [node name="Subtitle" type="Label" parent="Center/VBox/TitlePanel/TitleBox"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 17
 text = "Собери войско из шахматных фигур, покупай заклинания и статусы, победи трёх боссов."
@@ -121,6 +122,13 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 17
 text = "Подсказки: вкл"
+
+[node name="DebugModeButton" type="Button" parent="Center/VBox/MenuCenter/MenuPanel/MenuBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 38)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Режим отладки: выкл"
 
 [node name="QuitButton" type="Button" parent="Center/VBox/MenuCenter/MenuPanel/MenuBox"]
 unique_name_in_owner = true
@@ -268,6 +276,7 @@ bbcode_enabled = true
 [connection signal="pressed" from="Center/VBox/MenuCenter/MenuPanel/MenuBox/HowToButton" to="." method="_on_how_to_pressed"]
 [connection signal="pressed" from="Center/VBox/MenuCenter/MenuPanel/MenuBox/OptionsRow/SoundButton" to="." method="_on_sound_pressed"]
 [connection signal="pressed" from="Center/VBox/MenuCenter/MenuPanel/MenuBox/OptionsRow/HintsButton" to="." method="_on_hints_pressed"]
+[connection signal="pressed" from="Center/VBox/MenuCenter/MenuPanel/MenuBox/DebugModeButton" to="." method="_on_debug_mode_pressed"]
 [connection signal="pressed" from="Center/VBox/MenuCenter/MenuPanel/MenuBox/QuitButton" to="." method="_on_quit_pressed"]
 [connection signal="toggled" from="Center/VBox/DebugToggle" to="." method="_on_debug_toggled"]
 [connection signal="pressed" from="Center/VBox/DebugBox/DebugMargin/DebugInner/DebugButtons/Test6Button" to="." method="_on_test_6_pressed"]

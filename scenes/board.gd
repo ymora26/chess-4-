@@ -62,7 +62,7 @@ func _ready() -> void:
 	%ThinkingLabel.hide()
 	%AIStatsLabel.text = ""
 	# Кнопки отладки — только в отладочной сборке (в релизном экспорте их нет).
-	%DebugBar.visible = not setup.is_debug and OS.is_debug_build()
+	%DebugBar.visible = not setup.is_debug and GameSettings.debug_on
 	view.set_board(board)
 	view.cell_clicked.connect(_on_cell_clicked)
 	dice_rng.randomize()

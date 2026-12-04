@@ -1,6 +1,6 @@
 extends Control
-## Главное меню: новый забег, правила, звук, подсказки. Тестовые партии — под спойлером
-## (в редакторе Godot раскрыт сразу, в собранной игре свёрнут).
+## Главное меню: новый забег, правила, звук, подсказки, режим отладки. Тестовые партии видны только
+## в режиме отладки (по умолчанию он выключен) и лежат под спойлером.
 
 const HOW_TO := """[b]Цель.[/b] Пройти 3 анте. В каждом три боя: малый блайнд, большой блайнд и босс. Доска растёт: 6×6, 7×7, 8×8.
 
@@ -21,8 +21,7 @@ func _ready() -> void:
 	# В вебе выход из игры не имеет смысла.
 	%QuitButton.visible = not OS.has_feature("web")
 	%Text.text = HOW_TO
-	%DebugToggle.button_pressed = OS.has_feature("editor")
-	%DebugBox.visible = %DebugToggle.button_pressed
+	%DebugToggle.button_pressed = false
 	_update_options()
 	_make_piece_row()
 	AnteTheme.dress_background($Background, 1)
@@ -54,6 +53,9 @@ func _make_piece_row() -> void:
 func _update_options() -> void:
 	%SoundButton.text = "Звук: " + ("вкл" if GameSettings.sound_on else "выкл")
 	%HintsButton.text = "Подсказки: " + ("вкл" if GameSettings.hints_on else "выкл")
+	%DebugModeButton.text = "Режим отладки: " + ("вкл" if GameSettings.debug_on else "выкл")
+	%DebugToggle.visible = GameSettings.debug_on
+	_show_debug_box(GameSettings.debug_on and %DebugToggle.button_pressed)
 
 
 func _on_how_to_pressed() -> void:
@@ -77,7 +79,20 @@ func _on_hints_pressed() -> void:
 
 
 func _on_debug_toggled(on: bool) -> void:
+	_show_debug_box(on and GameSettings.debug_on)
+
+
+## Раскрытые тестовые партии не помещаются по высоте — на это время прячем подзаголовок и ряд фигур.
+func _show_debug_box(on: bool) -> void:
 	%DebugBox.visible = on
+	%PieceRow.visible = not on
+	%Subtitle.visible = not on
+
+
+func _on_debug_mode_pressed() -> void:
+	GameSettings.debug_on = not GameSettings.debug_on
+	GameSettings.save()
+	_update_options()
 
 
 func _on_new_run_pressed() -> void:
