@@ -8,20 +8,12 @@
 [ext_resource type="Texture2D" path="res://art/ui/battle/medallion.png" id="6_medal"]
 [ext_resource type="Texture2D" path="res://art/ui/battle/board_stone.png" id="7_slab"]
 [ext_resource type="Texture2D" path="res://art/ui/battle/parchment.png" id="9_parch"]
+[ext_resource type="Script" path="res://ui/board_mask.gd" id="10_mask"]
 
 [sub_resource type="Theme" id="Theme_parchment"]
 Label/colors/font_color = Color(0.24, 0.14, 0.07, 1)
 Label/font_sizes/font_size = 24
 Button/font_sizes/font_size = 22
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mask"]
-bg_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 22
-corner_radius_top_right = 22
-corner_radius_bottom_right = 22
-corner_radius_bottom_left = 22
-corner_detail = 12
-anti_aliasing_size = 1.5
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_info"]
 
@@ -88,7 +80,7 @@ mouse_filter = 2
 texture = ExtResource("7_slab")
 expand_mode = 1
 
-[node name="BoardMask" type="Panel" parent="Layout"]
+[node name="BoardMask" type="Control" parent="Layout"]
 clip_children = 1
 layout_mode = 0
 offset_left = 244.0
@@ -96,7 +88,7 @@ offset_top = 124.0
 offset_right = 1094.0
 offset_bottom = 974.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_mask")
+script = ExtResource("10_mask")
 
 [node name="BoardView" parent="Layout/BoardMask" instance=ExtResource("2_view")]
 unique_name_in_owner = true
