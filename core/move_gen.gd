@@ -28,7 +28,10 @@ static func get_all_moves(board: BoardState, side: int) -> Array[Move]:
 		if group != null:
 			moves.append(group)
 	moves = _apply_forced(board, moves)
-	if pending != null:
+	var is_forced := moves.any(func(m: Move) -> bool: return _is_forced_capture(board, m))
+	# Пропуск второго хода кристальной запрещён, если она может съесть провокатора:
+	# провокатор — контра кристальной, его взятие обязательно и вторым ходом.
+	if pending != null and not is_forced:
 		moves.append(Move.make_pass(pending))
 	return moves
 
@@ -229,16 +232,22 @@ static func _line_clear(board: BoardState, from: Vector2i, to: Vector2i) -> bool
 static func _apply_forced(board: BoardState, moves: Array[Move]) -> Array[Move]:
 	var forced: Array[Move] = []
 	for m in moves:
-		if not m.is_capture():
-			continue
-		var victim := board.get_piece(m.captured_id)
-		if not victim.has_effects():
-			continue
-		for e in victim.get_effects():
-			if e.is_forced_target(board, victim):
-				forced.append(m)
-				break
+		if _is_forced_capture(board, m):
+			forced.append(m)
 	return forced if not forced.is_empty() else moves
+
+
+## Ход — взятие «обязательной цели» (провокатора).
+static func _is_forced_capture(board: BoardState, m: Move) -> bool:
+	if m.is_pass or not m.is_capture():
+		return false
+	var victim := board.get_piece(m.captured_id)
+	if victim == null or not victim.has_effects():
+		return false
+	for e in victim.get_effects():
+		if e.is_forced_target(board, victim):
+			return true
+	return false
 
 
 static func _make_move(board: BoardState, piece: PieceInstance, to: Vector2i, victim: PieceInstance) -> Move:

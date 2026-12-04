@@ -300,7 +300,12 @@ func _update_hud() -> void:
 			"человек" if is_human(s) else "ИИ"]
 		if board.pending_id != -1:
 			%TurnLabel.text = "%s: второй ход кристальной" % ("Белые" if s == BoardState.PLAYER else "Чёрные")
-	%PassButton.visible = not board.is_over() and board.pending_id != -1 and is_human(board.side_to_move)
+	var can_pass := false
+	if not board.is_over() and board.pending_id != -1 and is_human(board.side_to_move):
+		can_pass = MoveGen.get_all_moves(board, board.side_to_move).any(func(m: Move) -> bool: return m.is_pass)
+		if not can_pass:
+			%TurnLabel.text += " — надо съесть провокатора"
+	%PassButton.visible = can_pass
 	%MaterialLabel.text = "Материал: %d : %d" % [board.material(BoardState.PLAYER), board.material(BoardState.ENEMY)]
 	%BossLabel.text = _boss_text()
 	%BossLabel.visible = %BossLabel.text != ""

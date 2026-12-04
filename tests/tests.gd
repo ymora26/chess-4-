@@ -540,6 +540,21 @@ func test_provocateur() -> void:
 	b3.add_piece(KNIGHT, E, Vector2i(0, 0))
 	b3.add_piece(PAWN, P, Vector2i(5, 5), null, PROVOCATEUR)
 	check("провокатор вне досягаемости ничего не ограничивает", MoveGen.get_all_moves(b3, E).size() == 2)
+	# Второй ход кристальной: провокатор тоже обязателен, пропуск запрещён.
+	var b4 := BoardState.new(6, 6)
+	var cr := b4.add_piece(ROOK, P, Vector2i(0, 5), CRYSTAL)
+	b4.add_piece(PAWN, E, Vector2i(3, 2), null, PROVOCATEUR)
+	b4.add_piece(KNIGHT, E, Vector2i(5, 0))
+	b4.add_piece(KING, E, Vector2i(5, 5), null, CROWNED)
+	Rules.apply_move(b4, find_move(b4, cr, Vector2i(0, 2)))  # теперь провокатор под боем
+	var all4 := MoveGen.get_all_moves(b4, P)
+	var only_prov := all4.size() == 1 and all4[0].to == Vector2i(3, 2) and not all4[0].is_pass
+	check("провокатор: второй ход кристальной обязан его съесть, без пропуска", only_prov, str(all4))
+	var b5 := BoardState.new(6, 6)
+	var cr5 := b5.add_piece(ROOK, P, Vector2i(0, 5), CRYSTAL)
+	b5.add_piece(KING, E, Vector2i(5, 0), null, CROWNED)
+	Rules.apply_move(b5, find_move(b5, cr5, Vector2i(0, 2)))
+	check("без провокатора второй ход кристальной можно пропустить", MoveGen.get_all_moves(b5, P).any(func(m: Move) -> bool: return m.is_pass))
 
 
 func test_loadout_rules() -> void:
