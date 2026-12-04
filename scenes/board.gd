@@ -403,11 +403,14 @@ func _on_debug_lose_pressed() -> void:
 	_finish("debug")
 
 
-## Цвет экрана по анте: фон, каменная плита и клетки доски.
+## Цвет экрана по анте: фон, каменная плита, медальон, свиток и клетки доски.
 func _apply_ante_theme() -> void:
 	var theme_colors := AnteTheme.of(setup.ante)
 	$Background.material = AnteTheme.material(setup.ante, AnteTheme.BACKGROUND_AMOUNT)
 	$Layout/Slab.material = AnteTheme.material(setup.ante, AnteTheme.SLAB_AMOUNT)
+	$Layout/Medallion.material = AnteTheme.material(setup.ante, AnteTheme.MEDALLION_AMOUNT)
+	# Материал узла не переходит на детей: текст свитка не перекрашивается.
+	$Layout/Scroll.material = AnteTheme.material(setup.ante, AnteTheme.PARCHMENT_AMOUNT)
 	view.light_color = theme_colors.light
 	view.dark_color = theme_colors.dark
 	view.queue_redraw()

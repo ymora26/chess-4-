@@ -1,6 +1,6 @@
 class_name AnteTheme
 ## Цвет экрана боя по анте: 1 — синий, 2 — зелёный, 3 — красный.
-## Фон и каменная плита перекрашиваются шейдером tint.gdshader (светотень сохраняется), клетки доски — свои цвета.
+## Фон, каменная плита, медальон и свиток перекрашиваются шейдером tint.gdshader (светотень сохраняется), клетки доски — свои цвета.
 
 const TINT_SHADER := preload("res://ui/tint.gdshader")
 
@@ -13,6 +13,9 @@ const THEMES := {
 ## Сила перекраски фона и плиты.
 const BACKGROUND_AMOUNT := 0.55
 const SLAB_AMOUNT := 0.45
+## Свиток слабее, чтобы текст оставался читаемым.
+const PARCHMENT_AMOUNT := 0.35
+const MEDALLION_AMOUNT := 0.45
 
 
 static func of(ante: int) -> Dictionary:

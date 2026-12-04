@@ -62,10 +62,10 @@ expand_mode = 1
 [node name="StageIcon" type="TextureRect" parent="Layout"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 1539.0
-offset_top = 99.0
-offset_right = 1673.0
-offset_bottom = 233.0
+offset_left = 1544.0
+offset_top = 107.0
+offset_right = 1678.0
+offset_bottom = 241.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
