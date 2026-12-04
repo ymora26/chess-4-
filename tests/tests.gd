@@ -44,6 +44,9 @@ var _log: PackedStringArray = []
 
 
 func _ready() -> void:
+	# Тесты гоняют забеги — сохранение игрока не трогаем.
+	RunState.autosave_enabled = false
+	RunState.save_path = "user://test_run_save.cfg"
 	for method in get_method_list():
 		var name: String = method.name
 		if name.begins_with("test_"):
@@ -1403,3 +1406,48 @@ func test_ante_theme_colors() -> void:
 	check("бой с боссом: анте босса", BattleFactory.boss_battle(boss).ante == 2)
 	check("классика 8×8: анте 3", BattleFactory.classic(8).ante == 3)
 	check("свой фон у каждого анте, все разные", AnteTheme.background(1) != null and AnteTheme.background(2) != null and AnteTheme.background(3) != null and AnteTheme.BACKGROUNDS[1] != AnteTheme.BACKGROUNDS[2] and AnteTheme.BACKGROUNDS[2] != AnteTheme.BACKGROUNDS[3])
+
+
+func test_save_and_load_run() -> void:
+	RunState.start_new_run()
+	RunState.money = 17
+	RunState.status_cards.append(RunState.SHOP_POOL.statuses[0])
+	RunState.spell_cards.append(RunState.SHOP_POOL.spells[0])
+	RunState.move_piece(RunState.army[0], ArmyPiece.RESERVE)
+	RunState.open_shop()
+	RunState.shop.items[0].sold = true
+	RunState.shop.rerolls = 2
+	RunState.pick_enemy()
+	var army_before := RunState.army.map(func(ap): return "%s@%s" % [ap.data.id, ap.slot])
+	var shop_before := RunState.shop.items.map(func(it): return "%s/%s" % [it.title(), it.sold])
+	var enemy_before: ArmyData = RunState.current_enemy
+	var enemy_cells := enemy_before.entries.map(func(e): return "%s@%s:%s" % [e.piece.id, e.cell, e.status != null])
+	RunState.save_run()
+	var next_random := RunState.rng.randi()
+	RunState.start_new_run()  # всё затирается
+	var screen := RunState.load_run()
+	check("сохранение: продолжение — в магазин", screen == "res://scenes/shop.tscn", screen)
+	check("сохранение: монеты, анте и блайнд", RunState.money == 17 and RunState.ante == 1 and RunState.blind == RunState.Blind.SMALL and RunState.run_active)
+	check("сохранение: войско с клетками и буфером", RunState.army.map(func(ap): return "%s@%s" % [ap.data.id, ap.slot]) == army_before, str(RunState.army.size()))
+	check("сохранение: карточки статусов и заклинаний", RunState.status_cards.size() == 1 and RunState.spell_cards.size() == 1 and RunState.spell_cards[0] == RunState.SHOP_POOL.spells[0])
+	check("сохранение: магазин (товары, проданное, перебросы)", RunState.shop.items.map(func(it): return "%s/%s" % [it.title(), it.sold]) == shop_before and RunState.shop.rerolls == 2)
+	check("сохранение: перемешанное войско блайнда то же самое", RunState.current_enemy.entries.map(func(e): return "%s@%s:%s" % [e.piece.id, e.cell, e.status != null]) == enemy_cells and RunState.current_enemy.ai_level == enemy_before.ai_level)
+	check("сохранение: случайность продолжается с того же места", RunState.rng.randi() == next_random)
+
+	# Сохранение посреди боя с боссом: при продолжении бой начинается заново.
+	RunState.current_enemy = ARDAN_BOSS
+	RunState.start_run_battle()
+	RunState.save_run()
+	RunState.start_new_run()
+	screen = RunState.load_run()
+	check("сохранение посреди боя: продолжение — снова этот бой", screen == "res://scenes/board.tscn" and RunState.battle != null and RunState.in_battle and RunState.current_enemy == ARDAN_BOSS and RunState.shop == null, screen)
+	check("в меню — подпись этапа и монет", RunState.save_summary().begins_with("Анте 1 / 3 — Малый блайнд"), RunState.save_summary())
+
+	# Конец забега удаляет сохранение.
+	RunState.autosave_enabled = true
+	RunState.autosave()
+	var had := RunState.has_save()
+	RunState.report_battle_result(false)
+	check("поражение удаляет сохранение", had and not RunState.has_save())
+	RunState.autosave_enabled = false
+	RunState.delete_save()

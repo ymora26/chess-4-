@@ -24,6 +24,7 @@ func _ready() -> void:
 	%DebugToggle.button_pressed = false
 	_update_options()
 	_make_piece_row()
+	_update_continue()
 	AnteTheme.dress_background($Background, 1)
 
 
@@ -95,7 +96,33 @@ func _on_debug_mode_pressed() -> void:
 	_update_options()
 
 
+## «Продолжить забег» — есть, если есть сохранение. Под кнопкой — этап и монеты.
+func _update_continue() -> void:
+	var has := RunState.has_save()
+	%ContinueBox.visible = has
+	%ContinueInfo.text = RunState.save_summary()
+	# Главная кнопка — крупная: «Продолжить», если есть что продолжать.
+	%NewRunButton.custom_minimum_size.y = 46 if has else 58
+	%NewRunButton.add_theme_font_size_override("font_size", 20 if has else 26)
+
+
+func _on_continue_pressed() -> void:
+	var screen := RunState.load_run()
+	if screen == "":
+		RunState.delete_save()
+		_update_continue()
+		return
+	Screens.go(self, screen)
+
+
 func _on_new_run_pressed() -> void:
+	if RunState.has_save():
+		%NewRunConfirm.popup_centered()
+	else:
+		_start_new_run()
+
+
+func _start_new_run() -> void:
 	RunState.start_new_run()
 	Screens.go(self, Screens.ARMY_EDITOR)
 

@@ -76,7 +76,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if finished:
+	# Пока открыт вопрос «Выйти в меню?», бой стоит: таймер не идёт, ИИ не ходит.
+	if finished or %ExitConfirm.visible:
 		return
 	# Таймер идёт только во время хода игрока-человека.
 	if board.side_to_move == BoardState.PLAYER and is_human(BoardState.PLAYER):
@@ -391,6 +392,27 @@ func _update_timer() -> void:
 		%TimerLabel.add_theme_color_override("font_color", Color(0.75, 0.08, 0.05))
 	else:
 		%TimerLabel.remove_theme_color_override("font_color")
+
+
+## «В меню»: спросить. В забеге он сохранится, а этот бой при продолжении начнётся заново.
+func _on_menu_pressed() -> void:
+	if finished:
+		return
+	if setup.is_debug:
+		%ExitConfirm.dialog_text = "Тестовая партия будет прервана."
+	else:
+		%ExitConfirm.dialog_text = "Забег сохранится. Этот бой при продолжении начнётся заново с той же расстановкой."
+	%ExitConfirm.popup_centered()
+
+
+func _exit_to_menu() -> void:
+	if finished:
+		return
+	finished = true
+	if ai != null:
+		ai.cancel()
+		ai = null
+	Screens.go(self, Screens.MAIN_MENU)
 
 
 func _on_debug_win_pressed() -> void:

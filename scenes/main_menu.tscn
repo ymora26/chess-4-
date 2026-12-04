@@ -91,6 +91,26 @@ layout_mode = 2
 layout_mode = 2
 theme_override_constants/separation = 10
 
+[node name="ContinueBox" type="VBoxContainer" parent="Center/VBox/MenuCenter/MenuPanel/MenuBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="ContinueButton" type="Button" parent="Center/VBox/MenuCenter/MenuPanel/MenuBox/ContinueBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 58)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Продолжить забег"
+
+[node name="ContinueInfo" type="Label" parent="Center/VBox/MenuCenter/MenuPanel/MenuBox/ContinueBox"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.8)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Анте 1 / 3 — Малый блайнд · монет: 0"
+horizontal_alignment = 1
+
 [node name="NewRunButton" type="Button" parent="Center/VBox/MenuCenter/MenuPanel/MenuBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 58)
@@ -258,6 +278,15 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 15
 text = "Ксардас 8×8"
 
+[node name="NewRunConfirm" type="ConfirmationDialog" parent="."]
+unique_name_in_owner = true
+title = "Новый забег?"
+ok_button_text = "Начать заново"
+cancel_button_text = "Отмена"
+dialog_text = "Сохранённый забег будет потерян."
+dialog_autowrap = true
+size = Vector2i(420, 160)
+
 [node name="HowToDialog" type="AcceptDialog" parent="."]
 unique_name_in_owner = true
 title = "Как играть"
@@ -273,6 +302,8 @@ offset_bottom = 511.0
 bbcode_enabled = true
 
 [connection signal="pressed" from="Center/VBox/MenuCenter/MenuPanel/MenuBox/NewRunButton" to="." method="_on_new_run_pressed"]
+[connection signal="pressed" from="Center/VBox/MenuCenter/MenuPanel/MenuBox/ContinueBox/ContinueButton" to="." method="_on_continue_pressed"]
+[connection signal="confirmed" from="NewRunConfirm" to="." method="_start_new_run"]
 [connection signal="pressed" from="Center/VBox/MenuCenter/MenuPanel/MenuBox/HowToButton" to="." method="_on_how_to_pressed"]
 [connection signal="pressed" from="Center/VBox/MenuCenter/MenuPanel/MenuBox/OptionsRow/SoundButton" to="." method="_on_sound_pressed"]
 [connection signal="pressed" from="Center/VBox/MenuCenter/MenuPanel/MenuBox/OptionsRow/HintsButton" to="." method="_on_hints_pressed"]

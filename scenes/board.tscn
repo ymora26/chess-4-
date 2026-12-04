@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://art/ui/battle/board_stone.png" id="7_slab"]
 [ext_resource type="Texture2D" path="res://art/ui/battle/parchment.png" id="9_parch"]
 [ext_resource type="Script" path="res://ui/board_mask.gd" id="10_mask"]
+[ext_resource type="Theme" path="res://ui/dungeon_theme.tres" id="11_dungeon"]
 
 [sub_resource type="Theme" id="Theme_parchment"]
 Label/colors/font_color = Color(0.24, 0.14, 0.07, 1)
@@ -223,6 +224,17 @@ offset_bottom = 557.0
 theme = SubResource("Theme_info")
 theme_override_styles/panel = SubResource("StyleBoxEmpty_info")
 
+[node name="MenuButton" type="Button" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1756.0
+offset_top = 28.0
+offset_right = 1900.0
+offset_bottom = 96.0
+theme = ExtResource("11_dungeon")
+theme_override_font_sizes/font_size = 30
+text = "В меню"
+
 [node name="EndLabel" type="Label" parent="Layout"]
 unique_name_in_owner = true
 visible = false
@@ -247,3 +259,14 @@ layout_mode = 1
 [connection signal="pressed" from="Layout/Scroll/Content/PassButton" to="." method="_on_pass_pressed"]
 [connection signal="pressed" from="Layout/Scroll/Content/DebugBar/DebugWinButton" to="." method="_on_debug_win_pressed"]
 [connection signal="pressed" from="Layout/Scroll/Content/DebugBar/DebugLoseButton" to="." method="_on_debug_lose_pressed"]
+
+[node name="ExitConfirm" type="ConfirmationDialog" parent="."]
+unique_name_in_owner = true
+title = "Выйти в меню?"
+ok_button_text = "В меню"
+cancel_button_text = "Продолжить бой"
+dialog_autowrap = true
+size = Vector2i(480, 200)
+
+[connection signal="pressed" from="Layout/MenuButton" to="." method="_on_menu_pressed"]
+[connection signal="confirmed" from="ExitConfirm" to="." method="_exit_to_menu"]

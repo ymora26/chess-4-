@@ -62,6 +62,12 @@ var rng := RandomNumberGenerator.new()
 var battle: BattleSetup
 ## Итог последней партии: {won, winner, reason, reason_text, player_material, enemy_material, time_left, time_limit, lost}.
 var last_result: Dictionary = {}
+## Идёт бой забега (между start_run_battle и finish_battle). Сохранённый посреди боя забег при продолжении
+## начинает этот бой заново: войско и деньги во время боя не меняются.
+var in_battle: bool = false
+## Файл сохранения забега и автосохранение (в тестах выключено, чтобы не трогать сохранение игрока).
+var save_path := "user://run_save.cfg"
+var autosave_enabled := true
 
 
 func start_new_run() -> void:
@@ -78,6 +84,7 @@ func start_new_run() -> void:
 	rng.randomize()
 	battle = null
 	last_result = {}
+	in_battle = false
 	_make_starting_army()
 	GameEvents.run_started.emit()
 
@@ -432,6 +439,7 @@ func start_run_battle() -> void:
 		s.perfect_every = boss.perfect_every
 		s.perfect_level = boss.perfect_level
 	battle = s
+	in_battle = true
 
 
 const STAGE_ICONS := [
@@ -468,6 +476,7 @@ func finish_battle(result: Dictionary) -> void:
 		GameEvents.battle_finished.emit(result.won)
 		return
 	shop = null
+	in_battle = false
 	# Погибшие возвращаются, кроме кристальных и погибшего коронованного.
 	for ap in result.get("lost", []):
 		army.erase(ap)
@@ -503,6 +512,8 @@ func report_battle_result(won: bool) -> void:
 	elif is_run_complete():
 		run_active = false
 		GameEvents.run_ended.emit(true)
+	if not run_active and autosave_enabled:
+		delete_save()  # забег окончен — продолжать нечего
 
 
 ## Победа над боссом последнего анте (запоминается в момент победы: блайнд потом переключается).
@@ -535,3 +546,193 @@ func blind_name() -> String:
 
 func stage_title() -> String:
 	return "Анте %d / %d — %s" % [ante, ANTE_COUNT, blind_name()]
+
+
+# --- Сохранение забега --------------------------------------------------------
+# Забег сохраняется сам при каждом переходе между экранами (Screens.go), при сворачивании
+# и закрытии окна. Закончился забег (победа или поражение) — сохранение удаляется.
+# Посреди боя сохраняется состояние до боя: при продолжении бой начинается заново.
+
+const SAVE_VERSION := 1
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		autosave()
+
+
+## Сохранить, если включено автосохранение и идёт забег. Без забега в памяти (игру только что
+## открыли) файл не трогаем — его удаляет только конец забега (report_battle_result).
+func autosave() -> void:
+	if autosave_enabled and run_active:
+		save_run()
+
+
+func has_save() -> bool:
+	return FileAccess.file_exists(save_path)
+
+
+func delete_save() -> void:
+	if has_save():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
+
+
+## Подпись для кнопки «Продолжить»: этап и монеты (без загрузки всего забега).
+func save_summary() -> String:
+	var cfg := ConfigFile.new()
+	if cfg.load(save_path) != OK:
+		return ""
+	return cfg.get_value("run", "summary", "")
+
+
+func save_run() -> void:
+	var d := {
+		version = SAVE_VERSION,
+		ante = ante,
+		blind = int(blind),
+		money = money,
+		has_egg = has_egg,
+		in_battle = in_battle,
+		rng_seed = rng.seed,
+		rng_state = rng.state,
+		army = army.map(_piece_to_dict),
+		waiting = _piece_to_dict(waiting_piece) if waiting_piece != null else {},
+		status_cards = status_cards.map(_path),
+		spell_cards = spell_cards.map(_path),
+		enemy = _enemy_to_dict(current_enemy),
+		shop = _shop_to_dict(shop),
+	}
+	var cfg := ConfigFile.new()
+	cfg.set_value("run", "data", d)
+	cfg.set_value("run", "summary", "%s · монет: %d" % [stage_title(), money])
+	cfg.save(save_path)
+
+
+## Загрузить забег. Возвращает экран, с которого продолжить (магазин, редактор войска
+## или бой — он начнётся заново), или "" если сохранения нет или оно не читается.
+func load_run() -> String:
+	var cfg := ConfigFile.new()
+	if cfg.load(save_path) != OK:
+		return ""
+	var d: Dictionary = cfg.get_value("run", "data", {})
+	if d.get("version", 0) != SAVE_VERSION:
+		return ""
+	ante = d.ante
+	blind = d.blind as Blind
+	money = d.money
+	has_egg = d.has_egg
+	last_battle_won = false
+	run_won = false
+	run_active = true
+	battle = null
+	last_result = {}
+	army.clear()
+	for pd in d.army:
+		var ap := _piece_from_dict(pd)
+		if ap != null:
+			army.append(ap)
+	waiting_piece = _piece_from_dict(d.waiting) if not d.waiting.is_empty() else null
+	status_cards.clear()
+	for path in d.status_cards:
+		var st := _res(path) as StatusData
+		if st != null:
+			status_cards.append(st)
+	spell_cards.clear()
+	for path in d.spell_cards:
+		var sp := _res(path) as SpellData
+		if sp != null:
+			spell_cards.append(sp)
+	current_enemy = _enemy_from_dict(d.enemy)
+	shop = _shop_from_dict(d.shop)
+	# Случайность — после магазина: его конструктор тратит числа.
+	rng.seed = d.rng_seed
+	rng.state = d.rng_state
+	if army.is_empty():
+		return ""
+	if d.in_battle:
+		start_run_battle()
+		return "res://scenes/board.tscn"
+	in_battle = false
+	return "res://scenes/shop.tscn" if shop != null else "res://scenes/army_editor.tscn"
+
+
+func _path(r: Resource) -> String:
+	return r.resource_path if r != null else ""
+
+
+func _res(path: String) -> Resource:
+	return load(path) if path != "" and ResourceLoader.exists(path) else null
+
+
+func _piece_to_dict(ap: ArmyPiece) -> Dictionary:
+	return {data = _path(ap.data), slot = ap.slot, spell = _path(ap.spell), status = _path(ap.status)}
+
+
+func _piece_from_dict(d: Dictionary) -> ArmyPiece:
+	var data := _res(d.data) as PieceData
+	if data == null:
+		return null
+	return ArmyPiece.new(data, d.slot, _res(d.spell) as SpellData, _res(d.status) as StatusData)
+
+
+## Босс — путь к файлу; войско блайнда — целиком (оно случайно перемешано при выборе).
+func _enemy_to_dict(enemy: ArmyData) -> Dictionary:
+	if enemy == null:
+		return {}
+	if enemy is BossData:
+		return {boss = enemy.resource_path}
+	var entries := []
+	for e in enemy.entries:
+		entries.append({piece = _path(e.piece), cell = e.cell, spell = _path(e.spell), status = _path(e.status), random_spell = e.random_spell})
+	return {name = enemy.display_name, ante = enemy.ante, blind = int(enemy.blind), ai_level = enemy.ai_level, icon = _path(enemy.icon), entries = entries}
+
+
+func _enemy_from_dict(d: Dictionary) -> ArmyData:
+	if d.is_empty():
+		return null
+	if d.has("boss"):
+		return _res(d.boss) as BossData
+	var a := ArmyData.new()
+	a.display_name = d.name
+	a.ante = d.ante
+	a.blind = d.blind
+	a.ai_level = d.ai_level
+	a.icon = _res(d.icon) as Texture2D
+	for ed in d.entries:
+		var e := ArmyEntry.new()
+		e.piece = _res(ed.piece) as PieceData
+		if e.piece == null:
+			continue
+		e.cell = ed.cell
+		e.spell = _res(ed.spell) as SpellData
+		e.status = _res(ed.status) as StatusData
+		e.random_spell = ed.random_spell
+		a.entries.append(e)
+	return a
+
+
+func _shop_to_dict(s: ShopState) -> Dictionary:
+	if s == null:
+		return {}
+	var items := []
+	for it in s.items:
+		items.append({kind = int(it.kind), piece = _path(it.piece), spell = _path(it.spell), status = _path(it.status), sold = it.sold, is_drop = it.is_drop})
+	return {items = items, rerolls = s.rerolls}
+
+
+func _shop_from_dict(d: Dictionary) -> ShopState:
+	if d.is_empty():
+		return null
+	var s := ShopState.new(SHOP_POOL, PIECES.pieces, rng)
+	s.items.clear()
+	for idd in d.items:
+		var it := ShopItem.new()
+		it.kind = idd.kind as ShopItem.Kind
+		it.piece = _res(idd.piece) as PieceData
+		it.spell = _res(idd.spell) as SpellData
+		it.status = _res(idd.status) as StatusData
+		it.sold = idd.sold
+		it.is_drop = idd.is_drop
+		s.items.append(it)
+	s.rerolls = d.rerolls
+	return s
