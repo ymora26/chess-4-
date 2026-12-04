@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<!-- Заучка: сидит на макушке слона с книжкой. Точка (0,0) группы — место, где она сидит. -->
+<g transform="translate(256,208) scale(1.15)" stroke="#24170f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <!-- пышные волосы сзади -->
+  <g fill="#7a4a24">
+    <circle cx="-30" cy="-118" r="22"/><circle cx="30" cy="-118" r="22"/>
+    <circle cx="-38" cy="-88" r="20"/><circle cx="38" cy="-88" r="20"/>
+    <circle cx="-34" cy="-62" r="17"/><circle cx="34" cy="-62" r="17"/>
+    <circle cx="0" cy="-136" r="24"/>
+  </g>
+  <!-- ноги в гольфах -->
+  <path d="M-22,-4 L-23,46 L-11,46 L-8,-4 Z" fill="#f4d7bd"/>
+  <path d="M8,-4 L11,46 L23,46 L22,-4 Z" fill="#f4d7bd"/>
+  <path d="M-23,24 L-11,24 L-11,46 L-23,46 Z M11,24 L23,24 L23,46 L11,46 Z" fill="#8c8c96"/>
+  <ellipse cx="-18" cy="52" rx="13" ry="8" fill="#2b2124"/>
+  <ellipse cx="18" cy="52" rx="13" ry="8" fill="#2b2124"/>
+  <!-- юбка -->
+  <path d="M-30,-14 L30,-14 L38,10 L-38,10 Z" fill="#55555f"/>
+  <!-- мантия -->
+  <path d="M-33,-6 L-27,-66 Q0,-75 27,-66 L33,-6 Q0,0 -33,-6 Z" fill="#1d1d28"/>
+  <path d="M-10,-69 L0,-48 L10,-69 Z" fill="#f2f2f2"/>
+  <path d="M-4,-58 L4,-58 L6,-34 L0,-28 L-6,-34 Z" fill="#a8232a"/>
+  <!-- руки держат книгу -->
+  <rect x="-8" y="0" width="15" height="40" rx="7" transform="translate(-27,-62) rotate(-30)" fill="#1d1d28"/>
+  <rect x="-7" y="0" width="15" height="40" rx="7" transform="translate(27,-62) rotate(30)" fill="#1d1d28"/>
+  <path d="M-30,-48 L0,-42 L30,-48 L30,-14 L0,-8 L-30,-14 Z" fill="#6b2d8a"/>
+  <path d="M0,-42 L0,-8" stroke-width="3"/>
+  <path d="M-24,-40 L-6,-37 M-24,-32 L-6,-29 M6,-37 L24,-40 M6,-29 L24,-32" stroke="#e8d9f0" stroke-width="2.5"/>
+  <circle cx="-30" cy="-30" r="7" fill="#f4d7bd"/>
+  <circle cx="30" cy="-30" r="7" fill="#f4d7bd"/>
+  <!-- голова -->
+  <rect x="-7" y="-80" width="14" height="12" fill="#f4d7bd"/>
+  <circle cx="0" cy="-102" r="30" fill="#f4d7bd"/>
+  <!-- чёлка -->
+  <path d="M-31,-100 Q-34,-138 0,-138 Q34,-138 31,-100 Q24,-120 10,-116 Q0,-126 -10,-116 Q-24,-120 -31,-100 Z" fill="#7a4a24"/>
+  <!-- глаза с ресницами, ехидная улыбка -->
+  <ellipse cx="-11" cy="-100" rx="5" ry="6" fill="#ffffff" stroke-width="2.5"/>
+  <ellipse cx="11" cy="-100" rx="5" ry="6" fill="#ffffff" stroke-width="2.5"/>
+  <circle cx="-10" cy="-99" r="2.6" fill="#5a3518" stroke="none"/>
+  <circle cx="12" cy="-99" r="2.6" fill="#5a3518" stroke="none"/>
+  <path d="M-17,-106 L-20,-109 M5,-106 L3,-109 M17,-106 L20,-109 M-5,-106 L-3,-109" stroke-width="2"/>
+  <path d="M-18,-112 L-5,-110 M5,-110 L18,-112" stroke-width="2.5"/>
+  <circle cx="-17" cy="-88" r="4" fill="#f2a3a3" stroke="none"/>
+  <circle cx="17" cy="-88" r="4" fill="#f2a3a3" stroke="none"/>
+  <path d="M-7,-84 Q2,-78 9,-86" fill="none" stroke-width="3"/>
+</g>
+</svg>
