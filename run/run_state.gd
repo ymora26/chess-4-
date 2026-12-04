@@ -315,6 +315,78 @@ func pick_enemy() -> void:
 		current_enemy = null
 		return
 	current_enemy = options.pick_random()
+	if not current_enemy is BossData:
+		current_enemy = varied_army(current_enemy, rng)
+
+
+## Шанс, что у войска блайнда корона перейдёт с короля на другую фигуру.
+const CROWN_MOVE_CHANCE := 0.5
+## Шанс, что коронованный поменяется местами с другой клеткой заднего ряда.
+const CROWN_SHIFT_CHANCE := 0.7
+
+
+## Копия войска блайнда с непредсказуемой короной: иногда коронован не король (конь, слон,
+## лучник, флюгер или ладья — без статуса и без заклинания),
+## и коронованный часто стоит не в центре. Исходный ресурс не меняется.
+static func varied_army(src: ArmyData, random: RandomNumberGenerator) -> ArmyData:
+	var a := ArmyData.new()
+	a.display_name = src.display_name
+	a.ante = src.ante
+	a.blind = src.blind
+	a.ai_level = src.ai_level
+	var crown: ArmyEntry = null
+	for e in src.entries:
+		var c := ArmyEntry.new()
+		c.piece = e.piece
+		c.cell = e.cell
+		c.spell = e.spell
+		c.status = e.status
+		c.random_spell = e.random_spell
+		a.entries.append(c)
+		if c.status != null and c.status.id == &"crowned":
+			crown = c
+	if crown == null:
+		return a
+	var crowned_status := crown.status
+	if random.randf() < CROWN_MOVE_CHANCE:
+		var options: Array[ArmyEntry] = []
+		for e in a.entries:
+			# Без заклинаний: иначе материал войска упал бы ещё и на цену заклинания.
+			if e == crown or e.status != null or e.spell != null or e.random_spell or e.piece.big:
+				continue
+			if e.piece.cost < 3 or e.piece.cost > 5 or e.piece.group_step:
+				continue
+			options.append(e)
+		if not options.is_empty():
+			var to: ArmyEntry = options[random.randi_range(0, options.size() - 1)]
+			crown.status = null
+			to.status = crowned_status
+			crown = to
+	if random.randf() < CROWN_SHIFT_CHANCE:
+		var width := 0
+		for e in a.entries:
+			width = maxi(width, e.cell.x + 1)
+		width = maxi(width, 5 + src.ante)
+		# Другая клетка заднего ряда: пустая или с фигурой (не пешкой — пешка сзади смотрится странно).
+		var targets: Array[Vector2i] = []
+		for x in width:
+			var cell := Vector2i(x, 0)
+			if cell == crown.cell:
+				continue
+			var other: ArmyEntry = null
+			for e in a.entries:
+				if e.cell == cell:
+					other = e
+			if other == null or not (other.piece.id in [&"pawn", &"blot_pawn"]):
+				targets.append(cell)
+		if not targets.is_empty():
+			var target: Vector2i = targets[random.randi_range(0, targets.size() - 1)]
+			for e in a.entries:
+				if e.cell == target:
+					e.cell = crown.cell  # меняются местами
+					break
+			crown.cell = target
+	return a
 
 
 ## Подготовить партию текущего блайнда забега: войско игрока против current_enemy.

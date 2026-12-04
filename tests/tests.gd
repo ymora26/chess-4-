@@ -1238,6 +1238,43 @@ func test_turn_switches() -> void:
 
 # --- Дополнительные боссы -----------------------------------------------------
 
+func test_varied_blind_crown() -> void:
+	var random := RandomNumberGenerator.new()
+	random.seed = 7
+	var not_king := 0
+	var off_center := 0
+	var total := 0
+	var bad := ""
+	for ante in [1, 2, 3]:
+		for blind in [0, 1]:
+			for src in RunState.ARMIES.candidates(ante, blind):
+				for i in 20:
+					var a := RunState.varied_army(src, random)
+					total += 1
+					var crowns := a.entries.filter(func(e): return e.status != null and e.status.id == &"crowned")
+					var cells := {}
+					var statuses: Array = []
+					for e in a.entries:
+						cells[e.cell] = true
+						statuses.append(e.status)
+						if Loadout.spell_error(e.piece, e.spell, e.status) != "":
+							bad += "%s: заклинание+статус " % a.display_name
+					if crowns.size() != 1 or cells.size() != a.entries.size() or Loadout.army_status_error(statuses) != "":
+						bad += "%s: войско сломано " % a.display_name
+						continue
+					if absi(a.material() - src.material()) > 2:
+						bad += "%s: материал %d→%d " % [a.display_name, src.material(), a.material()]
+					var c: ArmyEntry = crowns[0]
+					if c.piece.id != &"king":
+						not_king += 1
+					if absi(c.cell.x * 2 - (5 + ante - 1)) > 1:
+						off_center += 1
+	check("разные короны у блайндов: войско остаётся правильным, материал ±2", bad == "", bad)
+	check("корона не у короля примерно в половине случаев (30–60%)", not_king > total * 0.3 and not_king < total * 0.6, "%d из %d" % [not_king, total])
+	check("коронованный часто не в центре (> 50%)", off_center > total * 0.5, "%d из %d" % [off_center, total])
+	check("исходное войско не меняется", RunState.ARMIES.candidates(1, 0)[0].entries.any(func(e): return e.piece.id == &"king" and e.status != null))
+
+
 func test_extra_boss_armies() -> void:
 	var godzillas := CREEPER_BOSS.entries.filter(func(e): return e.piece == GODZILLA)
 	var zombies := CREEPER_BOSS.entries.filter(func(e): return e.piece == ZOMBIE)
