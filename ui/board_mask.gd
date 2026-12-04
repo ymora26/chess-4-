@@ -16,8 +16,13 @@ func _ready() -> void:
 
 
 func shape() -> PackedVector2Array:
-	var w := size.x
-	var h := size.y
+	return shape_for(size, chamfer, round_radius)
+
+
+## Восьмиугольник со срезанными углами и скруглёнными изломами (общий для BoardMask и MaskContainer).
+static func shape_for(rect_size: Vector2, chamfer: float, round_radius: float) -> PackedVector2Array:
+	var w := rect_size.x
+	var h := rect_size.y
 	var c := minf(chamfer, minf(w, h) / 3.0)
 	var corners := [
 		Vector2(c, 0), Vector2(w - c, 0), Vector2(w, c), Vector2(w, h - c),

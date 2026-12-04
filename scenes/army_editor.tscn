@@ -7,6 +7,19 @@
 [ext_resource type="Theme" path="res://ui/dungeon_theme.tres" id="5_theme"]
 [ext_resource type="Texture2D" path="res://art/ui/battle/background.webp" id="6_bg"]
 [ext_resource type="Texture2D" path="res://art/coins/coin.svg" id="7_coin"]
+[ext_resource type="Texture2D" path="res://art/ui/shop/panel_stone.png" id="8_panel"]
+[ext_resource type="Script" path="res://ui/mask_container.gd" id="9_mask"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBox_grid_frame"]
+texture = ExtResource("8_panel")
+texture_margin_left = 24.0
+texture_margin_top = 24.0
+texture_margin_right = 24.0
+texture_margin_bottom = 24.0
+content_margin_left = 17.0
+content_margin_top = 19.0
+content_margin_right = 21.0
+content_margin_bottom = 24.0
 
 [sub_resource type="Theme" id="Theme_info"]
 Label/colors/font_color = Color(0.24, 0.14, 0.07, 1)
@@ -140,8 +153,13 @@ layout_mode = 2
 
 [node name="GridFrame" type="PanelContainer" parent="Layout/Main/Left/GridCenter"]
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_grid_frame")
 
-[node name="Grid" type="GridContainer" parent="Layout/Main/Left/GridCenter/GridFrame"]
+[node name="GridMask" type="Container" parent="Layout/Main/Left/GridCenter/GridFrame"]
+layout_mode = 2
+script = ExtResource("9_mask")
+
+[node name="Grid" type="GridContainer" parent="Layout/Main/Left/GridCenter/GridFrame/GridMask"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 0
