@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://nocyqkvu15ki"
-path="res://.godot/imported/board_slab.png-8c778f643d25b8b54a36b35845d480aa.ctex"
+uid="uid://b1rjmeicueuv4"
+path="res://.godot/imported/board_stone.png-06d4228eaa976e88b6979143c4ee0ede.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/ui/battle/board_slab.png"
-dest_files=["res://.godot/imported/board_slab.png-8c778f643d25b8b54a36b35845d480aa.ctex"]
+source_file="res://art/ui/battle/board_stone.png"
+dest_files=["res://.godot/imported/board_stone.png-06d4228eaa976e88b6979143c4ee0ede.ctex"]
 
 [params]
 

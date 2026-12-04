@@ -6,8 +6,7 @@
 [ext_resource type="PackedScene" path="res://ui/promotion_dialog.tscn" id="4_promo"]
 [ext_resource type="Texture2D" path="res://art/ui/battle/background.webp" id="5_bg"]
 [ext_resource type="Texture2D" path="res://art/ui/battle/medallion.png" id="6_medal"]
-[ext_resource type="Texture2D" path="res://art/ui/battle/board_slab.png" id="7_slab"]
-[ext_resource type="Texture2D" path="res://art/ui/battle/board_frame.png" id="8_frame"]
+[ext_resource type="Texture2D" path="res://art/ui/battle/board_stone.png" id="7_slab"]
 [ext_resource type="Texture2D" path="res://art/ui/battle/parchment.png" id="9_parch"]
 
 [sub_resource type="Theme" id="Theme_parchment"]
@@ -72,10 +71,10 @@ stretch_mode = 5
 
 [node name="Slab" type="TextureRect" parent="Layout"]
 layout_mode = 0
-offset_left = 166.0
-offset_top = 47.0
-offset_right = 1171.0
-offset_bottom = 1044.0
+offset_left = 142.0
+offset_top = 22.0
+offset_right = 1196.0
+offset_bottom = 1076.0
 mouse_filter = 2
 texture = ExtResource("7_slab")
 expand_mode = 1
@@ -87,16 +86,6 @@ offset_left = 244.0
 offset_top = 124.0
 offset_right = 1094.0
 offset_bottom = 974.0
-
-[node name="Frame" type="TextureRect" parent="Layout"]
-layout_mode = 0
-offset_left = 166.0
-offset_top = 47.0
-offset_right = 1171.0
-offset_bottom = 1044.0
-mouse_filter = 2
-texture = ExtResource("8_frame")
-expand_mode = 1
 
 [node name="Scroll" type="TextureRect" parent="Layout"]
 layout_mode = 0
