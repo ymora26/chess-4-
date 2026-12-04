@@ -66,7 +66,7 @@ func _ready() -> void:
 	if not setup.is_debug and is_human(BoardState.PLAYER):
 		_hint_show("battle_select", "[b]Ваш ход![/b] Ваши фигуры — внизу. Нажмите на любую из них, чтобы увидеть, куда она может пойти.")
 		if RunState.blind == RunState.Blind.BOSS:
-			_hint_show("battle_boss", "[b]Бой с боссом![/b] У него особые фигуры и правила. Нажмите на его фигуры — справа будет описание. Особые правила босса — на левом свитке.")
+			_hint_show("battle_boss", "[b]Бой с боссом![/b] У него особые фигуры и правила. Нажмите на его фигуру — на свитке справа появится её описание. Особые правила босса — на том же свитке, когда фигура не выбрана.")
 
 
 func _process(delta: float) -> void:
@@ -133,11 +133,12 @@ func _on_cell_clicked(cell: Vector2i) -> void:
 	var p := board.piece_at(cell)
 	if p == null or p == selected:
 		_deselect()
+		_show_status()
 	else:
 		_select(p)
 
 
-func _select(p: PieceInstance) -> void:
+func _select(p: PieceInstance, show_info := true) -> void:
 	selected = p
 	selected_moves = MoveGen.get_moves(board, p)
 	Sfx.play("select", 0.05, -6.0)
@@ -153,11 +154,34 @@ func _select(p: PieceInstance) -> void:
 				g.to = step[1]
 				g.is_group = true
 				selected_moves.append(g)
-	info.show_piece(p)
+	if show_info:
+		info.show_piece(p)
+		_show_info()
 	view.show_selection(p.pos, selected_moves, p.side == board.side_to_move and is_human(p.side))
 	if p.side == BoardState.PLAYER and is_human(p.side) and _hint != null and _hint.hint_id == "battle_select":
 		_hint.close()
 		_hint_show("battle_move", "[color=#6d6]Зелёные точки[/color] — куда фигура может пойти, [color=#e66]красные рамки[/color] — кого она может съесть. Нажмите на такую клетку, чтобы сходить.")
+
+
+## Свиток: сводка боя (по умолчанию).
+func _show_status() -> void:
+	%Content.show()
+	info.hide()
+
+
+## Свиток: описание выбранной фигуры.
+func _show_info() -> void:
+	%Content.hide()
+	info.show()
+
+
+## Клик мимо доски (по фону или рамке) — снять выбор и вернуть сводку.
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		if not busy and not finished:
+			_deselect()
+		_show_status()
+		accept_event()
 
 
 func _deselect() -> void:
@@ -198,21 +222,22 @@ func _play(m: Move) -> void:
 	elif not m.is_pass:
 		Sfx.play("move", 0.1)
 	await view.animate_move(m)
-	# После своего хода показываем свою фигуру; ход ИИ не сбивает то, что смотрит игрок.
-	if board.get_piece(m.piece_id) != null and is_human(mover.side):
-		info.show_piece(board.get_piece(m.piece_id))
+	# После своего хода — снова сводка боя (таймер, чей ход). Ход ИИ не сбивает то, что смотрит игрок.
+	if is_human(mover.side):
+		_show_status()
 	if is_human(mover.side) and not setup.is_debug and (_hint == null or _hint.hint_id == "battle_move"):
 		if _hint != null:
 			_hint.close()
-		_hint_show("battle_goal", "[b]Цель:[/b] съесть фигуру врага [color=gold]с короной[/color]. Свою коронованную берегите! Таймер идёт только в ваш ход. Если время выйдет — побеждает тот, у кого больше материала (счёт — на левом свитке).")
+		_hint_show("battle_goal", "[b]Цель:[/b] съесть фигуру врага [color=gold]с короной[/color]. Свою коронованную берегите! Таймер идёт только в ваш ход. Если время выйдет — побеждает тот, у кого больше материала (счёт — на свитке справа).")
 	busy = false
 	_update_hud()
 	if reason != "":
 		_finish(reason)
 		return
 	# Второй ход кристальной фигуры: сразу выделяем её.
+	# (Свиток остаётся на сводке: там кнопка пропуска и подсказка про провокатора.)
 	if board.pending_id != -1 and is_human(board.side_to_move):
-		_select(board.get_piece(board.pending_id))
+		_select(board.get_piece(board.pending_id), false)
 
 
 ## Показать подсказку обучения (если её ещё не видели). Одновременно — только одна.
@@ -257,6 +282,7 @@ func _finish(reason: String) -> void:
 		ai = null
 	%ThinkingLabel.hide()
 	_deselect()
+	_show_status()
 	var won := board.winner == BoardState.PLAYER
 	var result := {
 		won = won,

@@ -47,9 +47,9 @@ mouse_filter = 2
 
 [node name="Medallion" type="TextureRect" parent="Layout"]
 layout_mode = 0
-offset_left = 820.0
+offset_left = 1466.0
 offset_top = 41.0
-offset_right = 1101.0
+offset_right = 1747.0
 offset_bottom = 313.0
 mouse_filter = 2
 texture = ExtResource("6_medal")
@@ -58,9 +58,9 @@ expand_mode = 1
 [node name="StageIcon" type="TextureRect" parent="Layout"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 893.0
+offset_left = 1539.0
 offset_top = 99.0
-offset_right = 1027.0
+offset_right = 1673.0
 offset_bottom = 233.0
 mouse_filter = 2
 expand_mode = 1
@@ -68,10 +68,10 @@ stretch_mode = 5
 
 [node name="Slab" type="TextureRect" parent="Layout"]
 layout_mode = 0
-offset_left = 593.0
-offset_top = 284.0
-offset_right = 1314.0
-offset_bottom = 999.0
+offset_left = 166.0
+offset_top = 47.0
+offset_right = 1171.0
+offset_bottom = 1044.0
 mouse_filter = 2
 texture = ExtResource("7_slab")
 expand_mode = 1
@@ -79,32 +79,34 @@ expand_mode = 1
 [node name="BoardView" parent="Layout" instance=ExtResource("2_view")]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 642.0
-offset_top = 337.0
-offset_right = 1266.0
-offset_bottom = 961.0
+offset_left = 244.0
+offset_top = 124.0
+offset_right = 1094.0
+offset_bottom = 974.0
 
 [node name="Frame" type="TextureRect" parent="Layout"]
 layout_mode = 0
-offset_left = 593.0
-offset_top = 284.0
-offset_right = 1314.0
-offset_bottom = 999.0
+offset_left = 166.0
+offset_top = 47.0
+offset_right = 1171.0
+offset_bottom = 1044.0
 mouse_filter = 2
 texture = ExtResource("8_frame")
 expand_mode = 1
 
-[node name="LeftScroll" type="TextureRect" parent="Layout"]
+[node name="Scroll" type="TextureRect" parent="Layout"]
 layout_mode = 0
-offset_left = 35.0
+mouse_filter = 0
+offset_left = 1340.0
 offset_top = 306.0
-offset_right = 568.0
+offset_right = 1873.0
 offset_bottom = 971.0
 theme = SubResource("Theme_parchment")
 texture = ExtResource("9_parch")
 expand_mode = 1
 
-[node name="Content" type="VBoxContainer" parent="Layout/LeftScroll"]
+[node name="Content" type="VBoxContainer" parent="Layout/Scroll"]
+unique_name_in_owner = true
 layout_mode = 0
 offset_left = 80.0
 offset_top = 62.0
@@ -112,7 +114,7 @@ offset_right = 455.0
 offset_bottom = 604.0
 theme_override_constants/separation = 10
 
-[node name="StageLabel" type="Label" parent="Layout/LeftScroll/Content"]
+[node name="StageLabel" type="Label" parent="Layout/Scroll/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
@@ -120,31 +122,31 @@ text = "Анте 1 / 3 — Малый блайнд"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Sep1" type="HSeparator" parent="Layout/LeftScroll/Content"]
+[node name="Sep1" type="HSeparator" parent="Layout/Scroll/Content"]
 modulate = Color(0.35, 0.2, 0.1, 0.6)
 layout_mode = 2
 
-[node name="TimerLabel" type="Label" parent="Layout/LeftScroll/Content"]
+[node name="TimerLabel" type="Label" parent="Layout/Scroll/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 64
 text = "3:00"
 horizontal_alignment = 1
 
-[node name="TurnLabel" type="Label" parent="Layout/LeftScroll/Content"]
+[node name="TurnLabel" type="Label" parent="Layout/Scroll/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Ход: белые (вы)"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="MaterialLabel" type="Label" parent="Layout/LeftScroll/Content"]
+[node name="MaterialLabel" type="Label" parent="Layout/Scroll/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Материал: 0 : 0"
 horizontal_alignment = 1
 
-[node name="LevelLabel" type="Label" parent="Layout/LeftScroll/Content"]
+[node name="LevelLabel" type="Label" parent="Layout/Scroll/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.16, 0.08, 1)
@@ -152,14 +154,14 @@ text = "Ум врага: 50"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="ThinkingLabel" type="Label" parent="Layout/LeftScroll/Content"]
+[node name="ThinkingLabel" type="Label" parent="Layout/Scroll/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.36, 0.02, 1)
 text = "ИИ думает…"
 horizontal_alignment = 1
 
-[node name="BossLabel" type="Label" parent="Layout/LeftScroll/Content"]
+[node name="BossLabel" type="Label" parent="Layout/Scroll/Content"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
@@ -169,18 +171,18 @@ text = "Идеальный ход врага через: 2"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="PassButton" type="Button" parent="Layout/LeftScroll/Content"]
+[node name="PassButton" type="Button" parent="Layout/Scroll/Content"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 text = "Пропустить второй ход"
 
-[node name="Spacer" type="Control" parent="Layout/LeftScroll/Content"]
+[node name="Spacer" type="Control" parent="Layout/Scroll/Content"]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="AIStatsLabel" type="Label" parent="Layout/LeftScroll/Content"]
+[node name="AIStatsLabel" type="Label" parent="Layout/Scroll/Content"]
 unique_name_in_owner = true
 modulate = Color(1, 1, 1, 0.55)
 layout_mode = 2
@@ -189,34 +191,25 @@ text = "ИИ: 0 позиций, 0 мс"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="DebugBar" type="HBoxContainer" parent="Layout/LeftScroll/Content"]
+[node name="DebugBar" type="HBoxContainer" parent="Layout/Scroll/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 8
 alignment = 1
 
-[node name="DebugWinButton" type="Button" parent="Layout/LeftScroll/Content/DebugBar"]
+[node name="DebugWinButton" type="Button" parent="Layout/Scroll/Content/DebugBar"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "Победа (отладка)"
 
-[node name="DebugLoseButton" type="Button" parent="Layout/LeftScroll/Content/DebugBar"]
+[node name="DebugLoseButton" type="Button" parent="Layout/Scroll/Content/DebugBar"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "Поражение (отладка)"
 
-[node name="RightScroll" type="TextureRect" parent="Layout"]
-layout_mode = 0
-offset_left = 1340.0
-offset_top = 306.0
-offset_right = 1873.0
-offset_bottom = 971.0
-theme = SubResource("Theme_parchment")
-texture = ExtResource("9_parch")
-expand_mode = 1
-
-[node name="InfoPanel" parent="Layout/RightScroll" instance=ExtResource("3_info")]
+[node name="InfoPanel" parent="Layout/Scroll" instance=ExtResource("3_info")]
 unique_name_in_owner = true
+visible = false
 layout_mode = 0
 offset_left = 68.0
 offset_top = 52.0
@@ -245,6 +238,6 @@ vertical_alignment = 1
 unique_name_in_owner = true
 layout_mode = 1
 
-[connection signal="pressed" from="Layout/LeftScroll/Content/PassButton" to="." method="_on_pass_pressed"]
-[connection signal="pressed" from="Layout/LeftScroll/Content/DebugBar/DebugWinButton" to="." method="_on_debug_win_pressed"]
-[connection signal="pressed" from="Layout/LeftScroll/Content/DebugBar/DebugLoseButton" to="." method="_on_debug_lose_pressed"]
+[connection signal="pressed" from="Layout/Scroll/Content/PassButton" to="." method="_on_pass_pressed"]
+[connection signal="pressed" from="Layout/Scroll/Content/DebugBar/DebugWinButton" to="." method="_on_debug_win_pressed"]
+[connection signal="pressed" from="Layout/Scroll/Content/DebugBar/DebugLoseButton" to="." method="_on_debug_lose_pressed"]
