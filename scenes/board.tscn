@@ -12,10 +12,14 @@
 
 [sub_resource type="Theme" id="Theme_parchment"]
 Label/colors/font_color = Color(0.24, 0.14, 0.07, 1)
-Label/font_sizes/font_size = 26
+Label/font_sizes/font_size = 24
 Button/font_sizes/font_size = 22
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_info"]
+
+[sub_resource type="Theme" id="Theme_info"]
+Label/colors/font_color = Color(0.24, 0.14, 0.07, 1)
+Label/font_sizes/font_size = 20
 
 [node name="Board" type="Control"]
 layout_mode = 3
@@ -108,16 +112,16 @@ expand_mode = 1
 [node name="Content" type="VBoxContainer" parent="Layout/Scroll"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 80.0
-offset_top = 62.0
-offset_right = 455.0
-offset_bottom = 604.0
-theme_override_constants/separation = 10
+offset_left = 79.0
+offset_top = 137.0
+offset_right = 447.0
+offset_bottom = 557.0
+theme_override_constants/separation = 6
 
 [node name="StageLabel" type="Label" parent="Layout/Scroll/Content"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 26
 text = "Анте 1 / 3 — Малый блайнд"
 horizontal_alignment = 1
 autowrap_mode = 3
@@ -129,7 +133,7 @@ layout_mode = 2
 [node name="TimerLabel" type="Label" parent="Layout/Scroll/Content"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 64
+theme_override_font_sizes/font_size = 56
 text = "3:00"
 horizontal_alignment = 1
 
@@ -211,10 +215,11 @@ text = "Поражение (отладка)"
 unique_name_in_owner = true
 visible = false
 layout_mode = 0
-offset_left = 68.0
-offset_top = 52.0
-offset_right = 465.0
-offset_bottom = 610.0
+offset_left = 79.0
+offset_top = 137.0
+offset_right = 447.0
+offset_bottom = 557.0
+theme = SubResource("Theme_info")
 theme_override_styles/panel = SubResource("StyleBoxEmpty_info")
 
 [node name="EndLabel" type="Label" parent="."]

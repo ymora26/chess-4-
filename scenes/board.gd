@@ -51,7 +51,12 @@ func _ready() -> void:
 	resized.connect(_fit_stage)
 	_fit_stage()
 	# На свитке название фигуры крупнее, чем в редакторе и магазине.
-	info.get_node("Margin/Scroll/VBox/NameLabel").add_theme_font_size_override("font_size", 34)
+	info.get_node("Margin/Scroll/VBox/NameLabel").add_theme_font_size_override("font_size", 26)
+	# Компактнее, чтобы описание помещалось в поле свитка без прокрутки.
+	info.get_node("Margin/Scroll/VBox/Portrait").custom_minimum_size.y = 64
+	info.get_node("Margin/Scroll/VBox").add_theme_constant_override("separation", 4)
+	for side in ["left", "top", "right", "bottom"]:
+		info.get_node("Margin").add_theme_constant_override("margin_" + side, 0)
 	%EndLabel.hide()
 	%ThinkingLabel.hide()
 	%AIStatsLabel.text = ""
