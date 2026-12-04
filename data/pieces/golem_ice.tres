@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://core/piece_data.gd" id="1_lccgg"]
 [ext_resource type="Script" path="res://core/move_rule.gd" id="2_epkcm"]
-[ext_resource type="Texture2D" path="res://art/pieces/golem_ice.svg" id="3_cuqke"]
+[ext_resource type="Texture2D" path="res://art/pieces/golem_ice.png" id="3_cuqke"]
 
 [sub_resource type="Resource" id="Resource_aaqaf"]
 script = ExtResource("2_epkcm")

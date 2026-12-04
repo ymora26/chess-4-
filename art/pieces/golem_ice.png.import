@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b6035hje3r8ff"
-path="res://.godot/imported/golem_fire.svg-cf8d313bee93d8be13e44b12f187a7ce.ctex"
+uid="uid://nndd8rn4ynp1"
+path="res://.godot/imported/golem_ice.png-d4eba432e5af7d460ddbd7489aa311ea.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/pieces/golem_fire.svg"
-dest_files=["res://.godot/imported/golem_fire.svg-cf8d313bee93d8be13e44b12f187a7ce.ctex"]
+source_file="res://art/pieces/golem_ice.png"
+dest_files=["res://.godot/imported/golem_ice.png-d4eba432e5af7d460ddbd7489aa311ea.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false
