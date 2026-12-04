@@ -1402,4 +1402,4 @@ func test_ante_theme_colors() -> void:
 	var boss: BossData = load("res://data/bosses/a2_boss_creeper.tres")
 	check("бой с боссом: анте босса", BattleFactory.boss_battle(boss).ante == 2)
 	check("классика 8×8: анте 3", BattleFactory.classic(8).ante == 3)
-	check("свой фон у анте 1 и 3, у анте 2 — общий", AnteTheme.background(1) != null and AnteTheme.background(2) == null and AnteTheme.background(3) != null)
+	check("свой фон у каждого анте, все разные", AnteTheme.background(1) != null and AnteTheme.background(2) != null and AnteTheme.background(3) != null and AnteTheme.BACKGROUNDS[1] != AnteTheme.BACKGROUNDS[2] and AnteTheme.BACKGROUNDS[2] != AnteTheme.BACKGROUNDS[3])
