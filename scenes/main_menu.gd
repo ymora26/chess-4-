@@ -1,5 +1,5 @@
 extends Control
-## Главное меню: новый забег, правила, звук, подсказки, режим отладки. Тестовые партии видны только
+## Главное меню: новый забег, правила, звук, обучение заново, режим отладки. Тестовые партии видны только
 ## в режиме отладки (по умолчанию он выключен) и лежат под спойлером.
 
 const HOW_TO := """[b]Цель.[/b] Пройти 3 этапа. На каждом три партии: малая, большая и босс. Доска растёт: 6×6, 7×7, 8×8.
@@ -28,6 +28,8 @@ func _ready() -> void:
 	_make_piece_row()
 	_update_continue()
 	AnteTheme.dress_background($Background, 1)
+	# Первый запуск — Профессор Пешкин встречает в меню (дальше — на каждом новом экране).
+	Tutorial.play(self, "menu")
 
 
 ## Ряд фигур под заголовком, они покачиваются по очереди.
@@ -55,7 +57,8 @@ func _make_piece_row() -> void:
 
 func _update_options() -> void:
 	%SoundButton.text = "Звук: " + ("вкл" if GameSettings.sound_on else "выкл")
-	%HintsButton.text = "Подсказки: " + ("вкл" if GameSettings.hints_on else "выкл")
+	%HintsButton.text = "Обучение"
+	%HintsButton.tooltip_text = "Пройти обучение заново: Профессор Пешкин снова всё покажет"
 	%DebugModeButton.text = "Режим отладки: " + ("вкл" if GameSettings.debug_on else "выкл")
 	%DebugToggle.visible = GameSettings.debug_on
 	_show_debug_box(GameSettings.debug_on and %DebugToggle.button_pressed)
@@ -71,14 +74,10 @@ func _on_sound_pressed() -> void:
 	_update_options()
 
 
-## Включение подсказок показывает обучение заново с начала.
+## «Обучение» — пройти обучение заново: все части и подсказки покажутся снова, начиная с меню.
 func _on_hints_pressed() -> void:
-	if GameSettings.hints_on:
-		GameSettings.hints_on = false
-		GameSettings.save()
-	else:
-		GameSettings.reset_hints()
-	_update_options()
+	Tutorial.restart()
+	Tutorial.play(self, "menu")
 
 
 func _on_debug_toggled(on: bool) -> void:

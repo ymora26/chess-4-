@@ -176,6 +176,11 @@ func _play_intro(with_news: bool, hatched: ArmyPiece, lost: Array) -> void:
 		t.tween_property(coin, "scale", Vector2.ONE, 0.2)
 		t.parallel().tween_callback(func(): %WalletLabel.text = "в кошельке: %d" % RunState.money)
 	await t.finished
+	# Первая победа: Профессор Пешкин объясняет награду.
+	if with_news and not RunState.is_run_complete():
+		var tut := Tutorial.play(self, "result")
+		if tut != null:
+			await tut.finished
 	if with_news:
 		_show_news(hatched, lost)
 

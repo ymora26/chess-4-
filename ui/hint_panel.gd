@@ -27,26 +27,33 @@ static func show_once(host: Control, id: String, text: String, place_at := "bott
 func _build(text: String) -> void:
 	z_index = 50
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.12, 0.1, 0.16, 0.96)
-	style.border_color = Color(1.0, 0.8, 0.3)
-	style.set_border_width_all(3)
-	style.set_corner_radius_all(10)
-	style.set_content_margin_all(14)
-	add_theme_stylebox_override("panel", style)
+	# Тот же свиток и тот же Профессор Пешкин, что в обучении (TutorialOverlay).
+	theme = TutorialOverlay.THEME
+	theme_type_variation = &"Parchment"
 	var box: BoxContainer = VBoxContainer.new() if _place_at == "left" else HBoxContainer.new()
-	box.add_theme_constant_override("separation", 14)
+	box.add_theme_constant_override("separation", 10)
 	add_child(box)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 8)
+	box.add_child(head)
+	var face := TextureRect.new()
+	face.texture = TutorialOverlay.PROFESSOR
+	face.custom_minimum_size = Vector2(48, 64)
+	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	face.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	head.add_child(face)
 	var label := RichTextLabel.new()
 	label.bbcode_enabled = true
 	label.fit_content = true
 	label.scroll_active = false
-	label.custom_minimum_size = Vector2(_width() - (30.0 if _place_at == "left" else 150.0), 0)
+	label.custom_minimum_size = Vector2(_width() - (130.0 if _place_at == "left" else 250.0), 0)
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.add_theme_color_override("default_color", TutorialOverlay.TEXT_COLOR)
 	label.add_theme_font_size_override("normal_font_size", 18)
 	label.add_theme_font_size_override("bold_font_size", 18)
 	label.text = text
-	box.add_child(label)
+	head.add_child(label)
 	var ok := Button.new()
 	ok.text = "Понятно"
 	ok.custom_minimum_size = Vector2(110, 40)
@@ -81,7 +88,7 @@ func _place() -> void:
 
 
 func _width() -> float:
-	return 330.0 if _place_at == "left" else WIDTH
+	return 380.0 if _place_at == "left" else WIDTH
 
 
 ## Закрыть и запомнить, что подсказка показана.

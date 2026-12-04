@@ -25,7 +25,7 @@ func _ready() -> void:
 	%MessageLabel.text = ""
 	AnteTheme.dress_background($Background, RunState.ante)
 	_refresh()
-	HintPanel.show_once(self, "editor", "[b]Ваше войско.[/b] Перетаскивайте фигуры по своим двум рядам. Фигура [color=gold]с короной[/color] — главная: съедят её — бой проигран. Нажмите на фигуру — увидите её описание. Вверху — кто ваш противник. Готовы — жмите [b]«В бой»[/b].")
+	Tutorial.play(self, "editor")
 
 
 func _refresh() -> void:

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400">
+<!-- Профессор Пешкин — наставник обучения: пешка в академической шапочке, с усами и моноклем. -->
+<g stroke="#2e2117" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+  <!-- тень -->
+  <ellipse cx="150" cy="384" rx="112" ry="12" fill="#000000" fill-opacity="0.25" stroke="none"/>
+  <!-- основание -->
+  <path d="M46,372 Q46,334 92,326 L208,326 Q254,334 254,372 Z" fill="#e9dcc0"/>
+  <path d="M70,332 L230,332" stroke="#cbb896" stroke-width="6"/>
+  <!-- тело -->
+  <path d="M104,328 Q112,262 120,222 L180,222 Q188,262 196,328 Z" fill="#f4ead3"/>
+  <!-- воротник -->
+  <ellipse cx="150" cy="220" rx="62" ry="16" fill="#e9dcc0"/>
+  <!-- бабочка -->
+  <path d="M150,226 L124,212 L124,242 Z M150,226 L176,212 L176,242 Z" fill="#a8232a"/>
+  <circle cx="150" cy="227" r="7" fill="#7d1a20"/>
+  <!-- голова -->
+  <circle cx="150" cy="140" r="70" fill="#f4ead3"/>
+  <circle cx="104" cy="160" r="10" fill="#f2b7a6" stroke="none"/>
+  <circle cx="196" cy="160" r="10" fill="#f2b7a6" stroke="none"/>
+  <!-- брови -->
+  <path d="M108,114 Q122,104 136,112" fill="none" stroke-width="6"/>
+  <path d="M164,110 Q180,100 194,110" fill="none" stroke-width="6"/>
+  <!-- глаза -->
+  <ellipse cx="124" cy="134" rx="10" ry="13" fill="#2e2117" stroke="none"/>
+  <circle cx="127" cy="129" r="4" fill="#ffffff" stroke="none"/>
+  <ellipse cx="178" cy="134" rx="10" ry="13" fill="#2e2117" stroke="none"/>
+  <circle cx="181" cy="129" r="4" fill="#ffffff" stroke="none"/>
+  <!-- монокль с цепочкой -->
+  <circle cx="178" cy="134" r="22" fill="#bfe3ff" fill-opacity="0.35" stroke="#b88a12" stroke-width="6"/>
+  <path d="M198,146 Q222,190 196,226" fill="none" stroke="#b88a12" stroke-width="3.5"/>
+  <!-- нос и усы -->
+  <path d="M150,148 Q158,160 150,164" fill="none" stroke-width="5"/>
+  <path d="M150,170 Q132,160 116,170 Q104,178 96,170 Q104,192 126,186 Q142,182 150,174 Q158,182 174,186 Q196,192 204,170 Q196,178 184,170 Q168,160 150,170 Z" fill="#ffffff"/>
+  <!-- улыбка -->
+  <path d="M136,194 Q150,204 164,194" fill="none" stroke-width="5"/>
+  <!-- академическая шапочка -->
+  <path d="M108,86 Q150,64 192,86 L192,98 Q150,84 108,98 Z" fill="#2b2b3a"/>
+  <path d="M60,70 L150,40 L240,70 L150,100 Z" fill="#33334a"/>
+  <circle cx="150" cy="70" r="7" fill="#e3b23c"/>
+  <path d="M150,70 Q196,74 214,92 L214,124" fill="none" stroke="#e3b23c" stroke-width="5"/>
+  <path d="M206,124 L222,124 L226,146 L202,146 Z" fill="#e3b23c" stroke="#9a7412" stroke-width="4"/>
+</g>
+</svg>

@@ -1517,3 +1517,23 @@ func test_move_limits() -> void:
 	for i in 10:
 		l4.on_turn_end(E, true)
 	check("в овертайме считаются только ходы игрока", l4.overtime_left == MoveLimits.OVERTIME_MOVES)
+
+func test_tutorial() -> void:
+	var host := Control.new()
+	var all_ok := true
+	for part in ["menu", "editor", "battle", "result", "shop"]:
+		var steps: Array = Tutorial.steps_for(part, host)
+		all_ok = all_ok and not steps.is_empty() and steps.all(func(s): return s.get("text", "") != "")
+	check("обучение: все 5 частей не пустые, у каждого шага есть текст", all_ok)
+	var shop: Array = Tutorial.steps_for("shop", host)
+	var spell_rows: Array = shop.filter(func(s): return s.has("rows") and s.rows.size() == RunState.SHOP_POOL.spells.size() and s.text.contains("Заклинания"))
+	var status_rows: Array = shop.filter(func(s): return s.has("rows") and s.rows.size() == RunState.SHOP_POOL.statuses.size() and s.text.contains("Статусы"))
+	check("обучение в магазине объясняет все заклинания и все статусы (с иконками)",
+			spell_rows.size() == 1 and status_rows.size() == 1
+			and (spell_rows[0].rows + status_rows[0].rows).all(func(r): return r[0] != null and r[1] != "" and r[2] != ""))
+	var text := ""
+	for part in ["menu", "editor", "battle", "result", "shop"]:
+		for s in Tutorial.steps_for(part, host):
+			text += s.text
+	check("обучение не раскрывает фигуры боссов", not ["Годзилл", "Ардан", "Гарик", "Ксардас", "голем", "Голем", "Дедпул", "зомби"].any(func(w): return text.contains(w)))
+	host.free()

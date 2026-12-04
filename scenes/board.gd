@@ -77,14 +77,20 @@ func _ready() -> void:
 	_update_hud()
 	GameEvents.battle_started.emit()
 	if not setup.is_debug and is_human(BoardState.PLAYER):
+		# Первый бой: сначала Профессор Пешкин рассказывает про экран боя (бой на это время стоит).
+		var tut := Tutorial.play(self, "battle")
+		if tut != null:
+			await tut.finished
+			if finished or not is_inside_tree():
+				return
 		_hint_show("battle_select", "[b]Ваш ход![/b] Ваши фигуры — внизу. Нажмите на любую из них, чтобы увидеть, куда она может пойти.")
 		if RunState.blind == RunState.Blind.BOSS:
 			_hint_show("battle_boss", "[b]Бой с боссом![/b] У него особые фигуры и правила. Нажмите на его фигуру — на свитке справа появится её описание. Особые правила босса — на том же свитке, когда фигура не выбрана.")
 
 
 func _process(delta: float) -> void:
-	# Пока открыт вопрос «Выйти в меню?», бой стоит: таймер не идёт, ИИ не ходит.
-	if finished or %ExitConfirm.visible:
+	# Пока открыт вопрос «Выйти в меню?» или идёт обучение, бой стоит: таймер не идёт, ИИ не ходит.
+	if finished or %ExitConfirm.visible or Tutorial.is_open():
 		return
 	# Таймер идёт только во время хода игрока-человека.
 	if board.side_to_move == BoardState.PLAYER and is_human(BoardState.PLAYER):
@@ -275,10 +281,9 @@ func _play(m: Move) -> void:
 	# После своего хода — снова сводка боя (таймер, чей ход). Ход ИИ не сбивает то, что смотрит игрок.
 	if is_human(mover.side):
 		_show_status()
-	if is_human(mover.side) and not setup.is_debug and (_hint == null or _hint.hint_id == "battle_move"):
-		if _hint != null:
-			_hint.close()
-		_hint_show("battle_goal", "[b]Цель:[/b] съесть фигуру врага [color=gold]с короной[/color]. Свою коронованную берегите! Таймер идёт только в ваш ход. Успеете — получите бонус монет. Время вышло — у вас ещё %d ходов, потом побеждает тот, у кого больше материала (счёт — на свитке справа)." % MoveLimits.OVERTIME_MOVES)
+	# Первый ход сделан — подсказка про ход больше не нужна (цель и таймер объяснил Профессор).
+	if is_human(mover.side) and _hint != null and _hint.hint_id == "battle_move":
+		_hint.close()
 	busy = false
 	_update_hud()
 	if reason != "":

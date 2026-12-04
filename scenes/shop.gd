@@ -26,7 +26,7 @@ func _ready() -> void:
 	%MessageLabel.text = ""
 	AnteTheme.dress_background($Background, RunState.ante)
 	_refresh()
-	HintPanel.show_once(self, "shop", "[b]Магазин.[/b] За монеты покупайте фигуры, [b]заклинания[/b] (фигура получает новый ход) и [b]статусы[/b] (особые свойства). Купленную карточку перетащите на фигуру. «Переброс» меняет товары. Когда закончите — к войску и в бой.")
+	Tutorial.play(self, "shop")
 
 
 func _refresh() -> void:

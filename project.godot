@@ -22,6 +22,7 @@ RunState="*res://run/run_state.gd"
 GameSettings="*res://run/game_settings.gd"
 Sfx="*res://ui/sfx.gd"
 Transition="*res://ui/transition.gd"
+Tutorial="*res://ui/tutorial.gd"
 
 [display]
 
