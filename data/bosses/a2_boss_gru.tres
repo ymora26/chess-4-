@@ -79,7 +79,7 @@ cell = Vector2i(6, 1)
 
 [resource]
 script = ExtResource("6_ixad0")
-description = "Грю (ходит как король) и 13 миньонов. Миньоны шагают вперёд все вместе одним ходом, бьют по одному. Коронованный — Грю."
+description = "Грю (ходит «ромбом»: как король, а по прямой — ещё и на 2 клетки) и 13 миньонов. Миньоны шагают вперёд все вместе одним ходом, бьют по одному. Коронованный — Грю."
 drop_pieces = Array[ExtResource("1_1xays")]([ExtResource("2_dvlhh")])
 drop_slots_max = 3
 display_name = "Грю"

@@ -1115,10 +1115,17 @@ func test_crystal_minion_second_group_step() -> void:
 	check("после взятия кристальным миньоном можно сделать групповой шаг", b2.pending_id == c2.id and MoveGen.get_all_moves(b2, P).any(func(m: Move) -> bool: return m.is_group))
 
 
-func test_gru_moves_like_king() -> void:
+func test_gru_moves_diamond() -> void:
 	var b := BoardState.new(7, 7)
 	var g := b.add_piece(GRU, E, Vector2i(3, 3))
-	check("Грю ходит как король (8 клеток)", targets(b, g).size() == 8 and not targets(b, g).has(Vector2i(3, 5)))
+	var diamond: Array = []
+	for dx in range(-2, 3):
+		for dy in range(-2, 3):
+			if (dx != 0 or dy != 0) and absi(dx) + absi(dy) <= 2:
+				diamond.append(Vector2i(3 + dx, 3 + dy))
+	check("Грю ходит ромбом: король + на 2 по прямой (12 клеток)", same(targets(b, g), diamond), str(targets(b, g).size()))
+	b.add_piece(MINION, E, Vector2i(3, 4))
+	check("Грю не прыгает: своя фигура закрывает ход на 2 по прямой", not targets(b, g).has(Vector2i(3, 5)) and targets(b, g).has(Vector2i(3, 1)))
 	check("миньон игрока зелёный, у Грю — жёлтый", MINION.texture_white.resource_path.ends_with("minion_white.png") and MINION.texture_black.resource_path.ends_with("minion_black.png"))
 
 
