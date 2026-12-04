@@ -13,7 +13,6 @@
 [sub_resource type="Resource" id="Resource_0m1ft"]
 script = ExtResource("1_slw65")
 piece = ExtResource("2_p4jvm")
-spell = ExtResource("3_0imj0")
 
 [sub_resource type="Resource" id="Resource_078ik"]
 script = ExtResource("1_slw65")
@@ -52,7 +51,6 @@ spell = ExtResource("3_0imj0")
 script = ExtResource("1_slw65")
 piece = ExtResource("2_p4jvm")
 cell = Vector2i(7, 0)
-spell = ExtResource("3_0imj0")
 
 [sub_resource type="Resource" id="Resource_e6f6y"]
 script = ExtResource("1_slw65")

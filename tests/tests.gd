@@ -812,7 +812,7 @@ func test_shop_generation() -> void:
 		var s: StatusData = RunState.shop.pick_status()
 		st[s.id] = st.get(s.id, 0) + 1
 	check("статусы в магазине: провокатор чаще всех, наследник реже всех", st[&"provocateur"] > st[&"crowned"] and st[&"crowned"] > st[&"heir"], str(st))
-	check("цена товара = общая стоимость", ShopItem.make_piece(KNIGHT, CRYSTAL).price() == 9 and ShopItem.make_spell(CRYSTAL).price() == 6 and ShopItem.make_status(HEIR).price() == 3 and ShopItem.make_spell(STONE).price() == 1)
+	check("цена товара = общая стоимость", ShopItem.make_piece(KNIGHT, CRYSTAL).price() == 9 and ShopItem.make_spell(CRYSTAL).price() == 6 and ShopItem.make_status(HEIR).price() == 3 and ShopItem.make_spell(STONE).price() == 1 and ShopItem.make_spell(KNIGHT_STEP).price() == 6)
 
 
 func test_shop_buy_and_reroll() -> void:
@@ -824,11 +824,11 @@ func test_shop_buy_and_reroll() -> void:
 	shop.items[1] = ShopItem.make_spell(STONE)
 	shop.items[2] = ShopItem.make_status(PROVOCATEUR)
 	var before := RunState.army.size()
-	check("покупка фигуры с заклинанием за 8", RunState.buy(shop.items[0]) == "" and RunState.money == 12 and RunState.army.size() == before + 1 and RunState.army.back().spell == KNIGHT_STEP)
+	check("покупка фигуры с заклинанием за 11 (ладья 5 + конский шаг 6)", RunState.buy(shop.items[0]) == "" and RunState.money == 9 and RunState.army.size() == before + 1 and RunState.army.back().spell == KNIGHT_STEP)
 	check("новая фигура встала на свободную клетку", RunState.army.back().is_placed())
-	check("купленное второй раз не купить", RunState.buy(shop.items[0]) != "" and RunState.money == 12)
+	check("купленное второй раз не купить", RunState.buy(shop.items[0]) != "" and RunState.money == 9)
 	check("заклинание — в руку", RunState.buy(shop.items[1]) == "" and RunState.spell_cards == [STONE])
-	check("статус — в руку", RunState.buy(shop.items[2]) == "" and RunState.status_cards == [PROVOCATEUR] and RunState.money == 8)
+	check("статус — в руку", RunState.buy(shop.items[2]) == "" and RunState.status_cards == [PROVOCATEUR] and RunState.money == 5)
 	RunState.money = 2
 	shop.items[0] = ShopItem.make_piece(QUEEN)
 	check("без денег не купить", RunState.buy(shop.items[0]) != "" and RunState.money == 2)
