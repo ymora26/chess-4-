@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://core/piece_data.gd" id="1_yrc7b"]
 [ext_resource type="Script" path="res://core/move_rule.gd" id="2_aejgp"]
-[ext_resource type="Texture2D" path="res://art/pieces/godzilla.svg" id="3_1l6o3"]
+[ext_resource type="Texture2D" path="res://art/pieces/godzilla.png" id="3_1l6o3"]
 
 [sub_resource type="Resource" id="Resource_hudci"]
 script = ExtResource("2_aejgp")
