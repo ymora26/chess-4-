@@ -2,7 +2,8 @@
 
 [ext_resource type="Script" path="res://core/piece_data.gd" id="1_c8aob"]
 [ext_resource type="Script" path="res://core/move_rule.gd" id="2_oa4ip"]
-[ext_resource type="Texture2D" path="res://art/pieces/garik_knight.svg" id="3_tkyq3"]
+[ext_resource type="Texture2D" path="res://art/pieces/knight_black.png" id="3_tkyq3"]
+[ext_resource type="Texture2D" path="res://art/pieces/knight_white.png" id="3_tkyq3_w"]
 
 [sub_resource type="Resource" id="Resource_rhi8y"]
 script = ExtResource("2_oa4ip")
@@ -17,5 +18,5 @@ description = "Как конь, но вдвое дальше: прыжок на 
 cost = 6
 moves = Array[ExtResource("2_oa4ip")]([SubResource("Resource_rhi8y")])
 big = true
-texture_white = ExtResource("3_tkyq3")
+texture_white = ExtResource("3_tkyq3_w")
 texture_black = ExtResource("3_tkyq3")

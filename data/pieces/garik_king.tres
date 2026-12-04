@@ -2,7 +2,8 @@
 
 [ext_resource type="Script" path="res://core/piece_data.gd" id="1_6y76y"]
 [ext_resource type="Script" path="res://core/move_rule.gd" id="2_4o5jc"]
-[ext_resource type="Texture2D" path="res://art/pieces/garik_king.svg" id="3_t4uw0"]
+[ext_resource type="Texture2D" path="res://art/pieces/king_black.png" id="3_t4uw0"]
+[ext_resource type="Texture2D" path="res://art/pieces/king_white.png" id="3_t4uw0_w"]
 
 [sub_resource type="Resource" id="Resource_xr1d2"]
 script = ExtResource("2_4o5jc")
@@ -21,5 +22,5 @@ description = "Как король, но на 2 клетки в любую ст�
 cost = 3
 moves = Array[ExtResource("2_4o5jc")]([SubResource("Resource_xr1d2"), SubResource("Resource_qs8x0")])
 big = true
-texture_white = ExtResource("3_t4uw0")
+texture_white = ExtResource("3_t4uw0_w")
 texture_black = ExtResource("3_t4uw0")
