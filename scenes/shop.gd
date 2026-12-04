@@ -59,8 +59,7 @@ func _refresh() -> void:
 			slot.tooltip_text += "\nВ буфере: расставьте в редакторе, иначе исчезнет в начале боя"
 		slot.clicked.connect(_on_slot_clicked)
 		slot.dropped.connect(_on_slot_dropped)
-	%ArmyTitle.text = "Ваше войско: %d (на доске до %d, ещё до %d в буфере; бледные — в буфере). Клик — подробнее и продажа" % [
-		RunState.army.size(), RunState.army_limit(), RunState.EXTRA_BUFFER_SLOTS]
+	%ArmyTitle.text = "Ваше войско: %d. Клик — подробнее и продажа" % RunState.army.size()
 
 	_clear(%CardsBox)
 	for st in RunState.status_cards:
