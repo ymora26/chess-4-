@@ -1327,8 +1327,18 @@ func test_deadpool_moves() -> void:
 	var b := BoardState.new(8, 8)
 	var d := b.add_piece(DEADPOOL, P, Vector2i(3, 3))
 	check("Дедпул: ферзь (27) + конь (8) = 35 клеток", targets(b, d).size() == 35, str(targets(b, d).size()))
-	var g := b.add_piece(GODZILLA, E, Vector2i(7, 7))
-	check("Годзилла ходит как ферзь", targets(b, g).has(Vector2i(7, 0)) and targets(b, g).has(Vector2i(4, 4)) and not targets(b, g).has(Vector2i(5, 6)))
+	var b2 := BoardState.new(8, 8)
+	var g := b2.add_piece(GODZILLA, E, Vector2i(3, 3))
+	var expect: Array = []
+	for dx in range(-2, 3):
+		for dy in range(-2, 3):
+			if (dx != 0 or dy != 0) and not (absi(dx) == 2 and absi(dy) == 2):
+				expect.append(Vector2i(3 + dx, 3 + dy))
+	check("Годзилла: «круг» 5×5 без углов — 20 клеток", same(targets(b2, g), expect), str(targets(b2, g).size()))
+	# Окружим стеной из своих фигур — всё равно перепрыгивает на 2 клетки.
+	for c in [Vector2i(2, 2), Vector2i(3, 2), Vector2i(4, 2), Vector2i(2, 3), Vector2i(4, 3), Vector2i(2, 4), Vector2i(3, 4), Vector2i(4, 4)]:
+		b2.add_piece(ZOMBIE, E, c)
+	check("Годзилла перепрыгивает через фигуры", targets(b2, g).has(Vector2i(3, 5)) and targets(b2, g).has(Vector2i(5, 4)) and targets(b2, g).size() == 12)
 
 
 func test_golem_trail() -> void:

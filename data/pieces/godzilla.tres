@@ -4,23 +4,31 @@
 [ext_resource type="Script" path="res://core/move_rule.gd" id="2_aejgp"]
 [ext_resource type="Texture2D" path="res://art/pieces/godzilla.png" id="3_1l6o3"]
 
-[sub_resource type="Resource" id="Resource_hudci"]
+[sub_resource type="Resource" id="Resource_step"]
 script = ExtResource("2_aejgp")
 symmetry = 2
-slide = true
 
-[sub_resource type="Resource" id="Resource_3cgku"]
+[sub_resource type="Resource" id="Resource_diag"]
 script = ExtResource("2_aejgp")
 dir = Vector2i(1, 1)
 symmetry = 2
-slide = true
+
+[sub_resource type="Resource" id="Resource_two"]
+script = ExtResource("2_aejgp")
+dir = Vector2i(0, 2)
+symmetry = 2
+
+[sub_resource type="Resource" id="Resource_knight"]
+script = ExtResource("2_aejgp")
+dir = Vector2i(1, 2)
+symmetry = 3
 
 [resource]
 script = ExtResource("1_yrc7b")
 id = &"godzilla"
 display_name = "Годзилла"
-description = "Как ферзь: на любое число клеток по прямой и по диагонали."
+description = "Прыгает на любую клетку в «круге» вокруг себя: квадрат 5×5 без четырёх углов (20 клеток). Перепрыгивает через фигуры."
 cost = 9
-moves = Array[ExtResource("2_aejgp")]([SubResource("Resource_hudci"), SubResource("Resource_3cgku")])
+moves = Array[ExtResource("2_aejgp")]([SubResource("Resource_step"), SubResource("Resource_diag"), SubResource("Resource_two"), SubResource("Resource_knight")])
 texture_white = ExtResource("3_1l6o3")
 texture_black = ExtResource("3_1l6o3")
