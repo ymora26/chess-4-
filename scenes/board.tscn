@@ -71,10 +71,10 @@ stretch_mode = 5
 
 [node name="Slab" type="TextureRect" parent="Layout"]
 layout_mode = 0
-offset_left = 142.0
-offset_top = 22.0
-offset_right = 1196.0
-offset_bottom = 1076.0
+offset_left = 148.0
+offset_top = 28.0
+offset_right = 1207.0
+offset_bottom = 1087.0
 mouse_filter = 2
 texture = ExtResource("7_slab")
 expand_mode = 1
