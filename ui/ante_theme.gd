@@ -25,6 +25,8 @@ const SLAB_AMOUNT := 0.45
 ## Свиток слабее, чтобы текст оставался читаемым.
 const PARCHMENT_AMOUNT := 0.35
 const MEDALLION_AMOUNT := 0.45
+## Деревянные кнопки на экране боя («В меню»): перекрашиваются вместе с плитой.
+const BUTTON_AMOUNT := 0.5
 
 
 static func of(ante: int) -> Dictionary:

@@ -492,6 +492,7 @@ func _apply_ante_theme() -> void:
 	AnteTheme.dress_background($Background, setup.ante)
 	$Layout/Slab.material = AnteTheme.material(setup.ante, AnteTheme.SLAB_AMOUNT)
 	$Layout/Medallion.material = AnteTheme.material(setup.ante, AnteTheme.MEDALLION_AMOUNT)
+	%MenuButton.material = AnteTheme.material(setup.ante, AnteTheme.BUTTON_AMOUNT)
 	# Материал узла не переходит на детей: текст свитка не перекрашивается.
 	$Layout/Scroll.material = AnteTheme.material(setup.ante, AnteTheme.PARCHMENT_AMOUNT)
 	view.light_color = theme_colors.light
