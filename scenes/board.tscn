@@ -14,6 +14,15 @@ Label/colors/font_color = Color(0.24, 0.14, 0.07, 1)
 Label/font_sizes/font_size = 24
 Button/font_sizes/font_size = 22
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mask"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+corner_detail = 12
+anti_aliasing_size = 1.5
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_info"]
 
 [sub_resource type="Theme" id="Theme_info"]
@@ -71,21 +80,32 @@ stretch_mode = 5
 
 [node name="Slab" type="TextureRect" parent="Layout"]
 layout_mode = 0
-offset_left = 148.0
-offset_top = 28.0
-offset_right = 1207.0
-offset_bottom = 1087.0
+offset_left = 147.0
+offset_top = 25.0
+offset_right = 1201.0
+offset_bottom = 1081.0
 mouse_filter = 2
 texture = ExtResource("7_slab")
 expand_mode = 1
 
-[node name="BoardView" parent="Layout" instance=ExtResource("2_view")]
-unique_name_in_owner = true
+[node name="BoardMask" type="Panel" parent="Layout"]
+clip_children = 1
 layout_mode = 0
 offset_left = 244.0
 offset_top = 124.0
 offset_right = 1094.0
 offset_bottom = 974.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_mask")
+
+[node name="BoardView" parent="Layout/BoardMask" instance=ExtResource("2_view")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="Scroll" type="TextureRect" parent="Layout"]
 layout_mode = 0
