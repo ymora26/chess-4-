@@ -1125,7 +1125,7 @@ func test_gru_moves_diamond() -> void:
 				diamond.append(Vector2i(3 + dx, 3 + dy))
 	check("Грю ходит ромбом: король + на 2 по прямой (12 клеток)", same(targets(b, g), diamond), str(targets(b, g).size()))
 	b.add_piece(MINION, E, Vector2i(3, 4))
-	check("Грю не прыгает: своя фигура закрывает ход на 2 по прямой", not targets(b, g).has(Vector2i(3, 5)) and targets(b, g).has(Vector2i(3, 1)))
+	check("Грю прыгает на 2 по прямой через фигуру", targets(b, g).has(Vector2i(3, 5)) and not targets(b, g).has(Vector2i(3, 4)))
 	check("миньон игрока зелёный, у Грю — жёлтый", MINION.texture_white.resource_path.ends_with("minion_white.png") and MINION.texture_black.resource_path.ends_with("minion_black.png"))
 
 
@@ -1165,7 +1165,7 @@ func test_minion_promotes_and_player_group() -> void:
 
 
 func test_ai_uses_group_step() -> void:
-	# У врага только миньоны и зажатый своими коронованный Грю: ИИ должен увидеть групповой шаг.
+	# У врага только миньоны и коронованный Грю в углу: ИИ должен увидеть групповой шаг как свой ход.
 	var b := BoardState.new(7, 7)
 	b.add_piece(GRU, E, Vector2i(0, 0), null, CROWNED)
 	b.add_piece(MINION, E, Vector2i(1, 0))

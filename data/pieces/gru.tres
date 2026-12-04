@@ -7,20 +7,23 @@
 [sub_resource type="Resource" id="Resource_straight"]
 script = ExtResource("1_rule")
 symmetry = 2
-slide = true
-max_steps = 2
 
 [sub_resource type="Resource" id="Resource_diag"]
 script = ExtResource("1_rule")
 dir = Vector2i(1, 1)
 symmetry = 2
 
+[sub_resource type="Resource" id="Resource_jump"]
+script = ExtResource("1_rule")
+dir = Vector2i(0, 2)
+symmetry = 2
+
 [resource]
 script = ExtResource("2_pd")
 id = &"gru"
 display_name = "Грю"
-description = "Ходит «ромбом»: на 1 клетку в любую сторону, как король, а по прямой (вперёд, назад, вбок) — ещё и на 2. Через фигуры не прыгает: на 2 по прямой — только если клетка между ними свободна."
+description = "Ходит «ромбом»: на 1 клетку в любую сторону, как король, а ещё прыгает на 2 клетки по прямой (вперёд, назад, вбок) — через любую фигуру."
 cost = 4
-moves = Array[ExtResource("1_rule")]([SubResource("Resource_straight"), SubResource("Resource_diag")])
+moves = Array[ExtResource("1_rule")]([SubResource("Resource_straight"), SubResource("Resource_diag"), SubResource("Resource_jump")])
 texture_white = ExtResource("3_tex")
 texture_black = ExtResource("3_tex")
