@@ -45,11 +45,6 @@ script = ExtResource("1_0m1oj")
 piece = ExtResource("2_dgyek")
 cell = Vector2i(6, 0)
 
-[sub_resource type="Resource" id="Resource_lbdsd"]
-script = ExtResource("1_0m1oj")
-piece = ExtResource("7_kyxim")
-cell = Vector2i(1, 1)
-
 [sub_resource type="Resource" id="Resource_ykpx5"]
 script = ExtResource("1_0m1oj")
 piece = ExtResource("7_kyxim")
@@ -77,4 +72,4 @@ display_name = "Провокатор"
 ante = 2
 blind = 1
 ai_level = 45
-entries = Array[ExtResource("1_0m1oj")]([SubResource("Resource_nl6bg"), SubResource("Resource_btikp"), SubResource("Resource_7bvel"), SubResource("Resource_hktnu"), SubResource("Resource_6e40h"), SubResource("Resource_yt08o"), SubResource("Resource_7bs63"), SubResource("Resource_lbdsd"), SubResource("Resource_ykpx5"), SubResource("Resource_1i2fw"), SubResource("Resource_57rm3"), SubResource("Resource_1rd6f")])
+entries = Array[ExtResource("1_0m1oj")]([SubResource("Resource_nl6bg"), SubResource("Resource_btikp"), SubResource("Resource_7bvel"), SubResource("Resource_hktnu"), SubResource("Resource_6e40h"), SubResource("Resource_yt08o"), SubResource("Resource_7bs63"), SubResource("Resource_ykpx5"), SubResource("Resource_1i2fw"), SubResource("Resource_57rm3"), SubResource("Resource_1rd6f")])

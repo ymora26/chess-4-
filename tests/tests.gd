@@ -722,7 +722,7 @@ func test_run_all_blinds_have_armies() -> void:
 
 func test_blind_armies_match_player() -> void:
 	# Средний материал игрока к блайнду (симуляция забега): [анте][малый, большой].
-	var target := [[9, 12], [26, 30], [45, 49]]
+	var target := [[9, 12], [25, 28], [40, 42]]
 	var ok := true
 	var bad := ""
 	for ante in [1, 2, 3]:
@@ -739,11 +739,7 @@ func test_blind_armies_match_player() -> void:
 					if Loadout.spell_error(e.piece, e.spell, e.status) != "":
 						ok = false
 						bad += a.display_name + "(заклинание) "
-				# «Кристальная конница»: два кристальных коня сильнее своего материала,
-				# поэтому материал нарочно ниже (решение пользователя) — проверяем только верх.
-				var low := maxi(1, t / 10) + (8 if a.display_name == "Кристальная конница" else 0)
-				var diff := a.material() - t
-				if diff > maxi(1, t / 10) or -diff > low or Loadout.army_status_error(statuses) != "":
+				if absi(a.material() - t) > maxi(1, t / 10) or Loadout.army_status_error(statuses) != "":
 					ok = false
 					bad += "%s(%d) " % [a.display_name, a.material()]
 	check("по 5 войск на малый и большой блайнд, материал ≈ средний у игрока, правила соблюдены", ok, bad)

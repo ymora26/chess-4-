@@ -7,7 +7,6 @@
 [ext_resource type="Resource" path="res://data/pieces/king.tres" id="5_5uv7h"]
 [ext_resource type="Resource" path="res://data/statuses/crowned.tres" id="6_i78qi"]
 [ext_resource type="Resource" path="res://data/pieces/blot_pawn.tres" id="7_3yh1a"]
-[ext_resource type="Resource" path="res://data/pieces/pawn.tres" id="8_snln2"]
 [ext_resource type="Script" path="res://core/army_data.gd" id="9_3ml1b"]
 
 [sub_resource type="Resource" id="Resource_ayltk"]
@@ -65,16 +64,6 @@ script = ExtResource("1_0fv8r")
 piece = ExtResource("7_3yh1a")
 cell = Vector2i(2, 1)
 
-[sub_resource type="Resource" id="Resource_qpy31"]
-script = ExtResource("1_0fv8r")
-piece = ExtResource("8_snln2")
-cell = Vector2i(3, 1)
-
-[sub_resource type="Resource" id="Resource_u364o"]
-script = ExtResource("1_0fv8r")
-piece = ExtResource("8_snln2")
-cell = Vector2i(4, 1)
-
 [sub_resource type="Resource" id="Resource_lm874"]
 script = ExtResource("1_0fv8r")
 piece = ExtResource("7_3yh1a")
@@ -95,4 +84,4 @@ script = ExtResource("9_3ml1b")
 display_name = "Флюгеры и лучники"
 ante = 3
 ai_level = 55
-entries = Array[ExtResource("1_0fv8r")]([SubResource("Resource_ayltk"), SubResource("Resource_xv22e"), SubResource("Resource_arvjc"), SubResource("Resource_mnasq"), SubResource("Resource_xurhc"), SubResource("Resource_81g4m"), SubResource("Resource_qoqbi"), SubResource("Resource_avovr"), SubResource("Resource_j8ris"), SubResource("Resource_kso0e"), SubResource("Resource_3s5qv"), SubResource("Resource_qpy31"), SubResource("Resource_u364o"), SubResource("Resource_lm874"), SubResource("Resource_g5hyq"), SubResource("Resource_po6np")])
+entries = Array[ExtResource("1_0fv8r")]([SubResource("Resource_ayltk"), SubResource("Resource_xv22e"), SubResource("Resource_arvjc"), SubResource("Resource_mnasq"), SubResource("Resource_xurhc"), SubResource("Resource_81g4m"), SubResource("Resource_qoqbi"), SubResource("Resource_avovr"), SubResource("Resource_j8ris"), SubResource("Resource_kso0e"), SubResource("Resource_3s5qv"), SubResource("Resource_lm874"), SubResource("Resource_g5hyq"), SubResource("Resource_po6np")])

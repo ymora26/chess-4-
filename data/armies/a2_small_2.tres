@@ -10,10 +10,6 @@
 [ext_resource type="Resource" path="res://data/statuses/provocateur.tres" id="8_67gdu"]
 [ext_resource type="Resource" path="res://data/spells/stone.tres" id="8_to756"]
 
-[sub_resource type="Resource" id="Resource_pu7ue"]
-script = ExtResource("1_aguqw")
-piece = ExtResource("6_pu7ue")
-
 [sub_resource type="Resource" id="Resource_v104p"]
 script = ExtResource("1_aguqw")
 piece = ExtResource("3_wuk4a")
@@ -69,4 +65,4 @@ script = ExtResource("7_v104p")
 display_name = "Ферзевая свита"
 ante = 2
 ai_level = 30
-entries = Array[ExtResource("1_aguqw")]([SubResource("Resource_pu7ue"), SubResource("Resource_v104p"), SubResource("Resource_1ito2"), SubResource("Resource_kkuw3"), SubResource("Resource_lfppr"), SubResource("Resource_ebodo"), SubResource("Resource_6vl5u"), SubResource("Resource_yagey"), SubResource("Resource_onal4"), SubResource("Resource_0o5yh")])
+entries = Array[ExtResource("1_aguqw")]([SubResource("Resource_v104p"), SubResource("Resource_1ito2"), SubResource("Resource_kkuw3"), SubResource("Resource_lfppr"), SubResource("Resource_ebodo"), SubResource("Resource_6vl5u"), SubResource("Resource_yagey"), SubResource("Resource_onal4"), SubResource("Resource_0o5yh")])

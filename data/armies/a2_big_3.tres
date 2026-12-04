@@ -16,11 +16,6 @@
 script = ExtResource("1_3n606")
 piece = ExtResource("2_0onyh")
 
-[sub_resource type="Resource" id="Resource_oxugq"]
-script = ExtResource("1_3n606")
-piece = ExtResource("8_d2hap")
-cell = Vector2i(1, 0)
-
 [sub_resource type="Resource" id="Resource_87i1x"]
 script = ExtResource("1_3n606")
 piece = ExtResource("4_0prfe")
@@ -67,4 +62,4 @@ display_name = "Ферзь-наследник"
 ante = 2
 blind = 1
 ai_level = 45
-entries = Array[ExtResource("1_3n606")]([SubResource("Resource_qjtmp"), SubResource("Resource_oxugq"), SubResource("Resource_87i1x"), SubResource("Resource_gte1r"), SubResource("Resource_0l2r3"), SubResource("Resource_lbytl"), SubResource("Resource_7ohvd"), SubResource("Resource_33c3b"), SubResource("Resource_od7cg")])
+entries = Array[ExtResource("1_3n606")]([SubResource("Resource_qjtmp"), SubResource("Resource_87i1x"), SubResource("Resource_gte1r"), SubResource("Resource_0l2r3"), SubResource("Resource_lbytl"), SubResource("Resource_7ohvd"), SubResource("Resource_33c3b"), SubResource("Resource_od7cg")])

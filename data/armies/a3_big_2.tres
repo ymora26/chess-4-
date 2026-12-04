@@ -17,13 +17,8 @@ piece = ExtResource("5_p15rh")
 
 [sub_resource type="Resource" id="Resource_0oso7"]
 script = ExtResource("1_gss55")
-piece = ExtResource("4_p15rh")
-cell = Vector2i(1, 0)
-
-[sub_resource type="Resource" id="Resource_hggnf"]
-script = ExtResource("1_gss55")
 piece = ExtResource("7_8ek4d")
-cell = Vector2i(2, 0)
+cell = Vector2i(1, 0)
 
 [sub_resource type="Resource" id="Resource_qat4f"]
 script = ExtResource("1_gss55")
@@ -35,11 +30,6 @@ script = ExtResource("1_gss55")
 piece = ExtResource("2_ij7jb")
 cell = Vector2i(4, 0)
 status = ExtResource("3_ag1ny")
-
-[sub_resource type="Resource" id="Resource_4q8qp"]
-script = ExtResource("1_gss55")
-piece = ExtResource("7_8ek4d")
-cell = Vector2i(5, 0)
 
 [sub_resource type="Resource" id="Resource_l7j2a"]
 script = ExtResource("1_gss55")
@@ -79,20 +69,10 @@ script = ExtResource("1_gss55")
 piece = ExtResource("7_8ek4d")
 cell = Vector2i(6, 1)
 
-[sub_resource type="Resource" id="Resource_ag1ny"]
-script = ExtResource("1_gss55")
-piece = ExtResource("7_8ek4d")
-cell = Vector2i(0, 1)
-
 [sub_resource type="Resource" id="Resource_gr06c"]
 script = ExtResource("1_gss55")
 piece = ExtResource("7_8ek4d")
 cell = Vector2i(1, 1)
-
-[sub_resource type="Resource" id="Resource_p15rh"]
-script = ExtResource("1_gss55")
-piece = ExtResource("7_8ek4d")
-cell = Vector2i(7, 1)
 
 [resource]
 script = ExtResource("8_0oso7")
@@ -100,4 +80,4 @@ display_name = "Буря"
 ante = 3
 blind = 1
 ai_level = 70
-entries = Array[ExtResource("1_gss55")]([SubResource("Resource_8ek4d"), SubResource("Resource_0oso7"), SubResource("Resource_hggnf"), SubResource("Resource_qat4f"), SubResource("Resource_dnlid"), SubResource("Resource_4q8qp"), SubResource("Resource_l7j2a"), SubResource("Resource_7digu"), SubResource("Resource_3q1rd"), SubResource("Resource_fomd6"), SubResource("Resource_6nknh"), SubResource("Resource_qdsp4"), SubResource("Resource_qs5lv"), SubResource("Resource_ag1ny"), SubResource("Resource_gr06c"), SubResource("Resource_p15rh")])
+entries = Array[ExtResource("1_gss55")]([SubResource("Resource_8ek4d"), SubResource("Resource_0oso7"), SubResource("Resource_qat4f"), SubResource("Resource_dnlid"), SubResource("Resource_l7j2a"), SubResource("Resource_7digu"), SubResource("Resource_3q1rd"), SubResource("Resource_fomd6"), SubResource("Resource_6nknh"), SubResource("Resource_qdsp4"), SubResource("Resource_qs5lv"), SubResource("Resource_gr06c")])

@@ -6,7 +6,6 @@
 [ext_resource type="Resource" path="res://data/pieces/queen.tres" id="4_rqnno"]
 [ext_resource type="Resource" path="res://data/pieces/rook.tres" id="5_os02o"]
 [ext_resource type="Resource" path="res://data/pieces/pawn.tres" id="6_7uow7"]
-[ext_resource type="Resource" path="res://data/pieces/bishop.tres" id="6_k0v75"]
 [ext_resource type="Script" path="res://core/army_data.gd" id="7_sgk4t"]
 [ext_resource type="Resource" path="res://data/spells/stone.tres" id="8_rqnno"]
 
@@ -27,7 +26,7 @@ status = ExtResource("3_k0v75")
 
 [sub_resource type="Resource" id="Resource_vfftu"]
 script = ExtResource("1_ppoqs")
-piece = ExtResource("6_k0v75")
+piece = ExtResource("6_7uow7")
 cell = Vector2i(4, 0)
 
 [sub_resource type="Resource" id="Resource_t8w3w"]

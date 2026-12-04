@@ -5,9 +5,7 @@
 [ext_resource type="Resource" path="res://data/statuses/crowned.tres" id="3_t4f1t"]
 [ext_resource type="Resource" path="res://data/pieces/queen.tres" id="4_qmwmf"]
 [ext_resource type="Resource" path="res://data/pieces/rook.tres" id="5_m5l1j"]
-[ext_resource type="Resource" path="res://data/pieces/knight.tres" id="6_s0q0k"]
 [ext_resource type="Resource" path="res://data/statuses/heir.tres" id="6_t4f1t"]
-[ext_resource type="Resource" path="res://data/pieces/bishop.tres" id="7_433nd"]
 [ext_resource type="Resource" path="res://data/pieces/pawn.tres" id="8_smb4s"]
 [ext_resource type="Script" path="res://core/army_data.gd" id="9_mxisq"]
 [ext_resource type="Resource" path="res://data/spells/stone.tres" id="10_qmwmf"]
@@ -18,12 +16,12 @@ piece = ExtResource("5_m5l1j")
 
 [sub_resource type="Resource" id="Resource_s0q0k"]
 script = ExtResource("1_jqma7")
-piece = ExtResource("6_s0q0k")
+piece = ExtResource("8_smb4s")
 cell = Vector2i(1, 0)
 
 [sub_resource type="Resource" id="Resource_433nd"]
 script = ExtResource("1_jqma7")
-piece = ExtResource("7_433nd")
+piece = ExtResource("8_smb4s")
 cell = Vector2i(2, 0)
 
 [sub_resource type="Resource" id="Resource_smb4s"]
@@ -40,12 +38,12 @@ status = ExtResource("3_t4f1t")
 
 [sub_resource type="Resource" id="Resource_h6u2b"]
 script = ExtResource("1_jqma7")
-piece = ExtResource("7_433nd")
+piece = ExtResource("8_smb4s")
 cell = Vector2i(5, 0)
 
 [sub_resource type="Resource" id="Resource_re77r"]
 script = ExtResource("1_jqma7")
-piece = ExtResource("6_s0q0k")
+piece = ExtResource("8_smb4s")
 cell = Vector2i(6, 0)
 
 [sub_resource type="Resource" id="Resource_nr5e7"]
