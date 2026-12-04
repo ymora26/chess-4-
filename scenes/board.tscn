@@ -72,10 +72,10 @@ stretch_mode = 5
 
 [node name="Slab" type="TextureRect" parent="Layout"]
 layout_mode = 0
-offset_left = 147.0
-offset_top = 25.0
-offset_right = 1201.0
-offset_bottom = 1081.0
+offset_left = 149.0
+offset_top = 20.0
+offset_right = 1194.0
+offset_bottom = 1072.0
 mouse_filter = 2
 texture = ExtResource("7_slab")
 expand_mode = 1
@@ -84,9 +84,9 @@ expand_mode = 1
 clip_children = 1
 layout_mode = 0
 offset_left = 244.0
-offset_top = 124.0
+offset_top = 112.0
 offset_right = 1094.0
-offset_bottom = 974.0
+offset_bottom = 962.0
 mouse_filter = 2
 script = ExtResource("10_mask")
 
