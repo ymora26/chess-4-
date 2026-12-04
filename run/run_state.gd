@@ -62,8 +62,8 @@ var rng := RandomNumberGenerator.new()
 var battle: BattleSetup
 ## Итог последней партии: {won, winner, reason, reason_text, player_material, enemy_material, time_left, time_limit, lost}.
 var last_result: Dictionary = {}
-## Идёт бой забега (между start_run_battle и finish_battle). Сохранённый посреди боя забег при продолжении
-## начинает этот бой заново: войско и деньги во время боя не меняются.
+## Идёт бой забега (между start_run_battle и finish_battle). Бой, прерванный закрытием игры,
+## засчитывается как поражение: такое сохранение продолжить нельзя (см. save_abandoned_battle).
 var in_battle: bool = false
 ## Файл сохранения забега и автосохранение (в тестах выключено, чтобы не трогать сохранение игрока).
 var save_path := "user://run_save.cfg"
@@ -551,7 +551,7 @@ func stage_title() -> String:
 # --- Сохранение забега --------------------------------------------------------
 # Забег сохраняется сам при каждом переходе между экранами (Screens.go), при сворачивании
 # и закрытии окна. Закончился забег (победа или поражение) — сохранение удаляется.
-# Посреди боя сохраняется состояние до боя: при продолжении бой начинается заново.
+# Выход из боя — поражение: сохранение, сделанное посреди боя (игру закрыли), продолжить нельзя.
 
 const SAVE_VERSION := 1
 
@@ -575,6 +575,14 @@ func has_save() -> bool:
 func delete_save() -> void:
 	if has_save():
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
+
+
+## Сохранение сделано посреди боя (игру закрыли во время боя) — это поражение, продолжать нечего.
+func save_abandoned_battle() -> bool:
+	var cfg := ConfigFile.new()
+	if cfg.load(save_path) != OK:
+		return false
+	return cfg.get_value("run", "data", {}).get("in_battle", false)
 
 
 ## Подпись для кнопки «Продолжить»: этап и монеты (без загрузки всего забега).
@@ -608,14 +616,14 @@ func save_run() -> void:
 	cfg.save(save_path)
 
 
-## Загрузить забег. Возвращает экран, с которого продолжить (магазин, редактор войска
-## или бой — он начнётся заново), или "" если сохранения нет или оно не читается.
+## Загрузить забег. Возвращает экран, с которого продолжить (магазин или редактор войска),
+## или "" если сохранения нет, оно не читается или сделано посреди боя (это поражение).
 func load_run() -> String:
 	var cfg := ConfigFile.new()
 	if cfg.load(save_path) != OK:
 		return ""
 	var d: Dictionary = cfg.get_value("run", "data", {})
-	if d.get("version", 0) != SAVE_VERSION:
+	if d.get("version", 0) != SAVE_VERSION or d.get("in_battle", false):
 		return ""
 	ante = d.ante
 	blind = d.blind as Blind
@@ -649,9 +657,6 @@ func load_run() -> String:
 	rng.state = d.rng_state
 	if army.is_empty():
 		return ""
-	if d.in_battle:
-		start_run_battle()
-		return "res://scenes/board.tscn"
 	in_battle = false
 	return "res://scenes/shop.tscn" if shop != null else "res://scenes/army_editor.tscn"
 

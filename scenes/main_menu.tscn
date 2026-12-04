@@ -156,6 +156,15 @@ custom_minimum_size = Vector2(300, 46)
 layout_mode = 2
 text = "Выход"
 
+[node name="AbandonedLabel" type="Label" parent="Center/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.6, 0.5, 1)
+theme_override_font_sizes/font_size = 16
+text = "Прошлый забег окончен"
+horizontal_alignment = 1
+
 [node name="DebugToggle" type="Button" parent="Center/VBox"]
 unique_name_in_owner = true
 modulate = Color(1, 1, 1, 0.6)

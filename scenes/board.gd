@@ -7,6 +7,7 @@ const REASON_TEXT := {
 	"time": "Время вышло — победа по материалу",
 	"no_moves": "Нет ходов — победа по материалу",
 	"debug": "Отладка",
+	"exit": "Вы покинули бой",
 }
 
 ## Сколько секунд показывать итог на доске перед экраном результата.
@@ -394,19 +395,25 @@ func _update_timer() -> void:
 		%TimerLabel.remove_theme_color_override("font_color")
 
 
-## «В меню»: спросить. В забеге он сохранится, а этот бой при продолжении начнётся заново.
+## «В меню»: спросить. В забеге выход из боя — поражение (забег окончен), в тестовой партии — просто выход.
 func _on_menu_pressed() -> void:
 	if finished:
 		return
 	if setup.is_debug:
 		%ExitConfirm.dialog_text = "Тестовая партия будет прервана."
+		%ExitConfirm.ok_button_text = "В меню"
 	else:
-		%ExitConfirm.dialog_text = "Забег сохранится. Этот бой при продолжении начнётся заново с той же расстановкой."
+		%ExitConfirm.dialog_text = "Выход из боя засчитывается как поражение — забег закончится."
+		%ExitConfirm.ok_button_text = "Сдаться"
 	%ExitConfirm.popup_centered()
 
 
 func _exit_to_menu() -> void:
 	if finished:
+		return
+	if not setup.is_debug:
+		board.winner = BoardState.ENEMY
+		_finish("exit")  # экран поражения, оттуда — в меню или новый забег
 		return
 	finished = true
 	if ai != null:

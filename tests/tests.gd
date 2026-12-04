@@ -1434,14 +1434,15 @@ func test_save_and_load_run() -> void:
 	check("сохранение: перемешанное войско блайнда то же самое", RunState.current_enemy.entries.map(func(e): return "%s@%s:%s" % [e.piece.id, e.cell, e.status != null]) == enemy_cells and RunState.current_enemy.ai_level == enemy_before.ai_level)
 	check("сохранение: случайность продолжается с того же места", RunState.rng.randi() == next_random)
 
-	# Сохранение посреди боя с боссом: при продолжении бой начинается заново.
+	check("в меню — подпись этапа и монет", RunState.save_summary().begins_with("Анте 1 / 3 — Малый блайнд"), RunState.save_summary())
+	check("сохранение вне боя — не прерванный бой", not RunState.save_abandoned_battle())
+
+	# Игру закрыли посреди боя: это поражение — продолжить нельзя.
 	RunState.current_enemy = ARDAN_BOSS
 	RunState.start_run_battle()
 	RunState.save_run()
-	RunState.start_new_run()
-	screen = RunState.load_run()
-	check("сохранение посреди боя: продолжение — снова этот бой", screen == "res://scenes/board.tscn" and RunState.battle != null and RunState.in_battle and RunState.current_enemy == ARDAN_BOSS and RunState.shop == null, screen)
-	check("в меню — подпись этапа и монет", RunState.save_summary().begins_with("Анте 1 / 3 — Малый блайнд"), RunState.save_summary())
+	check("сохранение посреди боя помечено как прерванный бой", RunState.save_abandoned_battle())
+	check("прерванный бой продолжить нельзя", RunState.load_run() == "")
 
 	# Конец забега удаляет сохранение.
 	RunState.autosave_enabled = true

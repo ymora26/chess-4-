@@ -97,7 +97,12 @@ func _on_debug_mode_pressed() -> void:
 
 
 ## «Продолжить забег» — есть, если есть сохранение. Под кнопкой — этап и монеты.
+## Игру закрыли посреди боя — это поражение: сохранение удаляется, под меню — пояснение.
 func _update_continue() -> void:
+	if RunState.save_abandoned_battle():
+		%AbandonedLabel.text = "Прошлый забег окончен (%s): бой был прерван — это поражение." % RunState.save_summary().get_slice(" · ", 0)
+		%AbandonedLabel.show()
+		RunState.delete_save()
 	var has := RunState.has_save()
 	%ContinueBox.visible = has
 	%ContinueInfo.text = RunState.save_summary()
