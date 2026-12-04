@@ -33,13 +33,12 @@ func _refresh() -> void:
 	%MoneyLabel.text = "Монеты: %d" % RunState.money
 	var enemy := RunState.current_enemy
 	if enemy != null:
-		%EnemyLabel.text = "Противник: %s — материал %d, ум ИИ %d" % [enemy.display_name, enemy.material(), enemy.ai_level]
+		%EnemyLabel.text = "Противник%s: материал %d, ум ИИ %d" % [RunState.enemy_suffix(), enemy.material(), enemy.ai_level]
 		if enemy is BossData:
 			%EnemyLabel.text += " — правила босса справа (когда фигура не выбрана)"
 	var buffered := RunState.reserve()
-	%CountLabel.text = "На доске: %d / %d (2 ряда доски %d×%d) · в буфере: %d · всего фигур может быть %d" % [
-		RunState.army.size() - buffered.size(), RunState.army_limit(), RunState.board_size(), RunState.board_size(),
-		buffered.size(), RunState.army_capacity()]
+	%CountLabel.text = "На доске: %d / %d · в буфере: %d · всего фигур может быть %d" % [
+		RunState.army.size() - buffered.size(), RunState.army_limit(), buffered.size(), RunState.army_capacity()]
 
 	# Свои ряды: передний (ряд 1) сверху, задний (ряд 0) снизу — как на доске.
 	_clear(grid)

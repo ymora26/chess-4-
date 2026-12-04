@@ -126,13 +126,6 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 5
 
-[node name="RowsTitle" type="Label" parent="Layout/Main/Left"]
-custom_minimum_size = Vector2(200, 0)
-layout_mode = 2
-theme_override_font_sizes/font_size = 15
-text = "Ваши ряды (сверху — передний). Перетащите фигуру на клетку — на занятой они поменяются местами; клик — информация."
-autowrap_mode = 3
-
 [node name="CountLabel" type="Label" parent="Layout/Main/Left"]
 unique_name_in_owner = true
 modulate = Color(1, 1, 1, 0.8)

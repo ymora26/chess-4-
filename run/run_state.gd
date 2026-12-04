@@ -390,6 +390,11 @@ static func varied_army(src: ArmyData, random: RandomNumberGenerator) -> ArmyDat
 	return a
 
 
+## Имя противника для игрока: у босса — " — Имя", у блайнда пусто (игрок не должен знать, какое войско его ждёт).
+func enemy_suffix() -> String:
+	return " — " + current_enemy.display_name if current_enemy is BossData else ""
+
+
 ## Подготовить партию текущего блайнда забега: войско игрока против current_enemy.
 func start_run_battle() -> void:
 	if current_enemy == null:
@@ -402,7 +407,7 @@ func start_run_battle() -> void:
 	var n := board_size()
 	var s := BattleSetup.new()
 	s.size = Vector2i(n, n)
-	s.title = "%s — %s" % [stage_title(), current_enemy.display_name]
+	s.title = stage_title() + enemy_suffix()
 	s.stage_icon = stage_icon_for(current_enemy, blind)
 	s.ante = ante
 	s.time_limit = time_limit_seconds()

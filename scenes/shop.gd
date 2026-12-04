@@ -31,7 +31,7 @@ func _ready() -> void:
 
 func _refresh() -> void:
 	var enemy := RunState.current_enemy
-	%StageLabel.text = "Следующий бой: %s — %s" % [RunState.stage_title(), enemy.display_name if enemy != null else "?"]
+	%StageLabel.text = "Следующий бой: %s%s" % [RunState.stage_title(), RunState.enemy_suffix() if enemy != null else ""]
 	%ErrorLabel.text = "Из яйца вылупилась «%s» — ей нет места, продайте фигуру" % RunState.waiting_piece.title() \
 			if RunState.waiting_piece != null else ""
 	%MoneyLabel.text = "Монеты: %d" % RunState.money
