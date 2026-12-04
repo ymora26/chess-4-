@@ -10,6 +10,11 @@ const THEMES := {
 	3: {tint = Color(1.00, 0.32, 0.28), light = Color(0.96, 0.86, 0.81), dark = Color(0.68, 0.33, 0.29)},
 }
 
+## Свой фон у анте (пути; нет в списке — общий фон подземелья из сцены). Шейдер действует и на него.
+const BACKGROUNDS := {
+	1: "res://art/ui/battle/background_ante1.webp",
+}
+
 ## Сила перекраски фона и плиты.
 const BACKGROUND_AMOUNT := 0.55
 const SLAB_AMOUNT := 0.45
@@ -28,3 +33,9 @@ static func material(ante: int, amount: float) -> ShaderMaterial:
 	m.set_shader_parameter("tint", of(ante).tint)
 	m.set_shader_parameter("amount", amount)
 	return m
+
+
+## Фон анте или null (тогда остаётся фон из сцены).
+static func background(ante: int) -> Texture2D:
+	var path: String = BACKGROUNDS.get(clampi(ante, 1, 3), "")
+	return load(path) if path != "" else null

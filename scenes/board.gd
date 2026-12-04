@@ -406,6 +406,9 @@ func _on_debug_lose_pressed() -> void:
 ## Цвет экрана по анте: фон, каменная плита, медальон, свиток и клетки доски.
 func _apply_ante_theme() -> void:
 	var theme_colors := AnteTheme.of(setup.ante)
+	var bg := AnteTheme.background(setup.ante)
+	if bg != null:
+		$Background.texture = bg
 	$Background.material = AnteTheme.material(setup.ante, AnteTheme.BACKGROUND_AMOUNT)
 	$Layout/Slab.material = AnteTheme.material(setup.ante, AnteTheme.SLAB_AMOUNT)
 	$Layout/Medallion.material = AnteTheme.material(setup.ante, AnteTheme.MEDALLION_AMOUNT)
