@@ -84,7 +84,6 @@ description = "Финальный босс. Дндшник каждый ход �
 drop_slots_min = 0
 drop_slots_max = 0
 display_name = "Дндшник"
-intro_line = "Кубик брошен. Кем он станет — не знает даже он."
 ante = 3
 blind = 2
 ai_level = 60

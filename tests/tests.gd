@@ -1147,9 +1147,6 @@ func test_battle_effects() -> void:
 	b.move_piece(rook, Vector2i(0, 0))
 	check("ладья бьёт короля — клетка короля подсвечена", board_script.threatened_crowned(b, human) == [Vector2i(0, 5)])
 	check("коронованный ИИ не подсвечивается", board_script.threatened_crowned(b, func(_s: int) -> bool: return false).is_empty())
-	var no_line: Array = [ARDAN_BOSS, GARIK_BOSS, GRU_BOSS, CREEPER_BOSS, DND_BOSS, XARDAS_BOSS].filter(
-			func(boss: BossData) -> bool: return boss.intro_line == "")
-	check("у каждого босса есть фраза для появления", no_line.is_empty())
 	var holder := Control.new()
 	add_child(holder)
 	var fx := ShatterFx.burst(holder, PAWN.texture_white, Rect2(0, 0, 100, 100))

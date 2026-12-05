@@ -3,8 +3,6 @@ extends ArmyData
 ## Босс: войско + имя, описание, дроп в магазин и особые правила.
 
 @export_multiline var description: String = ""
-## Одна фраза на карточке появления босса в начале боя (BossIntro).
-@export var intro_line: String = ""
 
 @export_group("Дроп в магазин")
 ## Уникальные фигуры босса: после победы они занимают первые слоты магазина.

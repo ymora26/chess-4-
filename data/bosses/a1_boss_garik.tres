@@ -30,7 +30,6 @@ drop_slots_min = 3
 drop_slots_max = 3
 drop_spells = true
 display_name = "Гарик Потер"
-intro_line = "Большой. Очень большой. И пришёл с друзьями."
 blind = 2
 ai_level = 40
 entries = Array[ExtResource("2_a6dje")]([SubResource("Resource_bc5ga"), SubResource("Resource_x32om"), SubResource("Resource_fj68j")])

@@ -97,11 +97,8 @@ func _build_card(boss: BossData, texture: Texture2D, vs: Vector2, u: float) -> C
 	var text_x := vs.x * 0.5
 	var tag := _label("БОСС", 30.0 * u, Color(1.0, 0.25, 0.15))
 	var title := _label(boss.display_name.to_upper(), 96.0 * u, Color(1.0, 0.92, 0.75))
-	var phrase := _label(boss.intro_line, 30.0 * u, Color(0.9, 0.82, 0.72))
-	phrase.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	phrase.size = Vector2(vs.x * 0.46, 0)
-	var y := vs.y * 0.5 - 95.0 * u
-	for l in [[tag, y], [title, y + 34.0 * u], [phrase, y + 150.0 * u]]:
+	var y := vs.y * 0.5 - 80.0 * u
+	for l in [[tag, y], [title, y + 34.0 * u]]:
 		var lbl: Label = l[0]
 		lbl.position = Vector2(text_x + vs.x * 0.5, l[1])
 		card.add_child(lbl)
@@ -111,7 +108,6 @@ func _build_card(boss: BossData, texture: Texture2D, vs: Vector2, u: float) -> C
 	t.tween_property(pic, "position", pic_home, 0.45)
 	t.tween_property(tag, "position:x", text_x, 0.35).set_delay(0.1)
 	t.tween_property(title, "position:x", text_x, 0.4).set_delay(0.15)
-	t.tween_property(phrase, "position:x", text_x, 0.4).set_delay(0.3)
 	# Фигура чуть «дышит», пока карточка на экране.
 	pic.pivot_offset = Vector2(size, size) / 2.0
 	var breathe := pic.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
