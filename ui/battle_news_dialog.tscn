@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://ui/incubator_view.gd" id="2_egg"]
 
 [node name="BattleNewsDialog" type="AcceptDialog"]
+transparent_bg = true
 title = "Инкубатор: вылупилась фигура!"
 size = Vector2i(720, 300)
 ok_button_text = "Отлично"

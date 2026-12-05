@@ -172,3 +172,4 @@ Parchment/base_type = &"PanelContainer"
 Parchment/styles/panel = SubResource("Parchment")
 Slot/base_type = &"PanelContainer"
 Slot/styles/panel = SubResource("Slot")
+AcceptDialog/styles/panel = SubResource("Empty")

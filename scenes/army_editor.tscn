@@ -299,6 +299,7 @@ theme_override_font_sizes/font_size = 22
 text = "В бой"
 
 [node name="ConfirmFight" type="ConfirmationDialog" parent="."]
+transparent_bg = true
 unique_name_in_owner = true
 title = "Фигуры в буфере"
 ok_button_text = "В бой"

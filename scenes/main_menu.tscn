@@ -310,6 +310,7 @@ theme_override_font_sizes/font_size = 15
 text = "Ксардас 8×8"
 
 [node name="NewRunConfirm" type="ConfirmationDialog" parent="."]
+transparent_bg = true
 unique_name_in_owner = true
 title = "Новый забег?"
 ok_button_text = "Начать заново"
@@ -319,6 +320,7 @@ dialog_autowrap = true
 size = Vector2i(420, 160)
 
 [node name="HowToDialog" type="AcceptDialog" parent="."]
+transparent_bg = true
 unique_name_in_owner = true
 title = "Как играть"
 size = Vector2i(760, 560)

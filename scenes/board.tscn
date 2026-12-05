@@ -270,7 +270,9 @@ layout_mode = 1
 [connection signal="pressed" from="Layout/Scroll/Content/DebugBar/DebugLoseButton" to="." method="_on_debug_lose_pressed"]
 
 [node name="ExitConfirm" type="ConfirmationDialog" parent="."]
+transparent_bg = true
 unique_name_in_owner = true
+theme = ExtResource("11_dungeon")
 title = "Выйти в меню?"
 ok_button_text = "В меню"
 cancel_button_text = "Продолжить бой"
