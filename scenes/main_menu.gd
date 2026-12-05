@@ -22,11 +22,21 @@ func _ready() -> void:
 	# В вебе выход из игры не имеет смысла.
 	%QuitButton.visible = not OS.has_feature("web")
 	%Text.text = HOW_TO
+	_dress_interface()
 	%DebugToggle.button_pressed = false
 	_update_options()
 	_update_continue()
 	# Первый запуск — Профессор Пешкин встречает в меню (дальше — на каждом новом экране).
 	Tutorial.play(self, "menu")
+
+
+## Каменная панель меню и её деревянные кнопки — в красных цветах 3 этапа (тот же шейдер, что на экране боя).
+func _dress_interface() -> void:
+	var panel := $Center/VBox/MenuCenter/MenuPanel
+	panel.material = AnteTheme.material(3, AnteTheme.SLAB_AMOUNT)
+	for b in panel.find_children("*", "Button", true, false):
+		b.material = AnteTheme.material(3, AnteTheme.BUTTON_AMOUNT)
+	%DebugToggle.material = AnteTheme.material(3, AnteTheme.BUTTON_AMOUNT)
 
 
 func _update_options() -> void:
