@@ -5,6 +5,8 @@ const PATH := "user://settings.cfg"
 
 var sound_on := true
 var music_on := true
+## Рекорд бесконечного режима: больше всего пройденных волн.
+var endless_best := 0
 var hints_on := true
 ## Режим отладки: тестовые партии в меню и кнопки «Победа/Поражение» в бою. По умолчанию выключен.
 var debug_on := false
@@ -17,6 +19,7 @@ func _ready() -> void:
 		return
 	sound_on = cfg.get_value("audio", "sound_on", true)
 	music_on = cfg.get_value("audio", "music_on", true)
+	endless_best = cfg.get_value("records", "endless_best", 0)
 	hints_on = cfg.get_value("hints", "hints_on", true)
 	debug_on = cfg.get_value("debug", "debug_on", false)
 	for id in cfg.get_value("hints", "seen", PackedStringArray()):
@@ -27,6 +30,7 @@ func save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("audio", "sound_on", sound_on)
 	cfg.set_value("audio", "music_on", music_on)
+	cfg.set_value("records", "endless_best", endless_best)
 	cfg.set_value("hints", "hints_on", hints_on)
 	cfg.set_value("debug", "debug_on", debug_on)
 	cfg.set_value("hints", "seen", PackedStringArray(_seen.keys()))
@@ -52,6 +56,15 @@ func hint_needed(id: String) -> bool:
 func mark_hint_seen(id: String) -> void:
 	_seen[id] = true
 	save()
+
+
+## Бесконечный режим окончен: пройдено waves волн. true — новый рекорд.
+func record_endless(waves: int) -> bool:
+	if waves <= endless_best:
+		return false
+	endless_best = waves
+	save()
+	return true
 
 
 ## «Показать обучение заново».

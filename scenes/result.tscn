@@ -197,6 +197,14 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Новый забег"
 
+[node name="EndlessButton" type="Button" parent="Center/Card/VBox/Buttons"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(280, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Бесконечный режим »"
+
 [node name="ContinueButton" type="Button" parent="Center/Card/VBox/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 52)
@@ -209,5 +217,6 @@ unique_name_in_owner = true
 visible = false
 
 [connection signal="pressed" from="Center/Card/VBox/Buttons/ContinueButton" to="." method="_on_continue_pressed"]
+[connection signal="pressed" from="Center/Card/VBox/Buttons/EndlessButton" to="." method="_on_endless_pressed"]
 [connection signal="pressed" from="Center/Card/VBox/Buttons/NewRunButton" to="." method="_on_new_run_pressed"]
 [connection signal="pressed" from="Center/Card/VBox/Buttons/MenuButton" to="." method="_on_menu_pressed"]

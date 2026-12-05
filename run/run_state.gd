@@ -40,6 +40,12 @@ var last_battle_won: bool = false
 ## Забег пройден (побеждён босс последнего анте).
 var run_won: bool = false
 var run_active: bool = false
+## Бесконечный режим (после победы над последним боссом): волны врагов под материал игрока.
+var endless: bool = false
+## Номер ближайшей волны (с 1). Каждая 3-я — босс.
+var wave: int = 0
+## Последнее поражение в бесконечном режиме побило рекорд.
+var endless_new_record: bool = false
 
 ## Войско игрока.
 var army: Array[ArmyPiece] = []
@@ -77,6 +83,8 @@ func start_new_run() -> void:
 	last_battle_won = false
 	run_won = false
 	run_active = true
+	endless = false
+	wave = 0
 	current_enemy = null
 	has_egg = true
 	waiting_piece = null
@@ -333,6 +341,9 @@ func army_error() -> String:
 
 ## Выбрать противника текущего блайнда (случайный из вариантов).
 func pick_enemy() -> void:
+	if endless:
+		_pick_endless_enemy()
+		return
 	var options := ARMIES.candidates(ante, blind)
 	if options.is_empty():
 		push_error("Нет войск для анте %d, блайнд %d" % [ante, blind])
@@ -341,6 +352,44 @@ func pick_enemy() -> void:
 	current_enemy = options.pick_random()
 	if not current_enemy is BossData:
 		current_enemy = varied_army(current_enemy, rng)
+
+
+## Бесконечный режим: на волне босса — случайный босс, иначе заготовка «Волна N»
+## (само войско собирается в начале боя под материал игрока, см. EndlessArmy).
+func _pick_endless_enemy() -> void:
+	if blind == Blind.BOSS:
+		var bosses: Array[BossData] = []
+		for a in ARMIES.armies:
+			if a is BossData:
+				bosses.append(a)
+		current_enemy = bosses[rng.randi_range(0, bosses.size() - 1)]
+		return
+	var a := ArmyData.new()
+	a.display_name = "Волна %d" % wave
+	a.ante = ante
+	a.blind = int(blind) as ArmyData.Blind
+	a.ai_level = EndlessArmy.ai_level(wave)
+	current_enemy = a
+
+
+## Перейти в бесконечный режим после победы над последним боссом: то же войско, деньги и карточки.
+## Яйцо последнего этапа вылупляется, магазин — с дропом побеждённого босса. Возвращает вылупившуюся фигуру.
+func start_endless() -> ArmyPiece:
+	var boss := current_enemy as BossData
+	endless = true
+	wave = 1
+	run_won = false
+	run_active = true
+	last_battle_won = false
+	blind = Blind.SMALL
+	var hatched: ArmyPiece = null
+	if has_egg:
+		hatched = _hatch_piece()
+	has_egg = true
+	current_enemy = null
+	pick_enemy()
+	open_shop(boss)
+	return hatched
 
 
 ## Шанс, что у войска блайнда корона перейдёт с короля на другую фигуру.
@@ -443,6 +492,13 @@ func start_run_battle() -> void:
 	var entries := current_enemy.entries
 	if current_enemy is BossData:
 		entries = (current_enemy as BossData).entries_for(s.player_material())
+	if endless:
+		var base: Array[ArmyEntry] = []
+		if current_enemy is BossData:
+			base = EndlessArmy.centered(entries, current_enemy.ante, n)
+		entries = EndlessArmy.build(base, EndlessArmy.target_material(s.player_material(), wave), n, wave,
+				PIECES.pieces, SHOP_POOL.spells, rng)
+		s.enemy_ai_level = maxi(current_enemy.ai_level, EndlessArmy.ai_level(wave))
 	for e in entries:
 		if e.cell.x >= n or e.cell.y >= ARMY_ROWS:
 			push_warning("%s: клетка %s не помещается на доску %d×%d" % [current_enemy.display_name, e.cell, n, n])
@@ -522,7 +578,10 @@ func finish_battle(result: Dictionary) -> void:
 
 func report_battle_result(won: bool) -> void:
 	last_battle_won = won
-	run_won = won and ante == ANTE_COUNT and blind == Blind.BOSS
+	run_won = won and not endless and ante == ANTE_COUNT and blind == Blind.BOSS
+	endless_new_record = false
+	if endless and not won and autosave_enabled:
+		endless_new_record = GameSettings.record_endless(wave - 1)
 	GameEvents.battle_finished.emit(won)
 	if not won:
 		run_active = false
@@ -540,6 +599,13 @@ func is_run_complete() -> bool:
 
 
 func advance_blind() -> void:
+	if endless:
+		wave += 1
+		blind = ((blind + 1) % 3) as Blind
+		if blind == Blind.SMALL:
+			has_egg = true  # новый круг из трёх волн — новое яйцо
+		current_enemy = null
+		return
 	if blind == Blind.BOSS:
 		ante += 1
 		blind = Blind.SMALL
@@ -563,6 +629,8 @@ func blind_name() -> String:
 
 
 func stage_title() -> String:
+	if endless:
+		return "Бесконечный режим · волна %d — %s" % [wave, blind_name()]
 	return "Этап %d / %d — %s" % [ante, ANTE_COUNT, blind_name()]
 
 
@@ -618,6 +686,8 @@ func save_run() -> void:
 		blind = int(blind),
 		money = money,
 		has_egg = has_egg,
+		endless = endless,
+		wave = wave,
 		in_battle = in_battle,
 		rng_seed = rng.seed,
 		rng_state = rng.state,
@@ -647,6 +717,8 @@ func load_run() -> String:
 	blind = d.blind as Blind
 	money = d.money
 	has_egg = d.has_egg
+	endless = d.get("endless", false)
+	wave = d.get("wave", 0)
 	last_battle_won = false
 	run_won = false
 	run_active = true

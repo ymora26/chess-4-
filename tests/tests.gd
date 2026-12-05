@@ -1608,3 +1608,79 @@ func test_music() -> void:
 	check("музыка: смена трека — на другом плеере", Music._active != active and Music._players[Music._active].stream == Music._streams["boss"])
 	Music.play("")
 	GameSettings.music_on = was
+
+
+func test_endless_army() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var ok := true
+	var detail := ""
+	for wave in [1, 3, 6, 12]:
+		for target in [8, 25, 45]:
+			var base: Array[ArmyEntry] = []
+			var army := EndlessArmy.build(base, target, 8, wave, RunState.PIECES.pieces, RunState.SHOP_POOL.spells, rng)
+			var crowns := 0
+			var total := 0
+			var cells := {}
+			for e in army:
+				if e.status != null and e.status.id == &"crowned":
+					crowns += 1
+				total += EndlessArmy.entry_cost(e)
+				if cells.has(e.cell) or e.cell.x < 0 or e.cell.x >= 8 or e.cell.y < 0 or e.cell.y > 1:
+					ok = false
+				cells[e.cell] = true
+				if Loadout.spell_error(e.piece, e.spell, e.status) != "":
+					ok = false
+			if crowns != 1 or total > target or total < mini(target, 30) - 3:
+				ok = false
+				detail += "w%d t%d: crowns %d total %d; " % [wave, target, crowns, total]
+	check("бесконечный: войско под материал — один коронованный, клетки не пересекаются, материал ≈ цели", ok, detail)
+	check("бесконечный: материал и ум ИИ растут с волной", EndlessArmy.target_material(30, 5) > EndlessArmy.target_material(30, 1) and EndlessArmy.ai_level(5) > EndlessArmy.ai_level(1) and EndlessArmy.ai_level(100) == 100)
+	var garik: BossData = load("res://data/bosses/a1_boss_garik.tres")
+	var shifted := EndlessArmy.centered(garik.entries, garik.ante, 8)
+	check("бесконечный: босс 1 этапа сдвинут к центру доски 8", shifted[0].cell == garik.entries[0].cell + Vector2i(1, 0))
+	var with_boss := EndlessArmy.build(shifted, 60, 8, 3, RunState.PIECES.pieces, RunState.SHOP_POOL.spells, rng)
+	var crowns := with_boss.filter(func(e): return e.status != null and e.status.id == &"crowned").size()
+	check("бесконечный: босса добирают фигурами, корона одна", with_boss.size() > shifted.size() and crowns == 1)
+
+
+func test_endless_run() -> void:
+	RunState.start_new_run()
+	RunState.ante = 3
+	RunState.blind = RunState.Blind.BOSS
+	RunState.current_enemy = load("res://data/bosses/a3_boss_dnd.tres")
+	RunState.report_battle_result(true)
+	check("бесконечный: забег пройден", RunState.is_run_complete())
+	RunState.start_endless()
+	check("бесконечный: старт — волна 1, малая, магазин с дропом, враг «Волна 1»", RunState.endless and RunState.wave == 1 and RunState.blind == RunState.Blind.SMALL and RunState.shop != null and RunState.current_enemy.display_name == "Волна 1" and RunState.run_active and not RunState.is_run_complete())
+	RunState.start_run_battle()
+	var s := RunState.battle
+	var enemy_mat := 0
+	var enemy_crowns := 0
+	for pl in s.placements:
+		if pl.side != BoardState.ENEMY:
+			continue
+		if pl.status != null and pl.status.id == &"crowned":
+			enemy_crowns += 1
+			continue
+		enemy_mat += pl.data.cost + (pl.spell.cost if pl.spell != null else 0) + (pl.status.cost if pl.status != null else 0)
+	var target := EndlessArmy.target_material(s.player_material(), 1)
+	check("бесконечный: враг собран под материал игрока", enemy_crowns == 1 and enemy_mat <= target and enemy_mat >= target - 2 and s.size == Vector2i(8, 8), "%d / %d" % [enemy_mat, target])
+	check("бесконечный: ум врага по волне", s.enemy_ai_level == EndlessArmy.ai_level(1))
+	RunState.finish_battle({won = true, lost = []})
+	check("бесконечный: победа — волна 2, большая, тот же этап", RunState.wave == 2 and RunState.blind == RunState.Blind.BIG and RunState.ante == 3 and RunState.run_active)
+	RunState.start_run_battle()
+	RunState.finish_battle({won = true, lost = []})
+	check("бесконечный: 3-я волна — босс", RunState.wave == 3 and RunState.current_enemy is BossData)
+	RunState.start_run_battle()
+	check("бесконечный: в бою с боссом — босс и его карточка", RunState.battle.boss != null and RunState.battle.title.contains("волна 3"))
+	RunState.finish_battle({won = true, lost = []})
+	check("бесконечный: после босса — волна 4, малая, новое яйцо, доска 8", RunState.wave == 4 and RunState.blind == RunState.Blind.SMALL and RunState.has_egg and RunState.board_size() == 8)
+	RunState.save_run()
+	RunState.endless = false
+	RunState.wave = 0
+	RunState.load_run()
+	check("бесконечный: сохранение помнит режим и волну", RunState.endless and RunState.wave == 4)
+	RunState.start_run_battle()
+	RunState.finish_battle({won = false, lost = []})
+	check("бесконечный: поражение — режим окончен", not RunState.run_active and not RunState.is_run_complete())

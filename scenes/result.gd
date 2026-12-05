@@ -55,6 +55,8 @@ func _ready() -> void:
 		%TitleLabel.text = "Забег пройден!"
 		%TitleLabel.modulate = GOLD
 		%InfoLabel.text = "Все три босса повержены. Ваше войско, дошедшее до конца:"
+		if GameSettings.endless_best > 0:
+			%InfoLabel.text = "Все три босса повержены. Рекорд бесконечного режима: %d волн.\nВаше войско, дошедшее до конца:" % GameSettings.endless_best
 		_show_stage_icon()
 		_end_of_run()
 	elif RunState.last_battle_won:
@@ -64,6 +66,14 @@ func _ready() -> void:
 		%InfoLabel.text = r.get("stage_title", RunState.stage_title())
 		if _reward_total > 0:
 			%ContinueButton.text = "Забрать +%d · в магазин" % _reward_total
+	elif RunState.endless:
+		%TitleLabel.text = "Поражение"
+		%TitleLabel.modulate = RED
+		var waves := RunState.wave - 1
+		%InfoLabel.text = "Бесконечный режим окончен на волне %d.\nПройдено волн: %d · рекорд: %d" % [RunState.wave, waves, maxi(waves, GameSettings.endless_best)]
+		if RunState.endless_new_record:
+			%InfoLabel.text += "\nНовый рекорд!"
+		_end_of_run()
 	else:
 		%TitleLabel.text = "Поражение"
 		%TitleLabel.modulate = RED
@@ -124,6 +134,7 @@ func _add_reward_row(text: String, coins: int) -> void:
 func _end_of_run() -> void:
 	%ContinueButton.visible = false
 	%NewRunButton.visible = true
+	%EndlessButton.visible = RunState.is_run_complete()
 	%ArmyRow.visible = true
 	for ap in RunState.army:
 		var icon := TextureRect.new()
@@ -206,6 +217,12 @@ func _show_news(hatched: ArmyPiece, lost: Array) -> void:
 		else:
 			where = "Ряды заняты — она в буфере. Расставьте её в редакторе войска, иначе она исчезнет в начале боя."
 	%NewsDialog.show_news(hatched, where, lost)
+
+
+## Победа в забеге → бесконечный режим: то же войско, волны врагов под его материал.
+func _on_endless_pressed() -> void:
+	RunState.start_endless()
+	Screens.go(self, Screens.SHOP)
 
 
 func _on_new_run_pressed() -> void:
