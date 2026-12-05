@@ -55,9 +55,10 @@ func _refresh() -> void:
 	%RerollButton.disabled = RunState.money < reroll
 
 	_clear(%ArmyBox)
+	var army_slot := _army_slot_size(RunState.army.size())
 	for ap in RunState.army:
 		var slot: ArmySlot = SLOT_SCENE.instantiate()
-		slot.custom_minimum_size = Vector2(slot_size, slot_size)
+		slot.custom_minimum_size = Vector2(army_slot, army_slot)
 		%ArmyBox.add_child(slot)
 		slot.setup(ArmyPiece.RESERVE, ap, ap == selected_piece)
 		if not ap.is_placed():
@@ -90,6 +91,17 @@ func _refresh() -> void:
 			_show_item(selected_item)
 		else:
 			info.clear()
+
+
+## Войско — всегда в один ряд: при большом войске ячейки мельче (иначе второй ряд
+## не помещается по высоте и весь экран магазина съезжает).
+func _army_slot_size(count: int) -> float:
+	var width: float = %ArmyBox.size.x
+	if width <= 0.0:  # первый вызов до раскладки: ширина левой колонки по размеру окна
+		width = get_viewport_rect().size.x - 28.0 - 14.0 - 330.0 - 32.0
+	var gap: float = %ArmyBox.get_theme_constant("h_separation")
+	var fit := floorf((width + gap) / maxi(count, 1) - gap)
+	return clampf(fit, 36.0, slot_size)
 
 
 func _show_item(it: ShopItem) -> void:
