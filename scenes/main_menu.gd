@@ -25,7 +25,6 @@ func _ready() -> void:
 	%DebugToggle.button_pressed = false
 	_update_options()
 	_update_continue()
-	AnteTheme.dress_background($Background, 3)
 	# Первый запуск — Профессор Пешкин встречает в меню (дальше — на каждом новом экране).
 	Tutorial.play(self, "menu")
 
