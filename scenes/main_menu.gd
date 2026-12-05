@@ -16,7 +16,6 @@ const HOW_TO := """[b]Цель.[/b] Пройти 3 этапа. На каждом
 
 [b]Инкубатор.[/b] В начале каждого этапа в инкубатор кладётся яйцо. За каждую победу на этапе на нём загорается лампочка, а после победы над боссом из яйца вылупляется случайная фигура со случайным заклинанием."""
 
-const PIECE_ICONS := ["pawn", "knight", "bishop", "rook", "queen", "king"]
 
 
 func _ready() -> void:
@@ -25,34 +24,10 @@ func _ready() -> void:
 	%Text.text = HOW_TO
 	%DebugToggle.button_pressed = false
 	_update_options()
-	_make_piece_row()
 	_update_continue()
 	AnteTheme.dress_background($Background, 1)
 	# Первый запуск — Профессор Пешкин встречает в меню (дальше — на каждом новом экране).
 	Tutorial.play(self, "menu")
-
-
-## Ряд фигур под заголовком, они покачиваются по очереди.
-func _make_piece_row() -> void:
-	var i := 0
-	for p in RunState.PIECES.pieces:
-		if String(p.id) not in PIECE_ICONS:
-			continue
-		var holder := Control.new()
-		holder.custom_minimum_size = Vector2(56, 64)
-		var icon := TextureRect.new()
-		icon.texture = p.get_texture(BoardState.PLAYER if i % 2 == 0 else BoardState.ENEMY)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.size = Vector2(56, 56)
-		icon.position = Vector2(0, 4)
-		holder.add_child(icon)
-		%PieceRow.add_child(holder)
-		var t := create_tween().set_loops().set_trans(Tween.TRANS_SINE)
-		t.tween_interval(i * 0.15)
-		t.tween_property(icon, "position:y", -4.0, 0.6)
-		t.tween_property(icon, "position:y", 4.0, 0.6)
-		i += 1
 
 
 func _update_options() -> void:
@@ -84,10 +59,10 @@ func _on_debug_toggled(on: bool) -> void:
 	_show_debug_box(on and GameSettings.debug_on)
 
 
-## Раскрытые тестовые партии не помещаются по высоте — на это время прячем подзаголовок и ряд фигур.
+## Раскрытые тестовые партии не помещаются по высоте — на это время прячем подзаголовок и уменьшаем логотип.
 func _show_debug_box(on: bool) -> void:
 	%DebugBox.visible = on
-	%PieceRow.visible = not on
+	%Logo.custom_minimum_size.y = 110.0 if on else 190.0
 	%Subtitle.visible = not on
 
 
