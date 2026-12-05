@@ -643,6 +643,7 @@ func _on_debug_lose_pressed() -> void:
 func _apply_ante_theme() -> void:
 	var theme_colors := AnteTheme.of(setup.ante)
 	AnteTheme.dress_background($Background, setup.ante)
+	Music.play("boss" if setup.boss != null else "battle")
 	$Layout/Slab.material = AnteTheme.material(setup.ante, AnteTheme.SLAB_AMOUNT)
 	$Layout/Medallion.material = AnteTheme.material(setup.ante, AnteTheme.MEDALLION_AMOUNT)
 	%MenuButton.material = AnteTheme.material(setup.ante, AnteTheme.BUTTON_AMOUNT)

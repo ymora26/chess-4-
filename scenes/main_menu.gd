@@ -23,6 +23,7 @@ func _ready() -> void:
 	%QuitButton.visible = not OS.has_feature("web")
 	%Text.text = HOW_TO
 	_dress_interface()
+	Music.play("menu")
 	%DebugToggle.button_pressed = false
 	_update_options()
 	_update_continue()
@@ -41,6 +42,7 @@ func _dress_interface() -> void:
 
 func _update_options() -> void:
 	%SoundButton.text = "Звук: " + ("вкл" if GameSettings.sound_on else "выкл")
+	%MusicButton.text = "Музыка: " + ("вкл" if GameSettings.music_on else "выкл")
 	%HintsButton.text = "Обучение"
 	%HintsButton.tooltip_text = "Пройти обучение заново: Профессор Пешкин снова всё покажет"
 	%DebugModeButton.text = "Режим отладки: " + ("вкл" if GameSettings.debug_on else "выкл")
@@ -55,6 +57,13 @@ func _on_how_to_pressed() -> void:
 func _on_sound_pressed() -> void:
 	GameSettings.sound_on = not GameSettings.sound_on
 	GameSettings.save()
+	_update_options()
+
+
+func _on_music_pressed() -> void:
+	GameSettings.music_on = not GameSettings.music_on
+	GameSettings.save()
+	Music.refresh()
 	_update_options()
 
 

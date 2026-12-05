@@ -25,6 +25,7 @@ func _ready() -> void:
 		RunState.pick_enemy()
 	%MessageLabel.text = ""
 	AnteTheme.dress_background($Background, RunState.ante)
+	Music.play("shop")
 	_refresh()
 	Tutorial.play(self, "shop")
 

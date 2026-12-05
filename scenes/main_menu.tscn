@@ -157,6 +157,14 @@ size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 17
 text = "Звук: вкл"
 
+[node name="MusicButton" type="Button" parent="Center/VBox/MenuCenter/MenuPanel/MenuBox/OptionsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 17
+text = "Музыка: вкл"
+
 [node name="HintsButton" type="Button" parent="Center/VBox/MenuCenter/MenuPanel/MenuBox/OptionsRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 42)
@@ -339,6 +347,7 @@ bbcode_enabled = true
 [connection signal="confirmed" from="NewRunConfirm" to="." method="_start_new_run"]
 [connection signal="pressed" from="Center/VBox/MenuCenter/MenuPanel/MenuBox/HowToButton" to="." method="_on_how_to_pressed"]
 [connection signal="pressed" from="Center/VBox/MenuCenter/MenuPanel/MenuBox/OptionsRow/SoundButton" to="." method="_on_sound_pressed"]
+[connection signal="pressed" from="Center/VBox/MenuCenter/MenuPanel/MenuBox/OptionsRow/MusicButton" to="." method="_on_music_pressed"]
 [connection signal="pressed" from="Center/VBox/MenuCenter/MenuPanel/MenuBox/OptionsRow/HintsButton" to="." method="_on_hints_pressed"]
 [connection signal="pressed" from="Center/VBox/MenuCenter/MenuPanel/MenuBox/DebugModeButton" to="." method="_on_debug_mode_pressed"]
 [connection signal="pressed" from="Center/VBox/MenuCenter/MenuPanel/MenuBox/QuitButton" to="." method="_on_quit_pressed"]

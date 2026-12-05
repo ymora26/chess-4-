@@ -1590,3 +1590,21 @@ func test_tutorial() -> void:
 			text += s.text
 	check("обучение не раскрывает фигуры боссов", not ["Годзилл", "Ардан", "Гарик", "Ксардас", "голем", "Голем", "Дедпул", "зомби"].any(func(w): return text.contains(w)))
 	host.free()
+
+
+func test_music() -> void:
+	var all_loop := true
+	for id in Music.IDS:
+		all_loop = all_loop and Music.has_track(id) and Music._streams[id].loop
+	check("музыка: все 4 трека есть и зациклены", all_loop)
+	var was: bool = GameSettings.music_on
+	GameSettings.music_on = true
+	Music.play("battle")
+	check("музыка: играет трек боя", Music.current == "battle" and Music._players[Music._active].playing)
+	var active: int = Music._active
+	Music.play("battle")
+	check("музыка: тот же трек не перезапускается", Music._active == active)
+	Music.play("boss")
+	check("музыка: смена трека — на другом плеере", Music._active != active and Music._players[Music._active].stream == Music._streams["boss"])
+	Music.play("")
+	GameSettings.music_on = was

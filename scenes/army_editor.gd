@@ -24,6 +24,7 @@ func _ready() -> void:
 	%ReserveZone.dropped.connect(_on_reserve_dropped)
 	%MessageLabel.text = ""
 	AnteTheme.dress_background($Background, RunState.ante)
+	Music.play("shop")
 	_refresh()
 	Tutorial.play(self, "editor")
 

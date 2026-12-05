@@ -1,0 +1,6 @@
+Музыка — все треки CC0 (общественное достояние, указывать автора не обязательно), взяты с OpenGameArt.org:
+
+menu.mp3   — «Prepare to Fight»            https://opengameart.org/content/prepare-to-fight
+battle.ogg — «Castle Cellar» (2025 loop), Bobjt   https://opengameart.org/content/castle-cellar
+boss.mp3   — «Battle Theme A»              https://opengameart.org/content/battle-theme-a
+shop.mp3   — «Medieval: The Bard's Tale», RandomMind   https://opengameart.org/content/medieval-the-bards-tale
