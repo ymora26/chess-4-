@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" path="res://art/ui/shop/bar_stone.png" id="2_bar"]
 [ext_resource type="Texture2D" path="res://art/ui/shop/card_stone.png" id="3_card"]
 [ext_resource type="Texture2D" path="res://art/ui/shop/parchment_small.png" id="4_parch"]
-[ext_resource type="Texture2D" path="res://art/ui/shop/slot.png" id="5_slot"]
+[ext_resource type="Texture2D" path="res://art/ui/shop/slot_stone.png" id="5_slot"]
 
 [sub_resource type="StyleBoxTexture" id="Panel"]
 texture = ExtResource("1_panel")
@@ -67,10 +67,10 @@ texture_margin_left = 14.0
 texture_margin_top = 14.0
 texture_margin_right = 14.0
 texture_margin_bottom = 14.0
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
+content_margin_left = 9.0
+content_margin_top = 9.0
+content_margin_right = 9.0
+content_margin_bottom = 9.0
 
 [sub_resource type="StyleBoxFlat" id="WoodNormal"]
 content_margin_left = 14.0

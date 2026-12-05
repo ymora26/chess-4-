@@ -12,7 +12,7 @@ signal clicked(slot: ArmySlot)
 var cell: Vector2i = ArmyPiece.RESERVE
 var piece: ArmyPiece
 
-const SLOT_SELECTED := preload("res://art/ui/shop/slot_selected.png")
+const SLOT_SELECTED := preload("res://art/ui/shop/slot_stone_selected.png")
 
 @onready var view: PieceView = $PieceView
 
@@ -37,7 +37,10 @@ func setup(at: Vector2i, ap: ArmyPiece, is_selected: bool, ante := 1) -> void:
 		add_theme_stylebox_override("panel", _flat(colors.light if (cell.x + cell.y) % 2 == 0 else colors.dark, is_selected))
 	view.visible = ap != null
 	if ap != null:
-		view.refresh(ap.to_instance(), custom_minimum_size.x)
+		# Фигура — во внутренней части ячейки (внутри каменного бортика), а не во всю ячейку.
+		var style := get_theme_stylebox("panel")
+		var inner := custom_minimum_size.x - style.get_margin(SIDE_LEFT) - style.get_margin(SIDE_RIGHT)
+		view.refresh(ap.to_instance(), inner)
 		tooltip_text = "%s — общая стоимость %d" % [ap.title(), ap.total_cost()]
 	else:
 		tooltip_text = ""

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c03hmhcodp8ds"
-path="res://.godot/imported/slot.png-2ab2aefbbfe1bbfafdcbaf71f00f07fc.ctex"
+uid="uid://dyon2cf5mm680"
+path="res://.godot/imported/slot_stone_selected.png-0a273e40c40f5d18a30ed76e17c4ccaa.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/ui/shop/slot.png"
-dest_files=["res://.godot/imported/slot.png-2ab2aefbbfe1bbfafdcbaf71f00f07fc.ctex"]
+source_file="res://art/ui/shop/slot_stone_selected.png"
+dest_files=["res://.godot/imported/slot_stone_selected.png-0a273e40c40f5d18a30ed76e17c4ccaa.ctex"]
 
 [params]
 
