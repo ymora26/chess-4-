@@ -1,10 +1,16 @@
-[gd_resource type="Theme" load_steps=17 format=3]
+[gd_resource type="Theme" load_steps=19 format=3]
 
 [ext_resource type="Texture2D" path="res://art/ui/shop/panel_stone.png" id="1_panel"]
 [ext_resource type="Texture2D" path="res://art/ui/shop/bar_stone.png" id="2_bar"]
 [ext_resource type="Texture2D" path="res://art/ui/shop/card_stone.png" id="3_card"]
 [ext_resource type="Texture2D" path="res://art/ui/shop/parchment_small.png" id="4_parch"]
 [ext_resource type="Texture2D" path="res://art/ui/shop/slot_stone.png" id="5_slot"]
+[ext_resource type="FontFile" path="res://ui/fonts/Vollkorn-wght.ttf" id="6_vollkorn"]
+
+[sub_resource type="FontVariation" id="ButtonFont"]
+base_font = ExtResource("6_vollkorn")
+variation_opentype = {2003265652: 680}
+opentype_features = {1819178349: 1}
 
 [sub_resource type="StyleBoxTexture" id="Panel"]
 texture = ExtResource("1_panel")
@@ -153,6 +159,7 @@ Button/colors/font_focus_color = Color(0.98, 0.92, 0.8, 1)
 Button/colors/font_disabled_color = Color(0.72, 0.66, 0.6, 0.75)
 Button/colors/font_outline_color = Color(0.15, 0.08, 0.03, 1)
 Button/constants/outline_size = 3
+Button/fonts/font = SubResource("ButtonFont")
 Button/styles/normal = SubResource("WoodNormal")
 Button/styles/hover = SubResource("WoodHover")
 Button/styles/pressed = SubResource("WoodPressed")
