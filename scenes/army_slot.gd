@@ -28,6 +28,7 @@ func setup(at: Vector2i, ap: ArmyPiece, is_selected: bool, ante := 1) -> void:
 			slot_style = slot_style.duplicate()
 			if is_selected:
 				slot_style.texture = SLOT_SELECTED
+				slot_style.modulate_color = Color(0.85, 0.85, 0.85)  # бирюзовая рамка — ярче затемнённого камня
 			add_theme_stylebox_override("panel", slot_style)
 		else:
 			add_theme_stylebox_override("panel", _flat(reserve_color, is_selected))
