@@ -12,6 +12,8 @@ static func spell_error(data: PieceData, spell: SpellData, status: StatusData) -
 		return ""
 	if spell.forbid_crowned and status != null and status.id == &"crowned":
 		return "«%s» нельзя наложить на коронованного" % spell.display_name
+	if spell.forbid_heir and status != null and status.id == &"heir":
+		return "«%s» нельзя наложить на наследника" % spell.display_name
 	if spell.max_base_cost >= 0:
 		var base := data.cost + (status.cost if status != null else 0)
 		if base > spell.max_base_cost:

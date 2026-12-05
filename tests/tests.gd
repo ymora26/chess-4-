@@ -569,7 +569,9 @@ func test_loadout_rules() -> void:
 	check("каменную нельзя на ладью (5 > 3)", Loadout.spell_error(ROOK, STONE, null) != "")
 	check("каменную можно на слона (3)", Loadout.spell_error(BISHOP, STONE, null) == "")
 	check("каменную нельзя на слона-провокатора (3+3 > 3)", Loadout.spell_error(BISHOP, STONE, PROVOCATEUR) != "")
-	check("каменную можно на коронованного короля (3+0)", Loadout.spell_error(KING, STONE, CROWNED) == "")
+	check("каменную нельзя на коронованного короля", Loadout.spell_error(KING, STONE, CROWNED) != "")
+	check("каменную нельзя на наследника", Loadout.spell_error(KING, STONE, HEIR) != "")
+	check("каменную можно на обычного короля", Loadout.spell_error(KING, STONE, null) == "")
 	check("статусы: коронованный + наследник + провокатор — можно", Loadout.army_status_error([CROWNED, HEIR, PROVOCATEUR, null]) == "")
 	check("статусы: один статус дважды — нельзя", Loadout.army_status_error([CROWNED, HEIR, HEIR]) != "")
 	check("статусы: без коронованного — нельзя", Loadout.army_status_error([HEIR]) != "")
@@ -864,7 +866,11 @@ func test_spell_cards() -> void:
 	check("каменную на пешку без статуса — можно", RunState.use_spell_card(pawn, STONE) == "" and pawn.spell == STONE)
 	RunState.status_cards.append(CROWNED)
 	check("карточка короны в магазине стоит 3", ShopItem.make_status(CROWNED).price() == 3 and RunState.SHOP_POOL.statuses.has(CROWNED))
-	check("корона на фигуру с заклинанием (каменная пешка) — можно, король теряет корону", RunState.use_status_card(pawn, CROWNED) == "" and pawn.status == CROWNED and king.status == null and RunState.army_error() == "", RunState.army_error())
+	check("корону нельзя на каменную пешку (её могло бы быть невозможно съесть)", RunState.use_status_card(pawn, CROWNED) != "" and pawn.status == null and king.status == CROWNED)
+	RunState.status_cards.append(HEIR)
+	check("наследника нельзя на каменную пешку", RunState.use_status_card(pawn, HEIR) != "" and pawn.status == null)
+	pawn.spell = KNIGHT_STEP
+	check("корона на фигуру с другим заклинанием (пешка с конским шагом) — можно, король теряет корону", RunState.use_status_card(pawn, CROWNED) == "" and pawn.status == CROWNED and king.status == null and RunState.army_error() == "", RunState.army_error())
 
 
 func test_incubator() -> void:
