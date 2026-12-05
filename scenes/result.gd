@@ -98,7 +98,7 @@ func _add_reward_row(text: String, coins: int) -> void:
 	dots.modulate.a = 0.35
 	row.add_child(dots)
 	var coin_box := HBoxContainer.new()
-	coin_box.add_theme_constant_override("separation", -6)
+	coin_box.add_theme_constant_override("separation", 4)
 	row.add_child(coin_box)
 	for i in coins:
 		var c := TextureRect.new()
