@@ -50,7 +50,6 @@ func _run(boss: BossData, texture: Texture2D, piece_rect: Rect2) -> void:
 	mat.set_shader_parameter("hole", Vector4.ZERO)
 	mat.set_shader_parameter("dim", 0.82)
 	_card = _build_card(boss, texture, vs, u)
-	add_child(_card)
 	_flash = ColorRect.new()
 	_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -65,6 +64,7 @@ func _run(boss: BossData, texture: Texture2D, piece_rect: Rect2) -> void:
 
 func _build_card(boss: BossData, texture: Texture2D, vs: Vector2, u: float) -> Control:
 	var card := Control.new()
+	add_child(card)  # в дереве — чтобы надписи знали свой шрифт (подгонка ширины имени)
 	card.set_anchors_preset(Control.PRESET_FULL_RECT)
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Косая полоса через весь экран с красными краями.
@@ -102,6 +102,7 @@ func _build_card(boss: BossData, texture: Texture2D, vs: Vector2, u: float) -> C
 		var lbl: Label = l[0]
 		lbl.position = Vector2(text_x + vs.x * 0.5, l[1])
 		card.add_child(lbl)
+	_fit_width(title, vs.x * 0.47)
 	var t := create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	card.modulate.a = 0.0
 	t.tween_property(card, "modulate:a", 1.0, 0.12)
@@ -125,6 +126,17 @@ func _label(text: String, font_size: float, color: Color) -> Label:
 	l.add_theme_constant_override("outline_size", maxi(4, int(font_size * 0.16)))
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
+
+
+## Уменьшить шрифт надписи, чтобы она влезла в ширину max_width (длинные имена — «Гарик Потер»).
+func _fit_width(l: Label, max_width: float) -> void:
+	var font := l.get_theme_font("font")
+	var font_size := l.get_theme_font_size("font_size")
+	var w := font.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	if w > max_width:
+		font_size = int(font_size * max_width / w)
+		l.add_theme_font_size_override("font_size", font_size)
+		l.add_theme_constant_override("outline_size", maxi(4, int(font_size * 0.16)))
 
 
 func _on_input(event: InputEvent) -> void:
