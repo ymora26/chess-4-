@@ -25,7 +25,7 @@ func _ready() -> void:
 	%DebugToggle.button_pressed = false
 	_update_options()
 	_update_continue()
-	AnteTheme.dress_background($Background, 1)
+	AnteTheme.dress_background($Background, 3)
 	# Первый запуск — Профессор Пешкин встречает в меню (дальше — на каждом новом экране).
 	Tutorial.play(self, "menu")
 
@@ -62,7 +62,7 @@ func _on_debug_toggled(on: bool) -> void:
 ## Раскрытые тестовые партии не помещаются по высоте — на это время прячем подзаголовок и уменьшаем логотип.
 func _show_debug_box(on: bool) -> void:
 	%DebugBox.visible = on
-	%Logo.custom_minimum_size.y = 110.0 if on else 190.0
+	%Logo.custom_minimum_size.y = 120.0 if on else 215.0
 	%Subtitle.visible = not on
 
 
