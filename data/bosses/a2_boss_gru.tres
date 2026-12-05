@@ -83,6 +83,7 @@ description = "Грю (ходит «ромбом»: как король, а по
 drop_pieces = Array[ExtResource("1_1xays")]([ExtResource("2_dvlhh")])
 drop_slots_max = 3
 display_name = "Грю"
+intro_line = "Тринадцать миньонов шагают в ногу. Прямо на тебя."
 ante = 2
 blind = 2
 ai_level = 80

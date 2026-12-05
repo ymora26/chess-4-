@@ -9,10 +9,22 @@ extends Control
 @onready var form_icon: TextureRect = $FormIcon
 
 var piece_id: int = 0
+## Магия заклинания: круг с рунами за фигурой и перед ней, искры.
+var _aura_back := SpellAura.make(false)
+var _aura_front := SpellAura.make(true)
+
+
+func _ready() -> void:
+	add_child(_aura_back)
+	move_child(_aura_back, 0)
+	add_child(_aura_front)
+	move_child(_aura_front, body.get_index() + 1)
 
 
 func refresh(piece: PieceInstance, cell_size: float) -> void:
 	piece_id = piece.id
+	_aura_back.set_spell(piece.spell)
+	_aura_front.set_spell(piece.spell)
 	size = Vector2(cell_size, cell_size)
 	body.texture = piece.data.get_texture(piece.side)
 	# Флюгер: сама картинка не поворачивается, направление показывает стрелка в углу

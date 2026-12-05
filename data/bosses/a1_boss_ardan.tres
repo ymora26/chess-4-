@@ -77,5 +77,6 @@ drop_pieces = Array[ExtResource("1_6sas8")]([ExtResource("2_ikduk")])
 match_player_material = true
 perfect_every = 2
 display_name = "Ардан"
+intro_line = "То пешка, то ферзь — и каждый второй ход без единой ошибки."
 blind = 2
 entries = Array[ExtResource("3_eyexc")]([SubResource("Resource_vmg1m"), SubResource("Resource_tl33l"), SubResource("Resource_3gq1v"), SubResource("Resource_ub4lb"), SubResource("Resource_0oi2n"), SubResource("Resource_ryssf"), SubResource("Resource_k10xs"), SubResource("Resource_prccp"), SubResource("Resource_oidti"), SubResource("Resource_d1gq5"), SubResource("Resource_4ymq6"), SubResource("Resource_ynars")])

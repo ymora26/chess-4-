@@ -37,6 +37,11 @@ var _hint: HintPanel
 var limits := MoveLimits.new()
 ## Было ли взятие за текущий ход стороны (у кристальной ход из двух частей).
 var _turn_captured := false
+## Появление босса (пока открыто — бой стоит).
+var _intro: BossIntro
+## Красная виньетка «коронованный под ударом».
+var _danger: ColorRect
+var _danger_on := false
 
 @onready var view: BoardView = %BoardView
 @onready var info: PieceInfoPanel = %InfoPanel
@@ -69,6 +74,8 @@ func _ready() -> void:
 	# Кнопки отладки — только в отладочной сборке (в релизном экспорте их нет).
 	%DebugBar.visible = not setup.is_debug and GameSettings.debug_on
 	view.set_board(board)
+	view.fx_layer = %FxLayer
+	_add_danger_vignette()
 	view.cell_clicked.connect(_on_cell_clicked)
 	view.cell_dropped.connect(_on_cell_dropped)
 	view.drag_begin = _can_drag
@@ -76,6 +83,17 @@ func _ready() -> void:
 	_start_turn()
 	_update_hud()
 	GameEvents.battle_started.emit()
+	_update_danger()
+	# Бой с боссом: сначала его появление (бой на это время стоит).
+	if setup.boss != null:
+		await get_tree().process_frame
+		var boss_piece := _boss_piece()
+		if boss_piece != null:
+			_intro = BossIntro.play(self, setup.boss, boss_piece.data.get_texture(boss_piece.side), view.piece_screen_rect(boss_piece.id))
+			await _intro.finished
+			_intro = null
+			if finished or not is_inside_tree():
+				return
 	if not setup.is_debug and is_human(BoardState.PLAYER):
 		# Первый бой: сначала Профессор Пешкин рассказывает про экран боя (бой на это время стоит).
 		var tut := Tutorial.play(self, "battle")
@@ -90,7 +108,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	# Пока открыт вопрос «Выйти в меню?» или идёт обучение, бой стоит: таймер не идёт, ИИ не ходит.
-	if finished or %ExitConfirm.visible or Tutorial.is_open():
+	if finished or %ExitConfirm.visible or Tutorial.is_open() or _intro != null:
 		return
 	# Таймер идёт только во время хода игрока-человека.
 	if board.side_to_move == BoardState.PLAYER and is_human(BoardState.PLAYER):
@@ -247,9 +265,10 @@ func _play(m: Move) -> void:
 	if m.is_promotion and is_human(mover.side):
 		promo.open(Rules.promotion_options(mover, RunState.PIECES.pieces), mover.side)
 		m.promote_to = await promo.chosen
-	var pieces_before := board.pieces.size()
+	var before := board.pieces.duplicate()
 	Rules.apply_move(board, m)
-	var captured := pieces_before - board.pieces.size()
+	var victims := before.filter(func(p: PieceInstance) -> bool: return board.get_piece(p.id) == null)
+	var captured := victims.size()
 	var turn_passed := board.side_to_move != mover.side
 	if turn_passed and mover.side == BoardState.ENEMY:
 		enemy_moves_done += 1
@@ -272,12 +291,14 @@ func _play(m: Move) -> void:
 			reason = "limit"
 	if m.is_promotion:
 		Sfx.play("promote")
-	if captured > 0:
-		Sfx.play("capture", 0.08)
-		shake(22.0 if reason == "crowned" else 9.0)
-	elif not m.is_pass:
+	if captured == 0 and not m.is_pass:
 		Sfx.play("move", 0.1)
 	await view.animate_move(m)
+	# Удар — когда фигура доехала: звук и тряска (сильнее за дорогую жертву, большую фигуру и босса).
+	if captured > 0:
+		Sfx.play("capture", 0.08)
+		shake(capture_shake(mover, victims))
+	_update_danger()
 	# После своего хода — снова сводка боя (таймер, чей ход). Ход ИИ не сбивает то, что смотрит игрок.
 	if is_human(mover.side):
 		_show_status()
@@ -377,15 +398,103 @@ func _fit_stage() -> void:
 	layout.position = _stage_home
 
 
-## Тряска экрана (при взятии; сильнее — когда съеден коронованный).
+## Сила тряски при взятии: от цены жертвы; ест большая фигура или босс (вражеский коронованный) —
+## сильнее; съеден коронованный — сильнее всего.
+static func capture_shake(mover: PieceInstance, victims: Array) -> float:
+	var strength := 0.0
+	for v in victims:
+		strength = maxf(strength, 6.0 + 1.2 * mini(v.total_cost(), 9))
+		if v.is_crowned():
+			return 28.0
+	strength += 3.0 * (victims.size() - 1)
+	if mover.data.big or (mover.side == BoardState.ENEMY and mover.is_crowned()):
+		strength = maxf(strength, 20.0)
+	return minf(strength, 24.0)
+
+
+## Тряска экрана: чем сильнее, тем дольше.
+var _shake_tween: Tween
+
+
 func shake(strength: float) -> void:
 	var layout: Control = $Layout
 	var home := _stage_home
+	if _shake_tween != null:
+		_shake_tween.kill()
+	_shake_tween = create_tween()
+	var steps := 6 + int(strength / 4.0)
+	for i in steps:
+		var k := 1.0 - float(i) / steps
+		_shake_tween.tween_property(layout, "position", home + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * strength * k, 0.03)
+	_shake_tween.tween_property(layout, "position", home, 0.04)
+
+
+# --- Угроза коронованному ----------------------------------------------------
+
+func _add_danger_vignette() -> void:
+	_danger = ColorRect.new()
+	_danger.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_danger.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://ui/danger_vignette.gdshader")
+	_danger.material = mat
+	_danger.visible = false
+	add_child(_danger)
+	move_child(_danger, $Layout.get_index() + 1)
+
+
+## Клетки коронованных фигур людей, которых противник может съесть следующим ходом.
+static func threatened_crowned(b: BoardState, human: Callable) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	if b.is_over():
+		return cells
+	for side in [BoardState.PLAYER, BoardState.ENEMY]:
+		if not human.call(side):
+			continue
+		var crowned: PieceInstance = null
+		for p in b.pieces:
+			if p.side == side and p.is_crowned():
+				crowned = p
+		if crowned == null:
+			continue
+		var opp := BoardState.ENEMY if side == BoardState.PLAYER else BoardState.PLAYER
+		for opp_piece in b.pieces:
+			if opp_piece.side != opp:
+				continue
+			if MoveGen._piece_moves(b, opp_piece).any(func(m: Move) -> bool: return m.captured_id == crowned.id):
+				cells.append_array(BoardState.footprint_at(crowned.data, crowned.pos))
+				break
+	return cells
+
+
+## Обновить красную подсветку: коронованный под ударом — виньетка по краям и мигающая клетка.
+func _update_danger() -> void:
+	var cells := threatened_crowned(board, is_human)
+	view.set_danger(cells)
+	var on := not cells.is_empty()
+	if on == _danger_on:
+		return
+	_danger_on = on
+	var mat := _danger.material as ShaderMaterial
+	_danger.visible = true
 	var t := create_tween()
-	for i in 6:
-		var k := 1.0 - i / 6.0
-		t.tween_property(layout, "position", home + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * strength * k, 0.03)
-	t.tween_property(layout, "position", home, 0.04)
+	t.tween_method(func(v: float) -> void: mat.set_shader_parameter("amount", v),
+			mat.get_shader_parameter("amount") if mat.get_shader_parameter("amount") != null else 0.0,
+			1.0 if on else 0.0, 0.35)
+	if not on:
+		t.tween_callback(_danger.hide)
+
+
+## Фигура босса для его появления: вражеский коронованный (или любая вражеская).
+func _boss_piece() -> PieceInstance:
+	var any: PieceInstance = null
+	for p in board.pieces:
+		if p.side == BoardState.ENEMY:
+			if p.is_crowned():
+				return p
+			if any == null:
+				any = p
+	return any
 
 
 # --- Интерфейс ---------------------------------------------------------------

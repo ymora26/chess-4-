@@ -23,6 +23,8 @@ var piece_refs: Dictionary = {}
 ## Ардан: каждый perfect_every-й ход врага считается с умом perfect_level (0 — правила нет).
 var perfect_every: int = 0
 var perfect_level: int = 100
+## Босс партии (для его появления в начале боя) или null.
+var boss: BossData
 
 
 ## Ум врага на его k-м ходу (k с 1).

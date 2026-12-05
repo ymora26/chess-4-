@@ -1129,6 +1129,34 @@ func test_gru_moves_diamond() -> void:
 	check("миньон игрока зелёный, у Грю — жёлтый", MINION.texture_white.resource_path.ends_with("minion_white.png") and MINION.texture_black.resource_path.ends_with("minion_black.png"))
 
 
+func test_battle_effects() -> void:
+	var board_script := preload("res://scenes/board.gd")
+	var b := BoardState.new(6, 6)
+	var king := b.add_piece(KING, P, Vector2i(0, 5), null, CROWNED)
+	var pawn := b.add_piece(PAWN, P, Vector2i(5, 5))
+	var queen := b.add_piece(QUEEN, P, Vector2i(5, 4))
+	var rook := b.add_piece(ROOK, E, Vector2i(3, 0))
+	var g_king := b.add_piece(G_KING, E, Vector2i(4, 0), null, CROWNED)
+	var human := func(side: int) -> bool: return side == P
+	var weak: float = board_script.capture_shake(rook, [pawn])
+	var strong: float = board_script.capture_shake(rook, [queen])
+	check("тряска: за ферзя сильнее, чем за пешку", strong > weak, "%s / %s" % [weak, strong])
+	check("тряска: большая фигура и босс трясут сильнее", board_script.capture_shake(g_king, [pawn]) > weak)
+	check("тряска: съеден коронованный — сильнее всего", board_script.capture_shake(rook, [king]) > board_script.capture_shake(g_king, [queen]))
+	check("коронованный не под ударом — подсветки нет", board_script.threatened_crowned(b, human).is_empty())
+	b.move_piece(rook, Vector2i(0, 0))
+	check("ладья бьёт короля — клетка короля подсвечена", board_script.threatened_crowned(b, human) == [Vector2i(0, 5)])
+	check("коронованный ИИ не подсвечивается", board_script.threatened_crowned(b, func(_s: int) -> bool: return false).is_empty())
+	var no_line: Array = [ARDAN_BOSS, GARIK_BOSS, GRU_BOSS, CREEPER_BOSS, DND_BOSS, XARDAS_BOSS].filter(
+			func(boss: BossData) -> bool: return boss.intro_line == "")
+	check("у каждого босса есть фраза для появления", no_line.is_empty())
+	var holder := Control.new()
+	add_child(holder)
+	var fx := ShatterFx.burst(holder, PAWN.texture_white, Rect2(0, 0, 100, 100))
+	check("фигура разлетается на 32 осколка", fx._shards.size() == 32, str(fx._shards.size()))
+	holder.queue_free()
+
+
 func test_minion_group_step() -> void:
 	var b := BoardState.new(7, 7)
 	var front := b.add_piece(MINION, E, Vector2i(2, 1))

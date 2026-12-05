@@ -42,6 +42,10 @@ var board: BoardState
 var cell_size: float = 64.0
 var origin: Vector2 = Vector2.ZERO
 var last_move_cells: Array[Vector2i] = []
+## Клетки под угрозой (коронованный под ударом) — пульсируют красным.
+var danger_cells: Array[Vector2i] = []
+## Слой для осколков съеденных фигур (поверх маски доски). null — рисовать в самой доске.
+var fx_layer: Control
 
 var _views: Dictionary = {}  # id фигуры -> PieceView
 var _selected_cell := Vector2i(-1, -1)
@@ -102,17 +106,12 @@ func clear_selection() -> void:
 ## Анимировать сделанный ход (модель уже изменена) и привести картинки в соответствие с моделью.
 func animate_move(move: Move) -> void:
 	last_move_cells = [move.from, move.to]
-	# Погибшие фигуры — вспыхивают красным, раздуваются и растворяются.
+	# Погибшие фигуры стоят, пока к ним едет победитель, и разлетаются на осколки в момент удара.
+	var dead: Array[PieceView] = []
 	for id in _views.keys():
 		if board.get_piece(id) == null:
-			var dead: PieceView = _views[id]
+			dead.append(_views[id])
 			_views.erase(id)
-			dead.pivot_offset = dead.size / 2.0
-			dead.z_index = 1
-			var fade := create_tween().set_parallel()
-			fade.tween_property(dead, "modulate", Color(1.6, 0.35, 0.3, 0.0), fade_time * 2.0)
-			fade.tween_property(dead, "scale", Vector2.ONE * 1.35, fade_time * 2.0).set_ease(Tween.EASE_OUT)
-			fade.chain().tween_callback(dead.queue_free)
 	# Едут все фигуры, сменившие клетку (групповой шаг миньонов — сразу несколько).
 	var t: Tween = null
 	var moved: Array[PieceView] = []
@@ -131,6 +130,8 @@ func animate_move(move: Move) -> void:
 	queue_redraw()
 	if t != null:
 		await t.finished
+	for v in dead:
+		_shatter(v)
 	sync()
 	# Приземление: фигура чуть «пружинит».
 	for v in moved:
@@ -138,6 +139,36 @@ func animate_move(move: Move) -> void:
 		var bounce := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		v.scale = Vector2(1.12, 0.9)
 		bounce.tween_property(v, "scale", Vector2.ONE, 0.16)
+
+
+## Фигура разлетается на осколки (сильнее — большая). Осколки летят поверх рамки доски (fx_layer).
+func _shatter(v: PieceView) -> void:
+	var layer: Control = fx_layer if fx_layer != null else self
+	var rect := Rect2(v.position, v.size)
+	if layer != self:
+		rect = layer.get_global_transform().affine_inverse() * get_global_transform() * rect
+	var power := 1.0 + (0.5 if v.size.x > cell_size * 1.5 else 0.0) + (0.4 if v.status_icon.visible else 0.0)
+	ShatterFx.burst(layer, v.body.texture, rect, power)
+	v.queue_free()
+
+
+## Где фигура на экране (в координатах окна) — для затемнения с окном вокруг неё.
+func piece_screen_rect(piece_id: int) -> Rect2:
+	var v: PieceView = _views.get(piece_id)
+	if v == null:
+		return Rect2()
+	return v.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, v.size)
+
+
+## Пульсирующая красная подсветка клеток (коронованный под ударом). Пусто — нет подсветки.
+func set_danger(cells: Array[Vector2i]) -> void:
+	danger_cells = cells
+	queue_redraw()
+
+
+func _process(_delta: float) -> void:
+	if not danger_cells.is_empty():
+		queue_redraw()
 
 
 ## Привести все картинки фигур к модели без анимации.
@@ -183,6 +214,11 @@ func _draw() -> void:
 			draw_line(r.end - Vector2(r.size.x * t, 0), r.end - Vector2(0, r.size.y * t), trail_color.lightened(0.3), 2.0)
 	for c in last_move_cells:
 		_fill(c, last_move_color)
+	if not danger_cells.is_empty():
+		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * 6.0)
+		for c in danger_cells:
+			_fill(c, Color(0.9, 0.05, 0.05, 0.25 + 0.3 * pulse))
+			draw_rect(Rect2(cell_to_pos(c), Vector2.ONE * cell_size).grow(-2.0), Color(1.0, 0.2, 0.15, 0.6 + 0.4 * pulse), false, maxf(2.0, cell_size * 0.05))
 	if _selected_cell.x >= 0:
 		draw_rect(Rect2(cell_to_pos(_selected_cell), Vector2.ONE * cell_size * _selected_span), selected_color)
 	for m in _targets:

@@ -453,6 +453,7 @@ func start_run_battle() -> void:
 		s.add(BoardState.ENEMY, e.piece, Vector2i(e.cell.x, e.cell.y), spell, e.status)
 	var boss := current_enemy as BossData
 	if boss != null:
+		s.boss = boss
 		s.perfect_every = boss.perfect_every
 		s.perfect_level = boss.perfect_level
 	battle = s

@@ -72,6 +72,7 @@ static func boss_battle(boss: BossData) -> BattleSetup:
 	s.size = Vector2i(n, n)
 	s.ante = boss.ante
 	s.is_debug = true
+	s.boss = boss
 	s.time_limit = 600.0
 	s.enemy_ai_level = boss.ai_level
 	s.perfect_every = boss.perfect_every
