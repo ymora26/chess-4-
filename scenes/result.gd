@@ -79,6 +79,7 @@ func _show_stage_icon() -> void:
 	if RunState.battle != null and RunState.battle.stage_icon != null:
 		%StageIcon.texture = RunState.battle.stage_icon
 		%StageIcon.show()
+		%IconGap.show()  # отступ, чтобы значок не касался верхней рамки
 
 
 ## Строка награды: название, точки, монетки (пока спрятаны) и «+N».
