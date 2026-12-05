@@ -1,0 +1,20 @@
+[gd_resource type="AnimatedTexture" load_steps=6 format=3]
+
+[ext_resource type="Texture2D" path="res://art/ui/logo_anim/frame_0.png" id="f0"]
+[ext_resource type="Texture2D" path="res://art/ui/logo_anim/frame_1.png" id="f1"]
+[ext_resource type="Texture2D" path="res://art/ui/logo_anim/frame_2.png" id="f2"]
+[ext_resource type="Texture2D" path="res://art/ui/logo_anim/frame_3.png" id="f3"]
+[ext_resource type="Texture2D" path="res://art/ui/logo_anim/frame_4.png" id="f4"]
+
+[resource]
+frames = 5
+frame_0/texture = ExtResource("f0")
+frame_0/duration = 0.08
+frame_1/texture = ExtResource("f1")
+frame_1/duration = 0.08
+frame_2/texture = ExtResource("f2")
+frame_2/duration = 0.08
+frame_3/texture = ExtResource("f3")
+frame_3/duration = 0.08
+frame_4/texture = ExtResource("f4")
+frame_4/duration = 0.08

@@ -62,7 +62,7 @@ func _on_debug_toggled(on: bool) -> void:
 ## Раскрытые тестовые партии не помещаются по высоте — на это время прячем подзаголовок и уменьшаем логотип.
 func _show_debug_box(on: bool) -> void:
 	%DebugBox.visible = on
-	%Logo.custom_minimum_size.y = 120.0 if on else 215.0
+	%Logo.custom_minimum_size.y = 110.0 if on else 170.0
 	%Subtitle.visible = not on
 
 
