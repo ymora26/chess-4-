@@ -1151,6 +1151,8 @@ func test_battle_effects() -> void:
 	add_child(holder)
 	var fx := ShatterFx.burst(holder, PAWN.texture_white, Rect2(0, 0, 100, 100))
 	check("фигура разлетается на 32 осколка", fx._shards.size() == 32, str(fx._shards.size()))
+	var boss_fx := ShatterFx.burst(holder, PAWN.texture_white, Rect2(0, 0, 100, 100), 2.6, 5)
+	check("добивание босса: 50 осколков и веер искр", boss_fx._shards.size() == 50 and boss_fx._sparks.size() == 60)
 	holder.queue_free()
 
 

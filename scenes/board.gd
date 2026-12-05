@@ -293,11 +293,28 @@ func _play(m: Move) -> void:
 		Sfx.play("promote")
 	if captured == 0 and not m.is_pass:
 		Sfx.play("move", 0.1)
+	# Добивание босса: игрок съел коронованного босса — замах, наезд камеры, замедленный удар.
+	var finisher: BossFinisher = null
+	var boss_victim: PieceInstance = null
+	if reason == "crowned" and board.winner == BoardState.PLAYER and setup.boss != null and is_human(mover.side):
+		for v in victims:
+			if v.is_crowned():
+				boss_victim = v
+	if boss_victim != null:
+		finisher = BossFinisher.play(self)
+		_zoom_to(_layout_point(boss_victim), 1.6, 0.6)
+		await finisher.begin()
+		view.finisher = true
 	await view.animate_move(m)
+	view.finisher = false
 	# Удар — когда фигура доехала: звук и тряска (сильнее за дорогую жертву, большую фигуру и босса).
 	if captured > 0:
 		Sfx.play("capture", 0.08)
 		shake(capture_shake(mover, victims))
+	if finisher != null:
+		await finisher.impact(setup.boss.display_name)
+		_zoom_to(Vector2.ZERO, 1.0, 0.45)
+		finisher.finish()
 	_update_danger()
 	# После своего хода — снова сводка боя (таймер, чей ход). Ход ИИ не сбивает то, что смотрит игрок.
 	if is_human(mover.side):
@@ -410,6 +427,28 @@ static func capture_shake(mover: PieceInstance, victims: Array) -> float:
 	if mover.data.big or (mover.side == BoardState.ENEMY and mover.is_crowned()):
 		strength = maxf(strength, 20.0)
 	return minf(strength, 24.0)
+
+
+## Центр фигуры в координатах макета ($Layout, без масштаба).
+func _layout_point(p: PieceInstance) -> Vector2:
+	var local := view.cell_to_pos(p.pos) + Vector2.ONE * view.cell_size * p.data.span() / 2.0
+	return ($Layout as Control).get_global_transform().affine_inverse() * view.get_global_transform() * local
+
+
+## Наезд камеры: точка макета point встаёт в центр экрана с увеличением zoom (1 — обычный вид, point не важна).
+func _zoom_to(point: Vector2, zoom: float, time: float) -> void:
+	var layout: Control = $Layout
+	var k := minf(size.x / STAGE_SIZE.x, size.y / STAGE_SIZE.y)
+	var target_scale := Vector2.ONE * k * zoom
+	var target_pos := ((size - STAGE_SIZE * k) / 2.0).floor()
+	if zoom != 1.0:
+		target_pos = size / 2.0 - point * k * zoom
+	_stage_home = target_pos  # тряска — вокруг нового положения
+	if _shake_tween != null:
+		_shake_tween.kill()
+	var t :=create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	t.tween_property(layout, "scale", target_scale, time)
+	t.tween_property(layout, "position", target_pos, time)
 
 
 ## Тряска экрана: чем сильнее, тем дольше.

@@ -46,6 +46,8 @@ var last_move_cells: Array[Vector2i] = []
 var danger_cells: Array[Vector2i] = []
 ## Слой для осколков съеденных фигур (поверх маски доски). null — рисовать в самой доске.
 var fx_layer: Control
+## Следующий ход — добивание босса: ход медленный, взятие разлетается сильнее.
+var finisher := false
 
 var _views: Dictionary = {}  # id фигуры -> PieceView
 var _selected_cell := Vector2i(-1, -1)
@@ -125,7 +127,10 @@ func animate_move(move: Move) -> void:
 			last_move_cells.append(pos_to_cell(v.position + Vector2.ONE * cell_size / 2.0))
 			last_move_cells.append(p.pos)
 		move_child(v, get_child_count() - 1)  # над остальными
-		t.tween_property(v, "position", cell_to_pos(p.pos), move_time)
+		var mt := move_time * 3.0 if finisher else move_time
+		var tw := t.tween_property(v, "position", cell_to_pos(p.pos), mt)
+		if finisher:
+			tw.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)  # разгон в удар
 		moved.append(v)
 	queue_redraw()
 	if t != null:
@@ -148,7 +153,11 @@ func _shatter(v: PieceView) -> void:
 	if layer != self:
 		rect = layer.get_global_transform().affine_inverse() * get_global_transform() * rect
 	var power := 1.0 + (0.5 if v.size.x > cell_size * 1.5 else 0.0) + (0.4 if v.status_icon.visible else 0.0)
-	ShatterFx.burst(layer, v.body.texture, rect, power)
+	if finisher:
+		# Добивание босса: мелкие осколки, втрое сильнее разлёт, три волны.
+		ShatterFx.burst(layer, v.body.texture, rect, 2.6, 5)
+	else:
+		ShatterFx.burst(layer, v.body.texture, rect, power)
 	v.queue_free()
 
 
