@@ -312,7 +312,7 @@ func _play(m: Move) -> void:
 		Sfx.play("capture", 0.08)
 		shake(capture_shake(mover, victims))
 	if finisher != null:
-		await finisher.impact(setup.boss.display_name)
+		await finisher.impact()
 		_zoom_to(Vector2.ZERO, 1.0, 0.45)
 		finisher.finish()
 	_update_danger()
